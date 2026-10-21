@@ -1,0 +1,286 @@
+@model TechnicianDashboardVm
+@{
+    ViewData["Title"] = "لوحة التحكم والعمليات الميدانية";
+}
+
+<!-- Welcome & Overview Banner -->
+<div class="bg-gradient-to-r from-orange-600 to-primary text-white rounded-2xl p-6 sm:p-8 mb-8 shadow-md relative overflow-hidden">
+    <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+            <img src="@Model.ProfilePhotoUrl" alt="@Model.FullName" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-white/50 shadow-md" />
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-2xl sm:text-3xl font-bold">أهلاً بك، @Model.FullName</h1>
+                    <span class="bg-white/20 backdrop-blur-xs text-white text-xs px-2.5 py-0.5 rounded-full font-medium">فني معتمد</span>
+                </div>
+                <p class="text-orange-100 text-sm mt-1">تخصص: <span class="font-semibold text-white">@Model.ServiceName</span> | سعر الكشف الموحد: <span class="font-bold text-white">@Model.InspectionFee.ToString("N0") ج.م</span></p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 w-full md:w-auto">
+            <a asp-action="IncomingBookings" class="flex-1 md:flex-none text-center bg-white text-primary font-bold px-4 py-2.5 rounded-xl shadow-xs hover:bg-orange-50 transition-all text-sm flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-lg">notifications_active</span>
+                <span>الطلبات الواردة (@Model.IncomingBookings.Count)</span>
+            </a>
+            <a asp-action="Calendar" class="flex-1 md:flex-none text-center bg-black/20 hover:bg-black/30 text-white font-medium px-4 py-2.5 rounded-xl transition-all text-sm flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-lg">calendar_month</span>
+                <span>إدارة المواعيد</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <!-- Stat 1: Incoming -->
+    <div class="bg-white p-5 rounded-2xl border border-surface-container-high shadow-xs hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">طلبات جديدة في انتظارك</span>
+            <div class="w-10 h-10 rounded-xl bg-orange-100 text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined">inbox</span>
+            </div>
+        </div>
+        <div class="mt-4 flex items-baseline gap-2">
+            <span class="text-3xl font-bold text-slate-900">@Model.IncomingBookings.Count</span>
+            <span class="text-xs text-orange-600 font-medium">تحتاج رد سريع</span>
+        </div>
+        <a asp-action="IncomingBookings" class="mt-3 inline-flex items-center gap-1 text-xs text-primary font-semibold hover:underline">
+            <span>مراجعة الطلبات</span>
+            <span class="material-symbols-outlined text-sm">arrow_left</span>
+        </a>
+    </div>
+
+    <!-- Stat 2: Active Orders -->
+    <div class="bg-white p-5 rounded-2xl border border-surface-container-high shadow-xs hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">أعمال جارية ومؤكدة</span>
+            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                <span class="material-symbols-outlined">handyman</span>
+            </div>
+        </div>
+        <div class="mt-4 flex items-baseline gap-2">
+            <span class="text-3xl font-bold text-slate-900">@Model.ActiveBookings.Count</span>
+            <span class="text-xs text-blue-600 font-medium">جاهزة للتنفيذ</span>
+        </div>
+        <a asp-action="BookingHistory" asp-route-status="@BookingStatus.InProgress" class="mt-3 inline-flex items-center gap-1 text-xs text-blue-700 font-semibold hover:underline">
+            <span>متابعة الشغل الحالي</span>
+            <span class="material-symbols-outlined text-sm">arrow_left</span>
+        </a>
+    </div>
+
+    <!-- Stat 3: Wallet Balance -->
+    <div class="bg-white p-5 rounded-2xl border border-surface-container-high shadow-xs hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">رصيد المحفظة المتاح</span>
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-secondary flex items-center justify-center">
+                <span class="material-symbols-outlined">account_balance_wallet</span>
+            </div>
+        </div>
+        <div class="mt-4 flex items-baseline gap-1">
+            <span class="text-3xl font-bold text-slate-900">@Model.WalletBalance.ToString("N0")</span>
+            <span class="text-xs font-semibold text-slate-600">ج.م</span>
+        </div>
+        <a asp-action="Wallet" class="mt-3 inline-flex items-center gap-1 text-xs text-secondary font-semibold hover:underline">
+            <span>سحب الأرباح والتفاصيل</span>
+            <span class="material-symbols-outlined text-sm">arrow_left</span>
+        </a>
+    </div>
+
+    <!-- Stat 4: Rating -->
+    <div class="bg-white p-5 rounded-2xl border border-surface-container-high shadow-xs hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">متوسط تقييم العملاء</span>
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                <span class="material-symbols-outlined material-symbols-fill">star</span>
+            </div>
+        </div>
+        <div class="mt-4 flex items-baseline gap-2">
+            <span class="text-3xl font-bold text-slate-900">@Model.AverageRating.ToString("F1")</span>
+            <span class="text-xs text-amber-700 font-medium">من 5.0 نجوم</span>
+        </div>
+        <a asp-action="Reviews" class="mt-3 inline-flex items-center gap-1 text-xs text-amber-800 font-semibold hover:underline">
+            <span>مشاهدة آراء العملاء</span>
+            <span class="material-symbols-outlined text-sm">arrow_left</span>
+        </a>
+    </div>
+</div>
+
+<!-- Main Section: Incoming Requests & Active Tasks -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+    <!-- Right Side: Incoming Requests (Stitch _20 preview) -->
+    <div class="lg:col-span-2 space-y-6">
+        <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">inbox</span>
+                        <span>طلبات الحجز الواردة حديثاً</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">تم سداد عربون الكشف الموحد (@Model.InspectionFee ج.م) وفي انتظار ردك بالقبول أو تحديد موعد</p>
+                </div>
+                <a asp-action="IncomingBookings" class="text-xs font-semibold text-primary hover:underline">عرض الكل (@Model.IncomingBookings.Count)</a>
+            </div>
+
+            @if (!Model.IncomingBookings.Any())
+            {
+                <div class="text-center py-12 text-slate-400">
+                    <span class="material-symbols-outlined text-4xl mb-2 text-slate-300">mark_email_read</span>
+                    <p class="text-sm">لا توجد طلبات حجز جديدة معلقة حالياً.</p>
+                </div>
+            }
+            else
+            {
+                <div class="space-y-4">
+                    @foreach (var item in Model.IncomingBookings)
+                    {
+                        <div class="p-4 rounded-xl border border-slate-200 bg-surface-container-low/40 hover:bg-surface-container-low transition-colors">
+                            <div class="flex items-start justify-between gap-4">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-orange-100 text-orange-900 border border-orange-200">@item.OrderNumber</span>
+                                        <h3 class="font-bold text-slate-900 text-sm">@item.CustomerName</h3>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mt-2 line-clamp-2">
+                                        <span class="font-semibold text-slate-800">وصف المشكلة:</span> @item.ProblemDescription
+                                    </p>
+                                    <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-3">
+                                        <span class="flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-sm text-slate-400">location_on</span>
+                                            @item.Governorate - @item.District
+                                        </span>
+                                        <span class="flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-sm text-slate-400">schedule</span>
+                                            @(item.PreferredDate?.ToString("yyyy-MM-dd") ?? "أقرب وقت") (@(item.PreferredTimeSlot switch {
+                                                TimeSlot.Morning => "صباحية: 10ص - 1م",
+                                                TimeSlot.Afternoon => "بعد الظهر: 2م - 5م",
+                                                TimeSlot.Evening => "مسائية: 6م - 9م",
+                                                _ => "صباحية"
+                                            }))
+                                        </span>
+                                        <span class="flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                                            <span class="material-symbols-outlined text-xs">payments</span>
+                                            عربون كشف مدفوع: @item.DepositAmount ج.م
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-col gap-2 shrink-0">
+                                    <a asp-action="BookingDetails" asp-route-id="@item.Id" class="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-orange-700 transition-colors text-center shadow-xs">
+                                        معاينة والرد
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Active Tasks (In Progress / Confirmed) -->
+        <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs">
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-4">
+                <span class="material-symbols-outlined text-blue-600">engineering</span>
+                <span>الحجوزات الجارية والمؤكدة</span>
+            </h2>
+
+            @if (!Model.ActiveBookings.Any())
+            {
+                <div class="text-center py-8 text-slate-400 text-sm">
+                    لا توجد أعمال ميدانية جارية الآن.
+                </div>
+            }
+            else
+            {
+                <div class="divide-y divide-slate-100">
+                    @foreach (var b in Model.ActiveBookings)
+                    {
+                        <div class="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm text-slate-900">@b.OrderNumber - @b.CustomerName</span>
+                                    @if (b.Status == BookingStatus.InProgress)
+                                    {
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200">قيد التنفيذ الميداني</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">حجز مؤكد</span>
+                                    }
+
+                                    @if (b.HasExtraCostPending)
+                                    {
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 animate-pulse">تكلفة إضافية بانتظار سداد العميل</span>
+                                    }
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">@b.ProblemDescription</p>
+                            </div>
+
+                            <a asp-action="BookingDetails" asp-route-id="@b.Id" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold whitespace-nowrap">
+                                إدارة الطلب
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Left Side: Calendar & Account Warnings -->
+    <div class="space-y-6">
+
+        <!-- Quick Calendar Link Widget -->
+        <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs">
+            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-primary">event_available</span>
+                <span>فترات التوفر اليوم</span>
+            </h3>
+            <p class="text-xs text-slate-500 mb-4">يتم قفل الموعد مؤقتاً لمدة 10 دقائق (Soft Lock) عند بدء العميل الدفع لمنع التداخل.</p>
+
+            <div class="space-y-2 mb-4">
+                <div class="p-2.5 rounded-lg bg-surface-container-low flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-700">الفترة الصباحية (10 ص - 1 م)</span>
+                    <span class="text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded">متاحة</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-surface-container-low flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-700">فترة بعد الظهر (2 م - 5 م)</span>
+                    <span class="text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded">متاحة</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-surface-container-low flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-700">الفترة المسائية (6 م - 9 م)</span>
+                    <span class="text-blue-700 font-bold bg-blue-100 px-2 py-0.5 rounded">حجز ORD-6510</span>
+                </div>
+            </div>
+
+            <a asp-action="Calendar" class="w-full py-2 rounded-xl border border-primary text-primary hover:bg-orange-50 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                <span class="material-symbols-outlined text-sm">edit_calendar</span>
+                <span>تعديل المواعيد وإغلاق الفترات</span>
+            </a>
+        </div>
+
+        <!-- Account Standing Widget -->
+        <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs">
+            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-2">
+                <span class="material-symbols-outlined text-secondary">verified</span>
+                <span>حالة الحساب والالتزام</span>
+            </h3>
+            <p class="text-xs text-slate-500 mb-3">تطبيقاً لـ (REQ-5.12): 3 مخالفات إلغاء متأخر خلال شهر تؤدي للإيقاف المؤقت التلقائي.</p>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                    <span>مخالفات الإلغاء المتأخر:</span>
+                    <span class="text-emerald-600 font-bold">@Model.ActiveViolationsCount من 3</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2">
+                    <div class="bg-emerald-500 h-2 rounded-full" style="width: @(Model.ActiveViolationsCount * 33.3)%"></div>
+                </div>
+                <span class="block text-[11px] text-slate-400 mt-2">سجلك نظيف ومثالي، استمر في الحفاظ على مواعيدك!</span>
+            </div>
+
+            <a asp-action="AccountStatus" class="mt-4 inline-flex items-center gap-1 text-xs text-slate-600 hover:text-primary font-medium">
+                <span>عرض سجل الالتزام والسياسات</span>
+                <span class="material-symbols-outlined text-sm">chevron_left</span>
+            </a>
+        </div>
+    </div>
+</div>

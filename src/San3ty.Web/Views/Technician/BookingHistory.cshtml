@@ -1,0 +1,132 @@
+@model List<BookingItemVm>
+@{
+    ViewData["Title"] = "سجل الحجوزات والعمليات";
+    var currentFilter = ViewBag.CurrentFilter as BookingStatus?;
+}
+
+<div class="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-3xl">history</span>
+            <span>سجل الحجوزات والعمليات الميدانية</span>
+        </h1>
+        <p class="text-xs text-slate-500 mt-1">تتبع مسار كافة طلبات الصيانة، الفواتير الصادرة، والطلبات المنفذة.</p>
+    </div>
+</div>
+
+<!-- Filter Pills -->
+<div class="flex items-center gap-2 overflow-x-auto pb-3 mb-6 scrollbar-none text-xs">
+    <a asp-action="BookingHistory" 
+       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(!currentFilter.HasValue ? "bg-primary text-white shadow-xs" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50")">
+        جميع الحالات (@Model.Count)
+    </a>
+    <a asp-action="BookingHistory" asp-route-status="@BookingStatus.InProgress" 
+       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.InProgress ? "bg-primary text-white shadow-xs" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50")">
+        قيد التنفيذ
+    </a>
+    <a asp-action="BookingHistory" asp-route-status="@BookingStatus.Confirmed" 
+       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Confirmed ? "bg-primary text-white shadow-xs" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50")">
+        مؤكد
+    </a>
+    <a asp-action="BookingHistory" asp-route-status="@BookingStatus.Pending" 
+       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Pending ? "bg-primary text-white shadow-xs" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50")">
+        بانتظار الرد (Pending)
+    </a>
+    <a asp-action="BookingHistory" asp-route-status="@BookingStatus.Completed" 
+       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Completed ? "bg-primary text-white shadow-xs" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50")">
+        مكتمل (Completed)
+    </a>
+    <a asp-action="BookingHistory" asp-route-status="@BookingStatus.Cancelled" 
+       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Cancelled ? "bg-primary text-white shadow-xs" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50")">
+        ملغي
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="bg-white rounded-2xl border border-surface-container-high p-12 text-center shadow-xs">
+        <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">search_off</span>
+        <h3 class="text-sm font-bold text-slate-700">لا توجد حجوزات تطابق هذا التصنيف</h3>
+    </div>
+}
+else
+{
+    <div class="bg-white rounded-2xl border border-surface-container-high overflow-hidden shadow-xs">
+        <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs">
+                <thead class="bg-surface-container-low border-b border-surface-container-high text-slate-600 font-bold">
+                    <tr>
+                        <th class="py-3.5 px-4">رقم الطلب</th>
+                        <th class="py-3.5 px-4">العميل</th>
+                        <th class="py-3.5 px-4">المنطقة</th>
+                        <th class="py-3.5 px-4">تاريخ الموعد</th>
+                        <th class="py-3.5 px-4">عربون الكشف</th>
+                        <th class="py-3.5 px-4">إجمالي الفاتورة</th>
+                        <th class="py-3.5 px-4">الحالة</th>
+                        <th class="py-3.5 px-4 text-center">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+                    @foreach (var item in Model)
+                    {
+                        <tr class="hover:bg-slate-50/70 transition-colors">
+                            <td class="py-4 px-4 font-black font-mono text-primary">@item.OrderNumber</td>
+                            <td class="py-4 px-4">
+                                <div class="font-bold text-slate-900">@item.CustomerName</div>
+                                <div class="text-[11px] text-slate-400 font-mono" dir="ltr">@item.CustomerPhone</div>
+                            </td>
+                            <td class="py-4 px-4 text-slate-600">@item.Governorate - @item.District</td>
+                            <td class="py-4 px-4">
+                                <div>@(item.ConfirmedDateTime?.ToString("yyyy-MM-dd") ?? item.PreferredDate?.ToString("yyyy-MM-dd") ?? "غير محدد")</div>
+                                <div class="text-[11px] text-slate-400">@(item.PreferredTimeSlot switch {
+                                    TimeSlot.Morning => "صباحية (10 ص - 1 م)",
+                                    TimeSlot.Afternoon => "بعد الظهر (2 م - 5 م)",
+                                    TimeSlot.Evening => "مسائية (6 م - 9 م)",
+                                    _ => ""
+                                })</div>
+                            </td>
+                            <td class="py-4 px-4 font-bold text-emerald-700">@item.DepositAmount.ToString("N0") ج.م</td>
+                            <td class="py-4 px-4 font-bold text-slate-900">
+                                @(item.TotalInvoiceAmount.HasValue ? $"{item.TotalInvoiceAmount.Value:N0} ج.م" : "-")
+                            </td>
+                            <td class="py-4 px-4">
+                                @switch (item.Status)
+                                {
+                                    case BookingStatus.Pending:
+                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">بانتظار ردك</span>
+                                        break;
+                                    case BookingStatus.Accepted:
+                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200">مقبول (بانتظار المكالمة)</span>
+                                        break;
+                                    case BookingStatus.Confirmed:
+                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-50 text-secondary border border-emerald-200">حجز مؤكد</span>
+                                        break;
+                                    case BookingStatus.InProgress:
+                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-100 text-blue-900 border border-blue-200 animate-pulse">قيد التنفيذ الميداني</span>
+                                        break;
+                                    case BookingStatus.Completed:
+                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-green-100 text-green-900 border border-green-200">مكتمل</span>
+                                        break;
+                                    case BookingStatus.Cancelled:
+                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-red-50 text-red-800 border border-red-200">ملغي</span>
+                                        break;
+                                    case BookingStatus.Rescheduled:
+                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200">اقتراح موعد بديل</span>
+                                        break;
+                                    default:
+                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-100 text-slate-800">@item.Status</span>
+                                        break;
+                                }
+                            </td>
+                            <td class="py-4 px-4 text-center">
+                                <a asp-action="BookingDetails" asp-route-id="@item.Id" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold transition-colors inline-block">
+                                    تفاصيل
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

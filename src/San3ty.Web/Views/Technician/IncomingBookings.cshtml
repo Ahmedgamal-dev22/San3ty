@@ -1,0 +1,110 @@
+@model List<BookingItemVm>
+@{
+    ViewData["Title"] = "صندوق طلبات الحجز الواردة";
+}
+
+<div class="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-3xl">inbox</span>
+            <span>طلبات الحجز الواردة</span>
+        </h1>
+        <p class="text-xs text-slate-500 mt-1">
+            جميع الطلبات هنا تم سداد عربون الكشف الموحد لها إلكترونياً (REQ-5.3). يرجى الرد بالقبول أو الرفض أو اقتراح موعد بديل.
+        </p>
+    </div>
+    <span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-100 text-primary border border-orange-200">
+        @Model.Count طلبات بانتظار الرد
+    </span>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="bg-white rounded-2xl border border-surface-container-high p-12 text-center shadow-xs">
+        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+            <span class="material-symbols-outlined text-3xl">done_all</span>
+        </div>
+        <h3 class="text-base font-bold text-slate-800">صندوق الطلبات فارغ تماماً</h3>
+        <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">لقد قمت بالرد على كافة طلبات الحجز السابقة. ستظهر أي طلبات واردة جديدة هنا فور قيام العملاء بحجز خدماتك.</p>
+        <a asp-action="Dashboard" class="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-orange-700 transition-colors shadow-xs">
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            <span>العودة للوحة التحكم</span>
+        </a>
+    </div>
+}
+else
+{
+    <div class="grid grid-cols-1 gap-6">
+        @foreach (var item in Model)
+        {
+            <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs hover:border-primary/40 transition-all">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-lg text-xs font-black bg-orange-100 text-primary border border-orange-200 tracking-wider">@item.OrderNumber</span>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">العميل: @item.CustomerName</h2>
+                            <span class="text-xs text-slate-400">تاريخ إرسال الطلب: @item.CreatedAt.ToString("yyyy-MM-dd | hh:mm tt")</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-secondary border border-emerald-200 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-xs">verified</span>
+                            <span>عربون الكشف مسدد بالكامل (@item.DepositAmount ج.م)</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs mb-6">
+                    <div class="p-3.5 rounded-xl bg-surface-container-low border border-slate-100">
+                        <span class="font-bold text-slate-800 block mb-1">وصف العطل والمشكلة:</span>
+                        <p class="text-slate-600 leading-relaxed">@item.ProblemDescription</p>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-surface-container-low border border-slate-100 space-y-2">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary text-sm">location_on</span>
+                            <span class="text-slate-700"><strong class="text-slate-900">الموقع:</strong> @item.Governorate - @item.District (@item.AddressDetails)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary text-sm">calendar_today</span>
+                            <span class="text-slate-700"><strong class="text-slate-900">الموعد المفضل:</strong> @(item.PreferredDate?.ToString("yyyy-MM-dd") ?? "أقرب وقت") (@(item.PreferredTimeSlot switch {
+                                TimeSlot.Morning => "صباحية: 10 ص - 1 م",
+                                TimeSlot.Afternoon => "بعد الظهر: 2 م - 5 م",
+                                TimeSlot.Evening => "مسائية: 6 م - 9 م",
+                                _ => "صباحية"
+                            }))</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary text-sm">call</span>
+                            <span class="text-slate-700"><strong class="text-slate-900">هاتف العميل للتنسيق:</strong> <span dir="ltr" class="font-mono font-semibold">@item.CustomerPhone</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons: Accept / Reject / Reschedule -->
+                <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+                    <a asp-action="BookingDetails" asp-route-id="@item.Id" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold transition-colors">
+                        معاينة التفاصيل الكاملة
+                    </a>
+
+                    <!-- Reject Form -->
+                    <form asp-action="RejectBooking" asp-route-id="@item.Id" method="post" onsubmit="return confirm('هل أنت متأكد من رغبتك في رفض هذا الطلب؟');" class="inline">
+                        <input type="hidden" name="reason" value="اعتذار لعدم توافر وقت متاح" />
+                        <button type="submit" class="px-4 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition-colors flex items-center gap-1">
+                            <span class="material-symbols-outlined text-sm">close</span>
+                            <span>رفض الطلب</span>
+                        </button>
+                    </form>
+
+                    <!-- Accept Form -->
+                    <form asp-action="AcceptBooking" asp-route-id="@item.Id" method="post" class="inline">
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-secondary text-white hover:bg-emerald-800 text-xs font-bold transition-all shadow-xs flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-sm">check</span>
+                            <span>قبول الطلب والتواصل هاتفياً</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+}

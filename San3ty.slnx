@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/San3ty.Application/San3ty.Application.csproj" />
+    <Project Path="src/San3ty.Domain/San3ty.Domain.csproj" />
+    <Project Path="src/San3ty.Infrastructure/San3ty.Infrastructure.csproj" />
+    <Project Path="src/San3ty.Web/San3ty.Web.csproj" />
+  </Folder>
+</Solution>

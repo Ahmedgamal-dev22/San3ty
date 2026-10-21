@@ -1,0 +1,137 @@
+@model San3ty.Application.ViewModels.Technician.CreateTechnicianVm
+@{
+    ViewData["Title"] = "تسجيل فني جديد (POST)";
+    var servicesList = ViewBag.ServicesList as List<San3ty.Domain.Entities.Service> ?? new();
+}
+
+<div class="space-y-6">
+    <!-- Breadcrumb & Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+                <a asp-action="Dashboard" class="hover:text-primary-navy">الرئيسية</a>
+                <span class="material-symbols-outlined text-[14px]">chevron_left</span>
+                <span class="text-primary-navy font-bold">تسجيل فني جديد</span>
+            </div>
+            <h1 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary-gold text-3xl">person_add</span>
+                تسجيل فني وصنايعي جديد في منصة صنعتي (HTTP POST)
+            </h1>
+            <p class="text-xs text-slate-500 mt-0.5">
+                أدخل بيانات الفني الجديد ليتم إنشاؤه في قاعدة البيانات، وفتح محفظة له فوراً، وتعيين فترات تفرغه ومناطق خدمته
+            </p>
+        </div>
+        <div>
+            <a asp-action="Dashboard" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors">
+                <span class="material-symbols-outlined text-base">arrow_forward</span>
+                العودة للوحة التحكم
+            </a>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8 max-w-4xl mx-auto">
+        <form asp-action="RegisterTechnician" method="post" class="space-y-6">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-bold"></div>
+
+            <!-- Basic Info -->
+            <div>
+                <h3 class="text-sm font-black text-primary-navy mb-4 flex items-center gap-2 border-b border-slate-100 pb-2">
+                    <span class="material-symbols-outlined text-primary-gold text-lg">badge</span>
+                    البيانات الأساسية للفني
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label asp-for="FullName" class="block text-xs font-bold text-slate-700 mb-1.5"></label>
+                        <input asp-for="FullName" placeholder="الأسطى / فلان الفلاني" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-navy/20 focus:border-primary-navy transition-all" />
+                        <span asp-validation-for="FullName" class="text-[11px] text-rose-600 mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="PhoneNumber" class="block text-xs font-bold text-slate-700 mb-1.5"></label>
+                        <input asp-for="PhoneNumber" placeholder="010XXXXXXXX" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-navy/20 focus:border-primary-navy text-right transition-all" />
+                        <span asp-validation-for="PhoneNumber" class="text-[11px] text-rose-600 mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Email" class="block text-xs font-bold text-slate-700 mb-1.5"></label>
+                        <input asp-for="Email" placeholder="tech@san3ty.com" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-navy/20 focus:border-primary-navy text-right transition-all" />
+                        <span asp-validation-for="Email" class="text-[11px] text-rose-600 mt-1 block"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Specialization & Experience -->
+            <div>
+                <h3 class="text-sm font-black text-primary-navy mb-4 flex items-center gap-2 border-b border-slate-100 pb-2">
+                    <span class="material-symbols-outlined text-primary-gold text-lg">engineering</span>
+                    التخصص والخبرة
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label asp-for="ServiceId" class="block text-xs font-bold text-slate-700 mb-1.5"></label>
+                        <select asp-for="ServiceId" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-navy/20 focus:border-primary-navy transition-all">
+                            <option value="">-- اختر مهنة / تخصص الفني --</option>
+                            @foreach (var s in servicesList)
+                            {
+                                <option value="@s.Id">@s.NameAr (كشف موحد: @s.InspectionFee.ToString("N0") ج.م)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="ServiceId" class="text-[11px] text-rose-600 mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="YearsOfExperience" class="block text-xs font-bold text-slate-700 mb-1.5"></label>
+                        <input asp-for="YearsOfExperience" type="number" min="1" max="50" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-navy/20 focus:border-primary-navy transition-all" />
+                        <span asp-validation-for="YearsOfExperience" class="text-[11px] text-rose-600 mt-1 block"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <label asp-for="Bio" class="block text-xs font-bold text-slate-700 mb-1.5"></label>
+                    <textarea asp-for="Bio" rows="3" placeholder="نبذة مهنية موجزة عن مهارات الفني وسوابق أعماله..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-navy/20 focus:border-primary-navy transition-all"></textarea>
+                    <span asp-validation-for="Bio" class="text-[11px] text-rose-600 mt-1 block"></span>
+                </div>
+
+                <div class="mt-4">
+                    <label asp-for="ProfilePhotoUrl" class="block text-xs font-bold text-slate-700 mb-1.5"></label>
+                    <input asp-for="ProfilePhotoUrl" placeholder="https://images.unsplash.com/... (اختياري)" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-navy/20 focus:border-primary-navy text-left transition-all" />
+                    <span asp-validation-for="ProfilePhotoUrl" class="text-[11px] text-rose-600 mt-1 block"></span>
+                </div>
+            </div>
+
+            <!-- Primary Service Area -->
+            <div>
+                <h3 class="text-sm font-black text-primary-navy mb-4 flex items-center gap-2 border-b border-slate-100 pb-2">
+                    <span class="material-symbols-outlined text-primary-gold text-lg">pin_drop</span>
+                    منطقة التغطية الأولى للفني
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label asp-for="Governorate" class="block text-xs font-bold text-slate-700 mb-1.5"></label>
+                        <input asp-for="Governorate" placeholder="القاهرة" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-navy/20 focus:border-primary-navy transition-all" />
+                        <span asp-validation-for="Governorate" class="text-[11px] text-rose-600 mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="District" class="block text-xs font-bold text-slate-700 mb-1.5"></label>
+                        <input asp-for="District" placeholder="مدينة نصر" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-navy/20 focus:border-primary-navy transition-all" />
+                        <span asp-validation-for="District" class="text-[11px] text-rose-600 mt-1 block"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit -->
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                <a asp-action="Dashboard" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">
+                    إلغاء
+                </a>
+                <button type="submit" class="px-6 py-2.5 bg-primary-gold hover:bg-amber-600 text-slate-950 font-black rounded-xl text-xs shadow-md shadow-amber-500/20 flex items-center gap-2 transition-all transform active:scale-95">
+                    <span class="material-symbols-outlined text-lg">how_to_reg</span>
+                    تسجيل الفني وحفظه في الداتا بيز (HTTP POST)
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

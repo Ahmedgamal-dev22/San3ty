@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - صنعتي | San3ty - بوابة الفنيين</title>
+
+    <!-- Google Fonts: IBM Plex Sans Arabic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Material Symbols Outlined -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS with Forms and Container Queries -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#9e4300",
+                        "primary-container": "#ffdbc9",
+                        "on-primary": "#ffffff",
+                        "on-primary-container": "#341100",
+                        "secondary": "#006d38",
+                        "secondary-container": "#8df9ac",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-container": "#00210d",
+                        "tertiary": "#00658d",
+                        "tertiary-container": "#c6e7ff",
+                        "surface": "#f8f9ff",
+                        "surface-container": "#e6eeff",
+                        "surface-container-low": "#eff4ff",
+                        "surface-container-high": "#dee9fc",
+                        "surface-container-highest": "#d9e3f6",
+                        "on-surface": "#121c2a",
+                        "on-surface-variant": "#574238",
+                        "outline": "#8b7266",
+                        "outline-variant": "#dec0b3",
+                        "error": "#ba1a1a",
+                        "error-container": "#ffdad6"
+                    },
+                    fontFamily: {
+                        sans: ['"IBM Plex Sans Arabic"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background-color: #f8f9ff;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .material-symbols-fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="text-on-surface antialiased bg-surface min-h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white border-b border-surface-container-high sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <a asp-controller="Technician" asp-action="Dashboard" class="flex items-center gap-2 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-orange-500 flex items-center justify-center text-white shadow-md shadow-primary/20">
+                        <span class="material-symbols-outlined text-2xl">home_repair_service</span>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold tracking-tight text-on-surface group-hover:text-primary transition-colors">صنعتي <span class="text-primary text-sm font-semibold">| San3ty</span></span>
+                        <span class="block text-[11px] font-medium text-slate-500 -mt-1">بوابة الفنيين المعتمدين</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Demo Helper: Switch Mock Technician -->
+            <div class="hidden lg:flex items-center gap-3">
+                <div class="bg-surface-container-low border border-surface-container-high rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs">
+                    <span class="material-symbols-outlined text-tertiary text-sm">switch_account</span>
+                    <span class="text-slate-600 font-medium">الصنايعي:</span>
+                    <div class="flex items-center gap-1">
+                        @if (ViewBag.AllTechnicians is List<Technician> allTechs && allTechs.Any())
+                        {
+                            foreach (var tech in allTechs)
+                            {
+                                <a asp-controller="Technician" asp-action="SwitchTechnician" asp-route-id="@tech.Id" class="px-2 py-0.5 rounded text-xs font-semibold @(ViewBag.CurrentTechId == tech.Id ? "bg-primary text-white" : "bg-white text-slate-700 hover:bg-slate-100")">@tech.FullName</a>
+                            }
+                        }
+                    </div>
+                    <a asp-controller="Technician" asp-action="RegisterTechnician" class="mr-1 px-2 py-0.5 rounded text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 flex items-center gap-0.5" title="تسجيل صنايعي جديد">
+                        <span class="material-symbols-outlined text-xs">add</span>
+                        <span>فني جديد</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Header Right Profile Badge -->
+            <div class="flex items-center gap-3">
+                <a asp-controller="Technician" asp-action="AccountStatus" class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-secondary border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>فني معتمد نشط</span>
+                </a>
+
+                <a asp-controller="Technician" asp-action="Profile" class="flex items-center gap-2 pl-2 pr-1 py-1 rounded-full hover:bg-surface-container transition-colors">
+                    <img src="https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&q=80&w=120" alt="صورة الفني" class="w-8 h-8 rounded-full object-cover border border-slate-200" />
+                    <span class="text-xs font-bold text-slate-700 hidden sm:inline">الملف الشخصي</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sub-navigation Tabs (Technician Portal) -->
+    <nav class="bg-white border-b border-surface-container-high shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center space-x-1 space-x-reverse overflow-x-auto scrollbar-none py-2 text-sm font-medium">
+                <a asp-controller="Technician" asp-action="Dashboard" 
+                   class="flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors whitespace-nowrap @(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "bg-primary text-white font-semibold shadow-xs" : "text-slate-600 hover:text-primary hover:bg-surface-container-low")">
+                    <span class="material-symbols-outlined text-lg">dashboard</span>
+                    <span>لوحة التحكم</span>
+                </a>
+
+                <a asp-controller="Technician" asp-action="IncomingBookings" 
+                   class="flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors whitespace-nowrap @(ViewContext.RouteData.Values["action"]?.ToString() == "IncomingBookings" ? "bg-primary text-white font-semibold shadow-xs" : "text-slate-600 hover:text-primary hover:bg-surface-container-low")">
+                    <span class="material-symbols-outlined text-lg">inbox</span>
+                    <span>الطلبات الواردة</span>
+                </a>
+
+                <a asp-controller="Technician" asp-action="BookingHistory" 
+                   class="flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors whitespace-nowrap @(ViewContext.RouteData.Values["action"]?.ToString() == "BookingHistory" ? "bg-primary text-white font-semibold shadow-xs" : "text-slate-600 hover:text-primary hover:bg-surface-container-low")">
+                    <span class="material-symbols-outlined text-lg">history</span>
+                    <span>سجل الحجوزات</span>
+                </a>
+
+                <a asp-controller="Technician" asp-action="Calendar" 
+                   class="flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors whitespace-nowrap @(ViewContext.RouteData.Values["action"]?.ToString() == "Calendar" ? "bg-primary text-white font-semibold shadow-xs" : "text-slate-600 hover:text-primary hover:bg-surface-container-low")">
+                    <span class="material-symbols-outlined text-lg">calendar_month</span>
+                    <span>جدول المواعيد</span>
+                </a>
+
+                <a asp-controller="Technician" asp-action="Wallet" 
+                   class="flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors whitespace-nowrap @(ViewContext.RouteData.Values["action"]?.ToString() == "Wallet" ? "bg-primary text-white font-semibold shadow-xs" : "text-slate-600 hover:text-primary hover:bg-surface-container-low")">
+                    <span class="material-symbols-outlined text-lg">account_balance_wallet</span>
+                    <span>المحفظة والأرباح</span>
+                </a>
+
+                <a asp-controller="Technician" asp-action="Reviews" 
+                   class="flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors whitespace-nowrap @(ViewContext.RouteData.Values["action"]?.ToString() == "Reviews" ? "bg-primary text-white font-semibold shadow-xs" : "text-slate-600 hover:text-primary hover:bg-surface-container-low")">
+                    <span class="material-symbols-outlined text-lg">star</span>
+                    <span>التقييمات</span>
+                </a>
+
+                <a asp-controller="Technician" asp-action="Profile" 
+                   class="flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors whitespace-nowrap @(ViewContext.RouteData.Values["action"]?.ToString() == "Profile" ? "bg-primary text-white font-semibold shadow-xs" : "text-slate-600 hover:text-primary hover:bg-surface-container-low")">
+                    <span class="material-symbols-outlined text-lg">badge</span>
+                    <span>الملف المهني</span>
+                </a>
+
+                <a asp-controller="Technician" asp-action="AccountStatus" 
+                   class="flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors whitespace-nowrap @(ViewContext.RouteData.Values["action"]?.ToString() == "AccountStatus" ? "bg-primary text-white font-semibold shadow-xs" : "text-slate-600 hover:text-primary hover:bg-surface-container-low")">
+                    <span class="material-symbols-outlined text-lg">verified_user</span>
+                    <span>حالة الحساب</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Flash Alert Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="mb-5 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center justify-between shadow-xs animate-fade-in">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-emerald-600 text-2xl">check_circle</span>
+                    <span class="text-sm font-semibold">@TempData["SuccessMessage"]</span>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900">
+                    <span class="material-symbols-outlined text-lg">close</span>
+                </button>
+            </div>
+        }
+
+        @if (TempData["WarningMessage"] != null)
+        {
+            <div class="mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-center justify-between shadow-xs animate-fade-in">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-amber-600 text-2xl">warning</span>
+                    <span class="text-sm font-semibold">@TempData["WarningMessage"]</span>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-amber-700 hover:text-amber-900">
+                    <span class="material-symbols-outlined text-lg">close</span>
+                </button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="mb-5 p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 flex items-center justify-between shadow-xs animate-fade-in">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-red-600 text-2xl">error</span>
+                    <span class="text-sm font-semibold">@TempData["ErrorMessage"]</span>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-red-700 hover:text-red-900">
+                    <span class="material-symbols-outlined text-lg">close</span>
+                </button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-surface-container-high py-4 mt-12 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>منصة صنعتي (San3ty) © 2026 — مبادرة رواد مصر الرقمية (DEPI) | تم التطوير وفقاً لوثيقة المواصفات SRS v2.4 وتصميم Stitch</p>
+        </div>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

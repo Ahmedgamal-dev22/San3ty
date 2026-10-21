@@ -1,0 +1,81 @@
+@model RequestExtraCostVm
+@{
+    ViewData["Title"] = $"طلب تكلفة إضافية - طلب {Model.OrderNumber}";
+}
+
+<div class="max-w-2xl mx-auto">
+    <div class="mb-6 flex items-center gap-3">
+        <a asp-action="BookingDetails" asp-route-id="@Model.BookingId" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition-colors shadow-xs">
+            <span class="material-symbols-outlined text-lg">arrow_forward</span>
+        </a>
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">طلب تكلفة إضافية لعطل جديد</h1>
+            <p class="text-xs text-slate-500 mt-0.5">خاص بطلب الصيانة <span class="font-bold font-mono text-primary">@Model.OrderNumber</span> - العميل: <span class="font-semibold text-slate-800">@Model.CustomerName</span></p>
+        </div>
+    </div>
+
+    <!-- Rule Explanation Card (REQ-4.5 / 4.6) -->
+    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs mb-6 shadow-xs flex items-start gap-3">
+        <span class="material-symbols-outlined text-amber-600 text-2xl shrink-0 mt-0.5">warning</span>
+        <div>
+            <strong class="font-bold text-sm block mb-1">تعليمات تنفيذ الأعمال الإضافية (SRS v2.4):</strong>
+            <p class="leading-relaxed">
+                إذا اكتشفت أثناء المعاينة عطلاً إضافياً يستلزم مصاريف جديدة، يُرسل هذا الطلب للعميل. <strong>لا تبدأ في تنفيذ الإصلاح الإضافي إطلاقاً</strong> إلا بعد موافقة العميل وسداده الفوري لقيمة هذا الطلب عبر المنصة، وستُضاف القيمة تلقائياً للفاتورة النهائية.
+            </p>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white rounded-2xl border border-surface-container-high p-6 sm:p-8 shadow-xs">
+        <form asp-action="RequestExtraCost" method="post" class="space-y-6">
+            <input type="hidden" asp-for="BookingId" />
+            <input type="hidden" asp-for="OrderNumber" />
+            <input type="hidden" asp-for="CustomerName" />
+
+            <div asp-validation-summary="ModelOnly" class="text-red-600 text-xs font-semibold"></div>
+
+            <!-- Description -->
+            <div>
+                <label asp-for="Description" class="block text-xs font-bold text-slate-800 mb-2">وصف العطل الإضافي المطلوب تنفيذه</label>
+                <textarea asp-for="Description" rows="4" placeholder="مثال: تم اكتشاف تلف في محبس الدفن الداخلي للجدار ويحتاج إلى استبدال وسيفون نيكل..." class="w-full text-xs rounded-xl border border-slate-300 focus:border-primary focus:ring-1 focus:ring-primary p-3 text-slate-800"></textarea>
+                <span asp-validation-for="Description" class="text-red-500 text-xs mt-1 block"></span>
+            </div>
+
+            <!-- Amount -->
+            <div>
+                <label asp-for="Amount" class="block text-xs font-bold text-slate-800 mb-2">التكلفة المطلوبة للعمل الإضافي (ج.م)</label>
+                <div class="relative">
+                    <input asp-for="Amount" type="number" step="10" placeholder="مثال: 350" class="w-full text-sm font-bold font-mono rounded-xl border border-slate-300 focus:border-primary focus:ring-1 focus:ring-primary p-3 pl-12 text-slate-800" />
+                    <span class="absolute left-4 top-3 text-xs font-bold text-slate-400">ج.م</span>
+                </div>
+                <span asp-validation-for="Amount" class="text-red-500 text-xs mt-1 block"></span>
+                <span class="text-[11px] text-slate-400 mt-1 block">يشمل ثمن المصنعية أو قطع الغيار الإضافية المطلوبة.</span>
+            </div>
+
+            <!-- Image URL (Optional) -->
+            <div>
+                <label asp-for="ImageUrl" class="block text-xs font-bold text-slate-800 mb-2">رابط صورة توضيحية للعطل (اختياري)</label>
+                <div class="relative">
+                    <input asp-for="ImageUrl" type="url" placeholder="https://example.com/broken-pipe.jpg" class="w-full text-xs rounded-xl border border-slate-300 focus:border-primary focus:ring-1 focus:ring-primary p-3 pl-10 text-slate-800" />
+                    <span class="material-symbols-outlined absolute left-3 top-3 text-slate-400 text-lg">image</span>
+                </div>
+                <span asp-validation-for="ImageUrl" class="text-red-500 text-xs mt-1 block"></span>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                <a asp-action="BookingDetails" asp-route-id="@Model.BookingId" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-colors">
+                    إلغاء
+                </a>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary hover:bg-orange-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-sm">send</span>
+                    <span>إرسال الطلب للعميل الآن</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

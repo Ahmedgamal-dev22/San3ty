@@ -1,0 +1,206 @@
+@model IssueInvoiceVm
+@{
+    ViewData["Title"] = $"إصدار الفاتورة - طلب {Model.OrderNumber}";
+}
+
+<div class="max-w-3xl mx-auto">
+    <div class="mb-6 flex items-center gap-3">
+        <a asp-action="BookingDetails" asp-route-id="@Model.BookingId" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition-colors shadow-xs">
+            <span class="material-symbols-outlined text-lg">arrow_forward</span>
+        </a>
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">إصدار الفاتورة وتوثيق البنود</h1>
+            <p class="text-xs text-slate-500 mt-0.5">طلب صيانة <span class="font-bold font-mono text-primary">@Model.OrderNumber</span> - العميل: <span class="font-semibold text-slate-800">@Model.CustomerName</span></p>
+        </div>
+    </div>
+
+    <!-- Info Alert -->
+    <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs mb-6 shadow-xs flex items-start gap-3">
+        <span class="material-symbols-outlined text-blue-600 text-2xl shrink-0 mt-0.5">receipt_long</span>
+        <div>
+            <strong class="font-bold text-sm block mb-1">تعليمات إصدار الفاتورة (REQ-4.1 إلى 4.4):</strong>
+            <p class="leading-relaxed">
+                سعر الكشف موحد وإلزامي ويُخصم كعربون مدفوع. أدخل مصنعية الإصلاح وتفاصيل قطع الغيار إن وُجدت. سيتم احتساب عمولة المنصة (15%) تلقائياً، وتتحول حالة الحجز إلى (Completed) فور سداد العميل للمبلغ المتبقي.
+            </p>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white rounded-2xl border border-surface-container-high p-6 sm:p-8 shadow-xs">
+        <form asp-action="IssueInvoice" method="post" id="invoiceForm" class="space-y-6">
+            <input type="hidden" asp-for="BookingId" />
+            <input type="hidden" asp-for="OrderNumber" />
+            <input type="hidden" asp-for="CustomerName" />
+            <input type="hidden" asp-for="InspectionFee" id="inspectionFeeInput" />
+            <input type="hidden" asp-for="DepositPaid" id="depositPaidInput" />
+            <input type="hidden" asp-for="ExtraCostPaid" id="extraCostPaidInput" />
+
+            <div asp-validation-summary="ModelOnly" class="text-red-600 text-xs font-semibold"></div>
+
+            <!-- Standard Inspection Fee (Readonly) -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-slate-900 block">رسوم الكشف والمعاينة الموحدة</span>
+                    <span class="text-[11px] text-slate-500">محددة مسبقاً من الإدارة ومسددة كعربون حجز من العميل</span>
+                </div>
+                <div class="text-left font-mono font-black text-sm text-slate-800">
+                    @Model.InspectionFee.ToString("N0") ج.م
+                </div>
+            </div>
+
+            <!-- Repair Cost Input -->
+            <div>
+                <label asp-for="RepairCost" class="block text-xs font-bold text-slate-800 mb-2">تكلفة الإصلاح والمصنعية الميدانية (ج.م) *</label>
+                <div class="relative">
+                    <input asp-for="RepairCost" type="number" id="repairCostInput" min="0" step="10" placeholder="مثال: 300" class="w-full text-sm font-bold font-mono rounded-xl border border-slate-300 focus:border-primary focus:ring-1 focus:ring-primary p-3 pl-12 text-slate-800" oninput="calculateTotals()" />
+                    <span class="absolute left-4 top-3 text-xs font-bold text-slate-400">ج.م</span>
+                </div>
+                <span asp-validation-for="RepairCost" class="text-red-500 text-xs mt-1 block"></span>
+            </div>
+
+            <!-- Spare Parts & Custom Items Section -->
+            <div class="pt-4 border-t border-slate-100">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-900">قطع الغيار والمستلزمات المضافة</h3>
+                        <span class="text-[11px] text-slate-400">فصل كل قطعة غيار بالاسم والسعر لتوثيق الضمان للعميل</span>
+                    </div>
+                    <button type="button" onclick="addItemRow()" class="px-3 py-1.5 rounded-lg border border-primary text-primary hover:bg-orange-50 text-xs font-bold flex items-center gap-1 transition-colors">
+                        <span class="material-symbols-outlined text-sm">add</span>
+                        <span>إضافة بند / قطعة غيار</span>
+                    </button>
+                </div>
+
+                <div id="itemsContainer" class="space-y-3">
+                    <!-- Default Initial Row -->
+                    <div class="flex items-center gap-3 item-row">
+                        <div class="flex-1">
+                            <input name="Items[0].Description" placeholder="وصف القطعة (مثال: محبس بلي 1/2 بوصة تركي)" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-800" />
+                        </div>
+                        <div class="w-32 relative">
+                            <input name="Items[0].Amount" type="number" step="10" min="0" placeholder="السعر" class="w-full text-xs font-mono font-bold rounded-xl border border-slate-300 p-2.5 pl-8 text-slate-800 item-amount" oninput="calculateTotals()" />
+                            <span class="absolute left-2.5 top-2.5 text-[11px] font-bold text-slate-400">ج.م</span>
+                        </div>
+                        <input type="hidden" name="Items[0].ItemType" value="@ItemType.SparePart" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Extra Cost Notice (if exists) -->
+            @if (Model.ExtraCostPaid > 0)
+            {
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs">
+                    <span class="font-semibold text-emerald-900">تكاليف إضافية تم سدادها إلكترونياً أثناء العمل:</span>
+                    <span class="font-mono font-bold text-emerald-950">@Model.ExtraCostPaid.ToString("N0") ج.م</span>
+                </div>
+            }
+
+            <!-- Technical Notes -->
+            <div>
+                <label asp-for="TechnicalNotes" class="block text-xs font-bold text-slate-800 mb-2">ملاحظات فنية للعميل وتوصيات الصيانة</label>
+                <textarea asp-for="TechnicalNotes" rows="3" placeholder="مثال: يرجى عدم تشغيل السخان على أعلى درجة ومراجعة المحبس كل فترة..." class="w-full text-xs rounded-xl border border-slate-300 p-3 text-slate-800"></textarea>
+                <span asp-validation-for="TechnicalNotes" class="text-red-500 text-xs mt-1 block"></span>
+            </div>
+
+            <!-- Financial Calculation Preview Box -->
+            <div class="p-5 rounded-2xl bg-surface-container-low border border-surface-container-high space-y-2.5 text-xs">
+                <h4 class="font-bold text-slate-900 text-sm mb-3 flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-secondary text-lg">calculate</span>
+                    <span>معاينة التسوية المالية والفاتورة</span>
+                </h4>
+
+                <div class="flex justify-between text-slate-600">
+                    <span>إجمالي الفاتورة التقديري (Total):</span>
+                    <span class="font-bold font-mono text-slate-900 text-sm" id="lblTotal">@Model.InspectionFee.ToString("N0") ج.م</span>
+                </div>
+                <div class="flex justify-between text-emerald-700">
+                    <span>العربون المسدد مسبقاً (Deposit):</span>
+                    <span class="font-bold font-mono" id="lblDeposit">- @Model.DepositPaid.ToString("N0") ج.م</span>
+                </div>
+                @if (Model.ExtraCostPaid > 0)
+                {
+                    <div class="flex justify-between text-blue-700">
+                        <span>تكاليف إضافية مدفوعة:</span>
+                        <span class="font-bold font-mono">- @Model.ExtraCostPaid.ToString("N0") ج.م</span>
+                    </div>
+                }
+                <div class="flex justify-between text-slate-900 font-bold text-sm pt-2 border-t border-slate-200">
+                    <span>المبلغ المتبقي المطلوب من العميل:</span>
+                    <span class="font-mono text-primary text-base" id="lblRemaining">0 ج.م</span>
+                </div>
+
+                <div class="mt-3 pt-2.5 border-t border-dashed border-slate-300 flex justify-between text-slate-500">
+                    <span>عمولة المنصة (15%):</span>
+                    <span class="font-mono" id="lblCommission">0 ج.م</span>
+                </div>
+                <div class="flex justify-between text-secondary font-bold">
+                    <span>صافي أرباحك التي ستتحول لمحفظتك فور السداد:</span>
+                    <span class="font-mono text-sm" id="lblNet">0 ج.م</span>
+                </div>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                <a asp-action="BookingDetails" asp-route-id="@Model.BookingId" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-colors">
+                    إلغاء
+                </a>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary hover:bg-orange-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-sm">check</span>
+                    <span>اعتماد وإصدار الفاتورة للعميل</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        let rowCount = 1;
+        function addItemRow() {
+            const container = document.getElementById('itemsContainer');
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-3 item-row';
+            row.innerHTML = `
+                <div class="flex-1">
+                    <input name="Items[${rowCount}].Description" placeholder="وصف البند / القطعة" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-800" />
+                </div>
+                <div class="w-32 relative">
+                    <input name="Items[${rowCount}].Amount" type="number" step="10" min="0" placeholder="السعر" class="w-full text-xs font-mono font-bold rounded-xl border border-slate-300 p-2.5 pl-8 text-slate-800 item-amount" oninput="calculateTotals()" />
+                    <span class="absolute left-2.5 top-2.5 text-[11px] font-bold text-slate-400">ج.م</span>
+                </div>
+                <input type="hidden" name="Items[${rowCount}].ItemType" value="@ItemType.SparePart" />
+                <button type="button" onclick="this.parentElement.remove(); calculateTotals();" class="text-red-500 hover:text-red-700 p-1">
+                    <span class="material-symbols-outlined text-lg">delete</span>
+                </button>
+            `;
+            container.appendChild(row);
+            rowCount++;
+        }
+
+        function calculateTotals() {
+            const inspection = parseFloat(document.getElementById('inspectionFeeInput').value) || 0;
+            const deposit = parseFloat(document.getElementById('depositPaidInput').value) || 0;
+            const extraPaid = parseFloat(document.getElementById('extraCostPaidInput').value) || 0;
+            const repair = parseFloat(document.getElementById('repairCostInput').value) || 0;
+
+            let itemsSum = 0;
+            document.querySelectorAll('.item-amount').forEach(el => {
+                const val = parseFloat(el.value);
+                if (!isNaN(val)) itemsSum += val;
+            });
+
+            const total = inspection + repair + itemsSum + extraPaid;
+            const remaining = Math.max(0, total - deposit - extraPaid);
+            const commission = Math.round(total * 0.15);
+            const net = total - commission;
+
+            document.getElementById('lblTotal').innerText = total.toLocaleString() + ' ج.م';
+            document.getElementById('lblRemaining').innerText = remaining.toLocaleString() + ' ج.م';
+            document.getElementById('lblCommission').innerText = commission.toLocaleString() + ' ج.م';
+            document.getElementById('lblNet').innerText = net.toLocaleString() + ' ج.م';
+        }
+
+        document.addEventListener('DOMContentLoaded', calculateTotals);
+    </script>
+}
