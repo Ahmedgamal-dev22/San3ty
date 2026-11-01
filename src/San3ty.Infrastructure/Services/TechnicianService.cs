@@ -1,19 +1,30 @@
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using San3ty.Application.Interfaces;
+using San3ty.Application.Interfaces.Technicians;
 using San3ty.Application.ViewModels.Technician;
-using San3ty.Domain.Entities;
+using San3ty.Domain.Entities.Models;
 using San3ty.Domain.Enums;
 using San3ty.Domain.Services;
 using San3ty.Infrastructure.Data;
 
 namespace San3ty.Infrastructure.Services;
 
-public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnicianService
+public class TechnicianService(AppDbContext context, IMapper mapper) :
+    ITechnicianDashboardService,
+    IBookingService,
+    IBookingCostService,
+    ICalendarService,
+    IWalletService,
+    IReviewService,
+    ITechnicianProfileService,
+    ITechnicianRegistrationService,
+    ITechnicianMockService
 {
     public async Task<TechnicianDashboardVm> GetDashboardAsync(int technicianId)
     {
         var tech = await context.Technicians
+            .AsNoTracking()
             .Include(t => t.Service)
             .Include(t => t.Wallet)
             .Include(t => t.Violations)
@@ -24,6 +35,7 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
         var vm = mapper.Map<TechnicianDashboardVm>(tech);
 
         var bookings = await context.Bookings
+            .AsNoTracking()
             .Include(b => b.Customer)
             .Include(b => b.ExtraCostRequests)
             .Include(b => b.Invoice)
@@ -41,6 +53,7 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
     public async Task<List<BookingItemVm>> GetIncomingBookingsAsync(int technicianId)
     {
         var bookings = await context.Bookings
+            .AsNoTracking()
             .Include(b => b.Customer)
             .Include(b => b.ExtraCostRequests)
             .Include(b => b.Invoice)
@@ -54,6 +67,7 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
     public async Task<List<BookingItemVm>> GetActiveBookingsAsync(int technicianId)
     {
         var bookings = await context.Bookings
+            .AsNoTracking()
             .Include(b => b.Customer)
             .Include(b => b.ExtraCostRequests)
             .Include(b => b.Invoice)
@@ -67,6 +81,7 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
     public async Task<List<BookingItemVm>> GetBookingHistoryAsync(int technicianId, BookingStatus? status = null)
     {
         var query = context.Bookings
+            .AsNoTracking()
             .Include(b => b.Customer)
             .Include(b => b.ExtraCostRequests)
             .Include(b => b.Invoice)
@@ -84,6 +99,7 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
     public async Task<BookingDetailsVm?> GetBookingDetailsAsync(int bookingId, int technicianId)
     {
         var booking = await context.Bookings
+            .AsNoTracking()
             .Include(b => b.Customer)
             .Include(b => b.ExtraCostRequests)
             .Include(b => b.Invoice)
@@ -140,17 +156,11 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
     public async Task<RequestExtraCostVm?> GetExtraCostRequestFormAsync(int bookingId, int technicianId)
     {
         var booking = await context.Bookings
+            .AsNoTracking()
             .Include(b => b.Customer)
             .FirstOrDefaultAsync(b => b.Id == bookingId && b.TechnicianId == technicianId);
 
-        if (booking == null) return null;
-
-        return new RequestExtraCostVm
-        {
-            BookingId = booking.Id,
-            OrderNumber = booking.OrderNumber,
-            CustomerName = booking.Customer?.FullName ?? string.Empty
-        };
+        return booking == null ? null : mapper.Map<RequestExtraCostVm>(booking);
     }
 
     public async Task<bool> RequestExtraCostAsync(RequestExtraCostVm model, int technicianId)
@@ -158,15 +168,7 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
         var booking = await context.Bookings.FirstOrDefaultAsync(b => b.Id == model.BookingId && b.TechnicianId == technicianId);
         if (booking == null || booking.Status != BookingStatus.InProgress) return false;
 
-        var extra = new ExtraCostRequest
-        {
-            BookingId = model.BookingId,
-            Description = model.Description,
-            Amount = model.Amount,
-            ImageUrl = model.ImageUrl,
-            Status = ExtraCostStatus.Pending,
-            RequestedAt = DateTime.UtcNow
-        };
+        var extra = mapper.Map<ExtraCostRequest>(model);
 
         context.ExtraCostRequests.Add(extra);
         await context.SaveChangesAsync();
@@ -176,27 +178,12 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
     public async Task<IssueInvoiceVm?> GetIssueInvoiceFormAsync(int bookingId, int technicianId)
     {
         var booking = await context.Bookings
+            .AsNoTracking()
             .Include(b => b.Customer)
-            .Include(b => b.Service)
             .Include(b => b.ExtraCostRequests)
             .FirstOrDefaultAsync(b => b.Id == bookingId && b.TechnicianId == technicianId);
 
-        if (booking == null) return null;
-
-        var extraCostPaid = booking.ExtraCostRequests
-            .Where(e => e.Status == ExtraCostStatus.Paid)
-            .Sum(e => e.Amount);
-
-        return new IssueInvoiceVm
-        {
-            BookingId = booking.Id,
-            OrderNumber = booking.OrderNumber,
-            CustomerName = booking.Customer?.FullName ?? string.Empty,
-            InspectionFee = booking.DepositAmount,
-            DepositPaid = booking.DepositAmount,
-            ExtraCostPaid = extraCostPaid,
-            RepairCost = 0
-        };
+        return booking == null ? null : mapper.Map<IssueInvoiceVm>(booking);
     }
 
     public async Task<bool> IssueInvoiceAsync(IssueInvoiceVm model, int technicianId)
@@ -239,12 +226,7 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
         // Add additional items (spare parts, etc.)
         foreach (var item in model.Items.Where(i => i.Amount > 0 && !string.IsNullOrWhiteSpace(i.Description)))
         {
-            invoice.Items.Add(new InvoiceItem
-            {
-                ItemType = item.ItemType,
-                Description = item.Description,
-                Amount = item.Amount
-            });
+            invoice.Items.Add(mapper.Map<InvoiceItem>(item));
         }
 
         // Add paid extra costs as items
@@ -267,22 +249,11 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
     public async Task<CancelBookingVm?> GetCancelBookingFormAsync(int bookingId, int technicianId)
     {
         var booking = await context.Bookings
+            .AsNoTracking()
             .Include(b => b.Customer)
             .FirstOrDefaultAsync(b => b.Id == bookingId && b.TechnicianId == technicianId);
 
-        if (booking == null) return null;
-
-        var appointmentTime = booking.ConfirmedDateTime ?? booking.PreferredDate ?? DateTime.UtcNow;
-        var isLate = (appointmentTime - DateTime.UtcNow).TotalHours < 24;
-
-        return new CancelBookingVm
-        {
-            BookingId = booking.Id,
-            OrderNumber = booking.OrderNumber,
-            CustomerName = booking.Customer?.FullName ?? string.Empty,
-            ConfirmedDateTime = booking.ConfirmedDateTime,
-            IsLateCancellation = isLate
-        };
+        return booking == null ? null : mapper.Map<CancelBookingVm>(booking);
     }
 
     public async Task<bool> CancelBookingAsync(CancelBookingVm model, int technicianId)
@@ -330,6 +301,7 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
     public async Task<TechnicianCalendarVm> GetCalendarAsync(int technicianId)
     {
         var slots = await context.AvailabilitySlots
+            .AsNoTracking()
             .Where(s => s.TechnicianId == technicianId)
             .OrderBy(s => s.StartTime)
             .ToListAsync();
@@ -343,14 +315,8 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
 
     public async Task<bool> AddSlotAsync(int technicianId, AddSlotInputVm model)
     {
-        var slot = new AvailabilitySlot
-        {
-            TechnicianId = technicianId,
-            StartTime = model.StartTime,
-            EndTime = model.EndTime,
-            SlotType = model.SlotType,
-            Reason = model.Reason
-        };
+        var slot = mapper.Map<AvailabilitySlot>(model);
+        slot.TechnicianId = technicianId;
 
         context.AvailabilitySlots.Add(slot);
         await context.SaveChangesAsync();
@@ -370,28 +336,12 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
     public async Task<TechnicianWalletVm> GetWalletAsync(int technicianId)
     {
         var wallet = await context.Wallets
+            .AsNoTracking()
             .Include(w => w.Transactions)
             .Include(w => w.WithdrawalRequests)
             .FirstOrDefaultAsync(w => w.TechnicianId == technicianId);
 
-        if (wallet == null) return new TechnicianWalletVm();
-
-        var totalEarnings = wallet.Transactions
-            .Where(t => t.TransactionType == TransactionType.TechnicianEarning)
-            .Sum(t => t.Amount);
-
-        var pendingWithdrawals = wallet.WithdrawalRequests
-            .Where(w => w.Status == WithdrawalStatus.Pending)
-            .Sum(w => w.Amount);
-
-        return new TechnicianWalletVm
-        {
-            Balance = wallet.Balance,
-            TotalEarnings = totalEarnings,
-            PendingWithdrawals = pendingWithdrawals,
-            Transactions = mapper.Map<List<TransactionVm>>(wallet.Transactions.OrderByDescending(t => t.CreatedAt)),
-            Withdrawals = mapper.Map<List<WithdrawalRequestVm>>(wallet.WithdrawalRequests.OrderByDescending(w => w.RequestedAt))
-        };
+        return wallet == null ? new TechnicianWalletVm() : mapper.Map<TechnicianWalletVm>(wallet);
     }
 
     public async Task<bool> RequestWithdrawalAsync(int technicianId, decimal amount)
@@ -414,8 +364,9 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
 
     public async Task<TechnicianReviewsVm> GetReviewsAsync(int technicianId)
     {
-        var tech = await context.Technicians.FindAsync(technicianId);
+        var tech = await context.Technicians.AsNoTracking().FirstOrDefaultAsync(t => t.Id == technicianId);
         var reviews = await context.Reviews
+            .AsNoTracking()
             .Include(r => r.Customer)
             .Where(r => r.TechnicianId == technicianId && !r.IsHidden)
             .OrderByDescending(r => r.CreatedAt)
@@ -432,15 +383,12 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
     public async Task<TechnicianProfileVm> GetProfileAsync(int technicianId)
     {
         var tech = await context.Technicians
+            .AsNoTracking()
             .Include(t => t.Service)
             .Include(t => t.ServiceAreas)
             .FirstOrDefaultAsync(t => t.Id == technicianId);
 
-        if (tech == null) return new TechnicianProfileVm();
-
-        var vm = mapper.Map<TechnicianProfileVm>(tech);
-        vm.ServiceAreas = mapper.Map<List<ServiceAreaVm>>(tech.ServiceAreas);
-        return vm;
+        return tech == null ? new TechnicianProfileVm() : mapper.Map<TechnicianProfileVm>(tech);
     }
 
     public async Task<bool> UpdateProfileAsync(TechnicianProfileVm model, int technicianId)
@@ -448,16 +396,7 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
         var tech = await context.Technicians.FindAsync(technicianId);
         if (tech == null) return false;
 
-        tech.FullName = model.FullName;
-        tech.PhoneNumber = model.PhoneNumber;
-        tech.Email = model.Email;
-        tech.YearsOfExperience = model.YearsOfExperience;
-        tech.Bio = model.Bio;
-        if (!string.IsNullOrWhiteSpace(model.ProfilePhotoUrl))
-        {
-            tech.ProfilePhotoUrl = model.ProfilePhotoUrl;
-        }
-
+        mapper.Map(model, tech);
         await context.SaveChangesAsync();
         return true;
     }
@@ -493,36 +432,25 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
     public async Task<TechnicianAccountStatusVm> GetAccountStatusAsync(int technicianId)
     {
         var tech = await context.Technicians
+            .AsNoTracking()
             .Include(t => t.Violations)
                 .ThenInclude(v => v.Booking)
             .FirstOrDefaultAsync(t => t.Id == technicianId);
 
-        if (tech == null) return new TechnicianAccountStatusVm();
-
-        var thirtyDaysAgo = DateTime.UtcNow.AddDays(-30);
-        var recentViolations = tech.Violations.Where(v => v.OccurredAt >= thirtyDaysAgo).ToList();
-
-        return new TechnicianAccountStatusVm
-        {
-            TechnicianId = tech.Id,
-            FullName = tech.FullName,
-            AccountStatus = tech.AccountStatus,
-            VerificationStatus = tech.VerificationStatus,
-            LateCancellationsCount = recentViolations.Count,
-            Violations = mapper.Map<List<ViolationVm>>(recentViolations)
-        };
+        return tech == null ? new TechnicianAccountStatusVm() : mapper.Map<TechnicianAccountStatusVm>(tech);
     }
 
     public async Task<List<Technician>> GetAllMockTechniciansAsync()
     {
         return await context.Technicians
+            .AsNoTracking()
             .Include(t => t.Service)
             .ToListAsync();
     }
 
     public async Task<List<Service>> GetAllServicesAsync()
     {
-        return await context.Services.OrderBy(s => s.Id).ToListAsync();
+        return await context.Services.AsNoTracking().OrderBy(s => s.Id).ToListAsync();
     }
 
     public async Task<int> CreateTechnicianAsync(CreateTechnicianVm model)
@@ -530,24 +458,7 @@ public class TechnicianService(AppDbContext context, IMapper mapper) : ITechnici
         var service = await context.Services.FindAsync(model.ServiceId);
         if (service == null) return 0;
 
-        var technician = new Technician
-        {
-            FullName = model.FullName,
-            PhoneNumber = model.PhoneNumber,
-            Email = model.Email,
-            PasswordHash = "HashedPassword123",
-            ServiceId = model.ServiceId,
-            YearsOfExperience = model.YearsOfExperience,
-            Bio = model.Bio,
-            ProfilePhotoUrl = string.IsNullOrWhiteSpace(model.ProfilePhotoUrl)
-                ? "https://images.unsplash.com/photo-1540569014015-19a7be504e3a?w=400&auto=format&fit=crop&q=80"
-                : model.ProfilePhotoUrl,
-            AverageRating = 5.0m,
-            AccountStatus = AccountStatus.Active,
-            VerificationStatus = VerificationStatus.Verified,
-            IsEmailVerified = true,
-            CreatedAt = DateTime.UtcNow
-        };
+        var technician = mapper.Map<Technician>(model);
 
         technician.Wallet = new Wallet
         {

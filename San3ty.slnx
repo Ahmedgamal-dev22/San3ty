@@ -5,4 +5,7 @@
     <Project Path="src/San3ty.Infrastructure/San3ty.Infrastructure.csproj" />
     <Project Path="src/San3ty.Web/San3ty.Web.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/San3ty.Application.UnitTests/San3ty.Application.UnitTests.csproj" />
+  </Folder>
 </Solution>

@@ -1,76 +1,88 @@
 @model TechnicianWalletVm
 @{
-    ViewData["Title"] = "محفظتي والأرباح";
+    ViewData["Title"] = Loc["WalletTitle"];
+
+    string GetWithdrawalStatusName(WithdrawalStatus status) => status switch
+    {
+        WithdrawalStatus.Pending => Loc["Status_Pending"].Value,
+        WithdrawalStatus.Approved => Loc["Status_Completed"].Value,
+        WithdrawalStatus.Rejected => Loc["Status_Rejected"].Value,
+        _ => status.ToString()
+    };
 }
 
 <div class="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
     <div>
-        <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+        <h1 class="text-2xl font-black text-slate-900 flex items-center gap-2">
             <span class="material-symbols-outlined text-primary text-3xl">account_balance_wallet</span>
-            <span>محفظتي والأرباح</span>
+            <span>@Loc["WalletTitle"]</span>
         </h1>
-        <p class="text-xs text-slate-500 mt-1">
-            متابعة مستحقاتك المالية الصافية بعد استقطاع عمولة المنصة (15%)، وسجل طلبات التحويل والسحب (REQ-5.6, 5.7).
-        </p>
+        <p class="text-xs text-slate-600 mt-1 font-medium">@Loc["WalletDesc"]</p>
     </div>
 </div>
 
 <!-- Wallet Cards Grid -->
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
     <!-- Available Balance -->
-    <div class="bg-gradient-to-tr from-secondary to-emerald-700 text-white rounded-2xl p-6 shadow-md relative overflow-hidden">
+    <div class="bg-gradient-to-tr from-emerald-600 to-teal-700 text-white rounded-2xl p-6 shadow-md relative overflow-hidden border border-emerald-500/30">
         <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-semibold text-emerald-100">الرصيد المتاح للسحب</span>
-            <span class="material-symbols-outlined text-emerald-200">savings</span>
+            <span class="text-xs font-bold text-emerald-100">@Loc["AvailableBalance"]</span>
+            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                <span class="material-symbols-outlined text-white text-xl">savings</span>
+            </div>
         </div>
         <div class="flex items-baseline gap-2">
             <span class="text-4xl font-black font-mono">@Model.Balance.ToString("N0")</span>
-            <span class="text-sm font-semibold text-emerald-100">ج.م</span>
+            <span class="text-sm font-bold text-emerald-100">@Loc["EgyptianPound"]</span>
         </div>
-        <p class="text-[11px] text-emerald-200 mt-2">صافي جاهز للتحويل إلى حسابك البنكي أو المحفظة الإلكترونية.</p>
+        <p class="text-[11px] text-emerald-100 mt-2 font-medium">صافي رصيد متاح للتحويل فوراً إلى محفظتك الإلكترونية</p>
     </div>
 
     <!-- Total Earnings -->
-    <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs">
+    <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm">
         <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-semibold text-slate-500">إجمالي الأرباح المحققة</span>
-            <span class="material-symbols-outlined text-primary">trending_up</span>
+            <span class="text-xs font-bold text-slate-600">@Loc["TotalEarnings"]</span>
+            <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 border border-orange-200 flex items-center justify-center">
+                <span class="material-symbols-outlined text-xl">trending_up</span>
+            </div>
         </div>
         <div class="flex items-baseline gap-2">
-            <span class="text-3xl font-bold text-slate-900 font-mono">@Model.TotalEarnings.ToString("N0")</span>
-            <span class="text-xs font-bold text-slate-400">ج.م</span>
+            <span class="text-3xl font-black text-slate-900 font-mono">@Model.TotalEarnings.ToString("N0")</span>
+            <span class="text-xs font-bold text-slate-500">@Loc["EgyptianPound"]</span>
         </div>
-        <p class="text-[11px] text-slate-400 mt-2">مجموع صافي مستحقاتك من جميع الحجوزات المكتملة.</p>
+        <p class="text-[11px] text-slate-500 mt-2 font-medium">إجمالي مستحقاتك من جميع العمليات المكتملة</p>
     </div>
 
     <!-- Pending Withdrawals -->
-    <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs">
+    <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm">
         <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-semibold text-slate-500">طلبات سحب قيد المراجعة</span>
-            <span class="material-symbols-outlined text-amber-500">hourglass_top</span>
+            <span class="text-xs font-bold text-slate-600">@Loc["PendingWithdrawals"]</span>
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center">
+                <span class="material-symbols-outlined text-xl">hourglass_top</span>
+            </div>
         </div>
         <div class="flex items-baseline gap-2">
-            <span class="text-3xl font-bold text-slate-900 font-mono">@Model.PendingWithdrawals.ToString("N0")</span>
-            <span class="text-xs font-bold text-slate-400">ج.م</span>
+            <span class="text-3xl font-black text-slate-900 font-mono">@Model.PendingWithdrawals.ToString("N0")</span>
+            <span class="text-xs font-bold text-slate-500">@Loc["EgyptianPound"]</span>
         </div>
-        <p class="text-[11px] text-slate-400 mt-2">يراجعها الأدمن خلال 24 ساعة (REQ-8.3).</p>
+        <p class="text-[11px] text-slate-500 mt-2 font-medium">طلبات سحب قيد التحويل والمراجعة</p>
     </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-    <!-- Left 2 Cols: Transactions History (NFR-12 Immutable Ledger) -->
+    <!-- Transactions History -->
     <div class="lg:col-span-2 space-y-6">
-        <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs">
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm">
+            <h2 class="text-base font-black text-slate-900 flex items-center gap-2 mb-4">
                 <span class="material-symbols-outlined text-secondary">receipt_long</span>
-                <span>سجل الحركات المالية المباشر (Financial Ledger)</span>
+                <span>@Loc["TransactionsLedgerTitle"]</span>
             </h2>
 
             @if (!Model.Transactions.Any())
             {
                 <div class="text-center py-10 text-slate-400 text-xs">
-                    لا توجد حركات مالية مسجلة بعد.
+                    @Loc["NoTransactions"]
                 </div>
             }
             else
@@ -80,19 +92,19 @@
                     {
                         <div class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4 text-xs">
                             <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-lg @(tx.TransactionType == TransactionType.TechnicianEarning ? "bg-emerald-100 text-secondary" : "bg-orange-100 text-primary") flex items-center justify-center shrink-0">
-                                    <span class="material-symbols-outlined text-sm">
+                                <div class="w-8 h-8 rounded-lg @(tx.TransactionType == TransactionType.TechnicianEarning ? "bg-emerald-100 text-emerald-700" : "bg-orange-100 text-orange-600") flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-sm font-bold">
                                         @(tx.TransactionType == TransactionType.TechnicianEarning ? "arrow_downward" : "arrow_upward")
                                     </span>
                                 </div>
                                 <div>
-                                    <span class="font-bold text-slate-800 block">@tx.Description</span>
-                                    <span class="text-[11px] text-slate-400">@tx.CreatedAt.ToString("yyyy-MM-dd | hh:mm tt")</span>
+                                    <span class="font-bold text-slate-900 block">@tx.Description</span>
+                                    <span class="text-[11px] text-slate-500">@tx.CreatedAt.ToString("yyyy-MM-dd | hh:mm tt")</span>
                                 </div>
                             </div>
 
-                            <span class="font-black font-mono text-sm @(tx.TransactionType == TransactionType.TechnicianEarning ? "text-secondary" : "text-slate-800")">
-                                @(tx.TransactionType == TransactionType.TechnicianEarning ? "+" : "-")@tx.Amount.ToString("N0") ج.م
+                            <span class="font-black font-mono text-sm @(tx.TransactionType == TransactionType.TechnicianEarning ? "text-emerald-700" : "text-slate-900")">
+                                @(tx.TransactionType == TransactionType.TechnicianEarning ? "+" : "-")@tx.Amount.ToString("N0") @Loc["EgyptianPound"]
                             </span>
                         </div>
                     }
@@ -101,52 +113,47 @@
         </div>
 
         <!-- Withdrawal Requests Table -->
-        <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs">
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
-                <span class="material-symbols-outlined text-primary">currency_exchange</span>
-                <span>طلبات السحب والتحويل</span>
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm">
+            <h2 class="text-base font-black text-slate-900 flex items-center gap-2 mb-4">
+                <span class="material-symbols-outlined text-orange-600">currency_exchange</span>
+                <span>@Loc["WithdrawalRequestsTitle"]</span>
             </h2>
 
             @if (!Model.Withdrawals.Any())
             {
                 <div class="text-center py-8 text-slate-400 text-xs">
-                    لم تقم بتقديم أي طلبات سحب من قبل.
+                    @Loc["NoWithdrawals"]
                 </div>
             }
             else
             {
                 <div class="overflow-x-auto">
-                    <table class="w-full text-right text-xs">
-                        <thead class="bg-surface-container-low text-slate-600 font-bold border-b border-slate-200">
+                    <table class="w-full text-start text-xs">
+                        <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
                             <tr>
-                                <th class="py-2.5 px-3">المبلغ</th>
-                                <th class="py-2.5 px-3">تاريخ الطلب</th>
-                                <th class="py-2.5 px-3">الحالة</th>
-                                <th class="py-2.5 px-3">ملاحظات</th>
+                                <th class="py-3 px-3 text-start">@Loc["Amount"]</th>
+                                <th class="py-3 px-3 text-start">@Loc["Date"]</th>
+                                <th class="py-3 px-3 text-start">@Loc["Status"]</th>
+                                <th class="py-3 px-3 text-start">@Loc["Notes"]</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+                        <tbody class="divide-y divide-slate-100 font-medium text-slate-800">
                             @foreach (var w in Model.Withdrawals)
                             {
-                                <tr>
-                                    <td class="py-3 px-3 font-bold font-mono">@w.Amount.ToString("N0") ج.م</td>
-                                    <td class="py-3 px-3 text-slate-400">@w.RequestedAt.ToString("yyyy-MM-dd")</td>
-                                    <td class="py-3 px-3">
-                                        <span class="px-2 py-0.5 rounded text-[11px] font-bold @(w.Status switch {
-                                            WithdrawalStatus.Pending => "bg-amber-100 text-amber-900 border border-amber-200",
-                                            WithdrawalStatus.Approved => "bg-emerald-100 text-emerald-900 border border-emerald-200",
-                                            WithdrawalStatus.Rejected => "bg-red-100 text-red-900 border border-red-200",
-                                            _ => "bg-slate-100 text-slate-800"
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="py-3 px-3 text-start font-black font-mono text-slate-900">@w.Amount.ToString("N0") @Loc["EgyptianPound"]</td>
+                                    <td class="py-3 px-3 text-start text-slate-500">@w.RequestedAt.ToString("yyyy-MM-dd")</td>
+                                    <td class="py-3 px-3 text-start">
+                                        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold @(w.Status switch {
+                                            WithdrawalStatus.Pending => "bg-amber-50 text-amber-900 border border-amber-300",
+                                            WithdrawalStatus.Approved => "bg-emerald-50 text-emerald-900 border border-emerald-300",
+                                            WithdrawalStatus.Rejected => "bg-red-50 text-red-900 border border-red-300",
+                                            _ => "bg-slate-100 text-slate-800 border border-slate-200"
                                         })">
-                                            @(w.Status switch {
-                                                WithdrawalStatus.Pending => "قيد المراجعة",
-                                                WithdrawalStatus.Approved => "تم التحويل بنجاح",
-                                                WithdrawalStatus.Rejected => "مرفوض",
-                                                _ => w.Status.ToString()
-                                            })
+                                            @GetWithdrawalStatusName(w.Status)
                                         </span>
                                     </td>
-                                    <td class="py-3 px-3 text-slate-400 text-[11px]">@(w.RejectionReason ?? "-")</td>
+                                    <td class="py-3 px-3 text-start text-slate-500 text-[11px]">@(w.RejectionReason ?? "-")</td>
                                 </tr>
                             }
                         </tbody>
@@ -156,37 +163,33 @@
         </div>
     </div>
 
-    <!-- Right 1 Col: Request Withdrawal Form -->
+    <!-- Request Withdrawal Form -->
     <div class="space-y-6">
-        <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs">
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
-                <span class="material-symbols-outlined text-primary">send_money</span>
-                <span>طلب سحب أرباح</span>
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm">
+            <h2 class="text-base font-black text-slate-900 flex items-center gap-2 mb-4">
+                <span class="material-symbols-outlined text-orange-600">send_money</span>
+                <span>@Loc["RequestWithdrawalTitle"]</span>
             </h2>
 
             <form asp-action="RequestWithdrawal" method="post" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-800 mb-1.5">المبلغ المطلوب سحبه (ج.م)</label>
+                    <label asp-for="NewWithdrawalAmount" class="block text-xs font-bold text-slate-800 mb-1.5">@Loc["WithdrawalAmountLabel"]</label>
                     <div class="relative">
-                        <input asp-for="NewWithdrawalAmount" type="number" min="100" max="@Model.Balance" step="50" class="w-full text-sm font-bold font-mono rounded-xl border border-slate-300 focus:border-primary focus:ring-1 focus:ring-primary p-3 pl-12 text-slate-800" />
-                        <span class="absolute left-4 top-3 text-xs font-bold text-slate-400">ج.م</span>
+                        <input asp-for="NewWithdrawalAmount" type="number" min="100" max="@Model.Balance" step="50" class="w-full text-sm font-bold font-mono rounded-xl border border-slate-300 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20 p-3 rtl:pl-12 ltr:pr-12 text-slate-900" />
+                        <span class="absolute rtl:left-4 ltr:right-4 top-3 text-xs font-bold text-slate-500">@Loc["EgyptianPound"]</span>
                     </div>
-                    <span class="text-[11px] text-slate-400 mt-1 block">الحد الأدنى للسحب 100 ج.م، وبحد أقصى رصيدك المتاح (@Model.Balance.ToString("N0") ج.م).</span>
+                    <span asp-validation-for="NewWithdrawalAmount" class="text-red-500 text-xs mt-1 block font-semibold"></span>
                 </div>
 
-                <div class="p-3 rounded-xl bg-surface-container-low border border-slate-200 text-xs text-slate-600 space-y-1">
-                    <span class="font-bold text-slate-800 block mb-1">طريقة التحويل المعتمدة:</span>
-                    <div class="flex items-center gap-1.5 text-slate-700">
-                        <span class="material-symbols-outlined text-sm text-secondary">phone_iphone</span>
-                        <span>فودافون كاش / إنستاباي مسجل برقمك</span>
-                    </div>
-                </div>
-
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-primary hover:bg-orange-700 text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1 mt-4" @(Model.Balance < 100 ? "disabled" : "")>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 mt-4" @(Model.Balance < 100 ? "disabled" : "")>
                     <span class="material-symbols-outlined text-sm">outbox</span>
-                    <span>إرسال طلب السحب للإدارة</span>
+                    <span>@Loc["BtnRequestWithdrawal"]</span>
                 </button>
             </form>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

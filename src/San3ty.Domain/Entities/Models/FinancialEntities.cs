@@ -1,6 +1,7 @@
+using San3ty.Domain.Entities.BL;
 using San3ty.Domain.Enums;
 
-namespace San3ty.Domain.Entities;
+namespace San3ty.Domain.Entities.Models;
 
 public class Payment
 {
@@ -45,25 +46,8 @@ public class Wallet
     public ICollection<WithdrawalRequest> WithdrawalRequests { get; set; } = new List<WithdrawalRequest>();
     public ICollection<FinancialTransaction> Transactions { get; set; } = new List<FinancialTransaction>();
 
-    public void Credit(decimal amount)
-    {
-        if (amount > 0)
-        {
-            Balance += amount;
-            UpdatedAt = DateTime.UtcNow;
-        }
-    }
-
-    public bool Debit(decimal amount)
-    {
-        if (amount > 0 && Balance >= amount)
-        {
-            Balance -= amount;
-            UpdatedAt = DateTime.UtcNow;
-            return true;
-        }
-        return false;
-    }
+    public void Credit(decimal amount) => WalletBL.Credit(this, amount);
+    public bool Debit(decimal amount) => WalletBL.Debit(this, amount);
 }
 
 public class FinancialTransaction

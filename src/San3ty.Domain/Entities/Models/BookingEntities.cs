@@ -1,6 +1,7 @@
+using San3ty.Domain.Entities.BL;
 using San3ty.Domain.Enums;
 
-namespace San3ty.Domain.Entities;
+namespace San3ty.Domain.Entities.Models;
 
 public class Booking
 {
@@ -37,23 +38,8 @@ public class Booking
     public ICollection<WarrantyRequest> WarrantyRequests { get; set; } = new List<WarrantyRequest>();
     public ICollection<Complaint> Complaints { get; set; } = new List<Complaint>();
 
-    public bool CanTransitionTo(BookingStatus next) => (Status, next) switch
-    {
-        (BookingStatus.Pending, BookingStatus.Accepted) => true,
-        (BookingStatus.Pending, BookingStatus.Rejected) => true,
-        (BookingStatus.Pending, BookingStatus.Rescheduled) => true,
-        (BookingStatus.Accepted, BookingStatus.Confirmed) => true,
-        (BookingStatus.Rescheduled, BookingStatus.Confirmed) => true,
-        (BookingStatus.Confirmed, BookingStatus.InProgress) => true,
-        (BookingStatus.InProgress, BookingStatus.Completed) => true,
-        (_, BookingStatus.Cancelled) => Status != BookingStatus.Completed && Status != BookingStatus.Cancelled,
-        _ => false
-    };
-
-    public bool IsWarrantyActive(DateTime now) =>
-        Status == BookingStatus.Completed &&
-        CompletedAt.HasValue &&
-        now <= CompletedAt.Value.AddDays(7);
+    public bool CanTransitionTo(BookingStatus next) => BookingBL.CanTransitionTo(this, next);
+    public bool IsWarrantyActive(DateTime now) => BookingBL.IsWarrantyActive(this, now);
 }
 
 public class BookingMedia
@@ -101,13 +87,7 @@ public class Invoice
     public ICollection<InvoiceItem> Items { get; set; } = new List<InvoiceItem>();
     public ICollection<Payment> Payments { get; set; } = new List<Payment>();
 
-    public void Recalculate()
-    {
-        TotalAmount = Items.Sum(i => i.Amount);
-        CommissionAmount = Math.Round(TotalAmount * CommissionRate, 2);
-        NetToTechnician = TotalAmount - CommissionAmount;
-        RemainingAmount = Math.Max(0, TotalAmount - DepositPaid - ExtraCostPaid);
-    }
+    public void Recalculate() => InvoiceBL.Recalculate(this);
 }
 
 public class InvoiceItem

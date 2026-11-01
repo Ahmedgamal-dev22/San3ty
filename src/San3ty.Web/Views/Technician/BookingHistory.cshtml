@@ -1,126 +1,142 @@
 @model List<BookingItemVm>
 @{
-    ViewData["Title"] = "سجل الحجوزات والعمليات";
+    ViewData["Title"] = Loc["BookingHistoryTitle"];
     var currentFilter = ViewBag.CurrentFilter as BookingStatus?;
+
+    string GetSlotName(TimeSlot slot) => slot switch
+    {
+        TimeSlot.Morning => Loc["Slot_Morning"].Value,
+        TimeSlot.Afternoon => Loc["Slot_Afternoon"].Value,
+        TimeSlot.Evening => Loc["Slot_Evening"].Value,
+        _ => ""
+    };
+
+    string GetStatusName(BookingStatus status) => status switch
+    {
+        BookingStatus.Pending => Loc["Status_Pending"].Value,
+        BookingStatus.Accepted => Loc["Status_Accepted"].Value,
+        BookingStatus.Rejected => Loc["Status_Rejected"].Value,
+        BookingStatus.Rescheduled => Loc["Status_Rescheduled"].Value,
+        BookingStatus.Confirmed => Loc["Status_Confirmed"].Value,
+        BookingStatus.InProgress => Loc["Status_InProgress"].Value,
+        BookingStatus.Completed => Loc["Status_Completed"].Value,
+        BookingStatus.Cancelled => Loc["Status_Cancelled"].Value,
+        _ => status.ToString()
+    };
 }
 
 <div class="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
     <div>
-        <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+        <h1 class="text-2xl font-black text-slate-900 flex items-center gap-2">
             <span class="material-symbols-outlined text-primary text-3xl">history</span>
-            <span>سجل الحجوزات والعمليات الميدانية</span>
+            <span>@Loc["BookingHistoryTitle"]</span>
         </h1>
-        <p class="text-xs text-slate-500 mt-1">تتبع مسار كافة طلبات الصيانة، الفواتير الصادرة، والطلبات المنفذة.</p>
+        <p class="text-xs text-slate-600 mt-1 font-medium">@Loc["BookingHistoryDesc"]</p>
     </div>
 </div>
 
 <!-- Filter Pills -->
 <div class="flex items-center gap-2 overflow-x-auto pb-3 mb-6 scrollbar-none text-xs">
     <a asp-action="BookingHistory" 
-       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(!currentFilter.HasValue ? "bg-primary text-white shadow-xs" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50")">
-        جميع الحالات (@Model.Count)
+       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(!currentFilter.HasValue ? "bg-orange-600 text-white shadow-sm" : "bg-white border-2 border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
+        @Loc["FilterAll"] (@Model.Count)
     </a>
     <a asp-action="BookingHistory" asp-route-status="@BookingStatus.InProgress" 
-       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.InProgress ? "bg-primary text-white shadow-xs" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50")">
-        قيد التنفيذ
+       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.InProgress ? "bg-orange-600 text-white shadow-sm" : "bg-white border-2 border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
+        @Loc["Status_InProgress"]
     </a>
     <a asp-action="BookingHistory" asp-route-status="@BookingStatus.Confirmed" 
-       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Confirmed ? "bg-primary text-white shadow-xs" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50")">
-        مؤكد
+       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Confirmed ? "bg-orange-600 text-white shadow-sm" : "bg-white border-2 border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
+        @Loc["Status_Confirmed"]
     </a>
     <a asp-action="BookingHistory" asp-route-status="@BookingStatus.Pending" 
-       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Pending ? "bg-primary text-white shadow-xs" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50")">
-        بانتظار الرد (Pending)
+       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Pending ? "bg-orange-600 text-white shadow-sm" : "bg-white border-2 border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
+        @Loc["Status_Pending"]
     </a>
     <a asp-action="BookingHistory" asp-route-status="@BookingStatus.Completed" 
-       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Completed ? "bg-primary text-white shadow-xs" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50")">
-        مكتمل (Completed)
+       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Completed ? "bg-orange-600 text-white shadow-sm" : "bg-white border-2 border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
+        @Loc["Status_Completed"]
     </a>
     <a asp-action="BookingHistory" asp-route-status="@BookingStatus.Cancelled" 
-       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Cancelled ? "bg-primary text-white shadow-xs" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50")">
-        ملغي
+       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Cancelled ? "bg-orange-600 text-white shadow-sm" : "bg-white border-2 border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
+        @Loc["Status_Cancelled"]
     </a>
 </div>
 
 @if (!Model.Any())
 {
-    <div class="bg-white rounded-2xl border border-surface-container-high p-12 text-center shadow-xs">
+    <div class="bg-white rounded-2xl border-2 border-slate-200 p-12 text-center shadow-sm">
         <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">search_off</span>
-        <h3 class="text-sm font-bold text-slate-700">لا توجد حجوزات تطابق هذا التصنيف</h3>
+        <h3 class="text-sm font-bold text-slate-800">@Loc["NoBookingsFound"]</h3>
     </div>
 }
 else
 {
-    <div class="bg-white rounded-2xl border border-surface-container-high overflow-hidden shadow-xs">
+    <div class="bg-white rounded-2xl border-2 border-slate-200 overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
-            <table class="w-full text-right text-xs">
-                <thead class="bg-surface-container-low border-b border-surface-container-high text-slate-600 font-bold">
+            <table class="w-full text-start text-xs">
+                <thead class="bg-slate-50 border-b-2 border-slate-200 text-slate-700 font-bold">
                     <tr>
-                        <th class="py-3.5 px-4">رقم الطلب</th>
-                        <th class="py-3.5 px-4">العميل</th>
-                        <th class="py-3.5 px-4">المنطقة</th>
-                        <th class="py-3.5 px-4">تاريخ الموعد</th>
-                        <th class="py-3.5 px-4">عربون الكشف</th>
-                        <th class="py-3.5 px-4">إجمالي الفاتورة</th>
-                        <th class="py-3.5 px-4">الحالة</th>
-                        <th class="py-3.5 px-4 text-center">الإجراءات</th>
+                        <th class="py-3.5 px-4 text-start">@Loc["ColOrderNumber"]</th>
+                        <th class="py-3.5 px-4 text-start">@Loc["ColCustomer"]</th>
+                        <th class="py-3.5 px-4 text-start">@Loc["ColLocation"]</th>
+                        <th class="py-3.5 px-4 text-start">@Loc["ColDateTime"]</th>
+                        <th class="py-3.5 px-4 text-start">@Loc["DepositPaid"]</th>
+                        <th class="py-3.5 px-4 text-start">@Loc["ColInvoice"]</th>
+                        <th class="py-3.5 px-4 text-start">@Loc["ColStatus"]</th>
+                        <th class="py-3.5 px-4 text-center">@Loc["ColActions"]</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+                <tbody class="divide-y divide-slate-100 font-medium text-slate-800">
                     @foreach (var item in Model)
                     {
-                        <tr class="hover:bg-slate-50/70 transition-colors">
-                            <td class="py-4 px-4 font-black font-mono text-primary">@item.OrderNumber</td>
-                            <td class="py-4 px-4">
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-4 font-black font-mono text-orange-600">@item.OrderNumber</td>
+                            <td class="py-4 px-4 text-start">
                                 <div class="font-bold text-slate-900">@item.CustomerName</div>
-                                <div class="text-[11px] text-slate-400 font-mono" dir="ltr">@item.CustomerPhone</div>
+                                <div class="text-[11px] text-slate-500 font-mono" dir="ltr">@item.CustomerPhone</div>
                             </td>
-                            <td class="py-4 px-4 text-slate-600">@item.Governorate - @item.District</td>
-                            <td class="py-4 px-4">
-                                <div>@(item.ConfirmedDateTime?.ToString("yyyy-MM-dd") ?? item.PreferredDate?.ToString("yyyy-MM-dd") ?? "غير محدد")</div>
-                                <div class="text-[11px] text-slate-400">@(item.PreferredTimeSlot switch {
-                                    TimeSlot.Morning => "صباحية (10 ص - 1 م)",
-                                    TimeSlot.Afternoon => "بعد الظهر (2 م - 5 م)",
-                                    TimeSlot.Evening => "مسائية (6 م - 9 م)",
-                                    _ => ""
-                                })</div>
+                            <td class="py-4 px-4 text-start text-slate-600 font-semibold">@item.Governorate - @item.District</td>
+                            <td class="py-4 px-4 text-start">
+                                <div class="font-bold text-slate-900">@(item.ConfirmedDateTime?.ToString("yyyy-MM-dd") ?? item.PreferredDate?.ToString("yyyy-MM-dd") ?? "-")</div>
+                                <div class="text-[11px] text-slate-500 font-semibold">@GetSlotName(item.PreferredTimeSlot)</div>
                             </td>
-                            <td class="py-4 px-4 font-bold text-emerald-700">@item.DepositAmount.ToString("N0") ج.م</td>
-                            <td class="py-4 px-4 font-bold text-slate-900">
-                                @(item.TotalInvoiceAmount.HasValue ? $"{item.TotalInvoiceAmount.Value:N0} ج.م" : "-")
+                            <td class="py-4 px-4 text-start font-bold text-emerald-700">@item.DepositAmount.ToString("N0") @Loc["EgyptianPound"]</td>
+                            <td class="py-4 px-4 text-start font-bold text-slate-900">
+                                @(item.TotalInvoiceAmount.HasValue ? $"{item.TotalInvoiceAmount.Value:N0} {Loc["EgyptianPound"]}" : "-")
                             </td>
-                            <td class="py-4 px-4">
+                            <td class="py-4 px-4 text-start">
                                 @switch (item.Status)
                                 {
                                     case BookingStatus.Pending:
-                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">بانتظار ردك</span>
+                                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300">@GetStatusName(item.Status)</span>
                                         break;
                                     case BookingStatus.Accepted:
-                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200">مقبول (بانتظار المكالمة)</span>
+                                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-blue-900 border border-blue-300">@GetStatusName(item.Status)</span>
                                         break;
                                     case BookingStatus.Confirmed:
-                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-50 text-secondary border border-emerald-200">حجز مؤكد</span>
+                                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-900 border border-emerald-300">@GetStatusName(item.Status)</span>
                                         break;
                                     case BookingStatus.InProgress:
-                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-100 text-blue-900 border border-blue-200 animate-pulse">قيد التنفيذ الميداني</span>
+                                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-100 text-blue-900 border border-blue-300 animate-pulse">@GetStatusName(item.Status)</span>
                                         break;
                                     case BookingStatus.Completed:
-                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-green-100 text-green-900 border border-green-200">مكتمل</span>
+                                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-green-50 text-green-900 border border-green-300">@GetStatusName(item.Status)</span>
                                         break;
                                     case BookingStatus.Cancelled:
-                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-red-50 text-red-800 border border-red-200">ملغي</span>
+                                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-50 text-red-900 border border-red-300">@GetStatusName(item.Status)</span>
                                         break;
                                     case BookingStatus.Rescheduled:
-                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200">اقتراح موعد بديل</span>
+                                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-50 text-purple-900 border border-purple-300">@GetStatusName(item.Status)</span>
                                         break;
                                     default:
-                                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-100 text-slate-800">@item.Status</span>
+                                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-800 border border-slate-200">@item.Status</span>
                                         break;
                                 }
                             </td>
                             <td class="py-4 px-4 text-center">
-                                <a asp-action="BookingDetails" asp-route-id="@item.Id" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold transition-colors inline-block">
-                                    تفاصيل
+                                <a asp-action="BookingDetails" asp-route-id="@item.Id" class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold transition-colors inline-block">
+                                    @Loc["Details"]
                                 </a>
                             </td>
                         </tr>

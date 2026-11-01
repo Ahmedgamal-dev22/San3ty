@@ -1,6 +1,6 @@
 using San3ty.Domain.Enums;
 
-namespace San3ty.Domain.Entities;
+namespace San3ty.Domain.Entities.Models;
 
 public class Review
 {

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using San3ty.Domain.Entities;
+using San3ty.Domain.Entities.Models;
 
 namespace San3ty.Infrastructure.Data.Configurations.Users;
 

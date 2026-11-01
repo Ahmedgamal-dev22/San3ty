@@ -1,52 +1,31 @@
 @model CancelBookingVm
 @{
-    ViewData["Title"] = $"إلغاء حجز {Model.OrderNumber}";
+    ViewData["Title"] = $"{Loc["CancelBookingTitle"]} - {Model.OrderNumber}";
 }
 
 <div class="max-w-xl mx-auto">
     <div class="mb-6 flex items-center gap-3">
         <a asp-action="BookingDetails" asp-route-id="@Model.BookingId" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition-colors shadow-xs">
-            <span class="material-symbols-outlined text-lg">arrow_forward</span>
+            <span class="material-symbols-outlined text-lg rtl:rotate-0 ltr:rotate-180">arrow_forward</span>
         </a>
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">إلغاء حجز مؤكد</h1>
-            <p class="text-xs text-slate-500 mt-0.5">طلب الصيانة <span class="font-bold font-mono text-primary">@Model.OrderNumber</span> - العميل: <span class="font-semibold text-slate-800">@Model.CustomerName</span></p>
+            <h1 class="text-2xl font-black text-slate-900">@Loc["CancelBookingTitle"]</h1>
+            <p class="text-xs text-slate-600 mt-0.5 font-medium">@Loc["OrderNumber"]: <span class="font-bold font-mono text-primary">@Model.OrderNumber</span> - @Loc["Customer"]: <span class="font-bold text-slate-900">@Model.CustomerName</span></p>
         </div>
     </div>
 
-    <!-- Cancellation Policy Alert (REQ-5.10 / 5.11 / 5.12) -->
-    @if (Model.IsLateCancellation)
-    {
-        <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 text-xs mb-6 shadow-xs flex items-start gap-3">
-            <span class="material-symbols-outlined text-red-600 text-2xl shrink-0 mt-0.5">error</span>
-            <div>
-                <strong class="font-bold text-sm block mb-1">تحذير: إلغاء متأخر (أقل من 24 ساعة)</strong>
-                <p class="leading-relaxed">
-                    نظراً لأن موعد الزيارة متبقي عليه أقل من 24 ساعة، فإن إلغاء الحجز من طرفك سيتسبب في:
-                </p>
-                <ul class="list-disc list-inside mt-2 space-y-1 font-semibold text-red-800">
-                    <li>استرداد كامل مبلغ تأكيد الحجز للعميل دون أي خصم (REQ-5.10).</li>
-                    <li>تسجيل مخالفة <strong>(Late Cancellation)</strong> على ملفك المهني (REQ-5.11).</li>
-                    <li>إذا بلغت 3 مخالفات خلال شهر واحد، سيتم <strong>إيقاف حسابك تلقائياً</strong> لحين مراجعة الإدارة (REQ-5.12).</li>
-                </ul>
-            </div>
+    <!-- Cancellation Policy Alert -->
+    <div class="p-4 rounded-2xl @(Model.IsLateCancellation ? "bg-red-50 border border-red-300 text-red-950" : "bg-blue-50 border border-blue-300 text-blue-950") text-xs mb-6 shadow-xs flex items-start gap-3">
+        <span class="material-symbols-outlined @(Model.IsLateCancellation ? "text-red-600" : "text-blue-600") text-2xl shrink-0 mt-0.5">
+            @(Model.IsLateCancellation ? "error" : "info")
+        </span>
+        <div>
+            <p class="leading-relaxed font-semibold">@Loc["LateCancellationWarning"]</p>
         </div>
-    }
-    else
-    {
-        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs mb-6 shadow-xs flex items-start gap-3">
-            <span class="material-symbols-outlined text-blue-600 text-2xl shrink-0 mt-0.5">info</span>
-            <div>
-                <strong class="font-bold text-sm block mb-1">إلغاء مبكر (أكثر من 24 ساعة)</strong>
-                <p class="leading-relaxed">
-                    يتم استرداد مبلغ الكشف للعميل كاملاً، ولن يتم تسجيل أي مخالفة على حسابك لالتزامك بالتوقيت المبكر.
-                </p>
-            </div>
-        </div>
-    }
+    </div>
 
     <!-- Form -->
-    <div class="bg-white rounded-2xl border border-surface-container-high p-6 sm:p-8 shadow-xs">
+    <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 shadow-sm">
         <form asp-action="CancelBooking" method="post" class="space-y-6">
             <input type="hidden" asp-for="BookingId" />
             <input type="hidden" asp-for="OrderNumber" />
@@ -56,18 +35,18 @@
             <div asp-validation-summary="ModelOnly" class="text-red-600 text-xs font-semibold"></div>
 
             <div>
-                <label asp-for="Reason" class="block text-xs font-bold text-slate-800 mb-2">يرجى توضيح سبب الإلغاء للعميل والإدارة *</label>
-                <textarea asp-for="Reason" rows="4" placeholder="مثال: ظرف طارئ يمنع التواجد في الموعد المحدد..." class="w-full text-xs rounded-xl border border-slate-300 focus:border-red-500 focus:ring-1 focus:ring-red-500 p-3 text-slate-800"></textarea>
-                <span asp-validation-for="Reason" class="text-red-500 text-xs mt-1 block"></span>
+                <label asp-for="Reason" class="block text-xs font-bold text-slate-800 mb-2">@Loc["CancellationReasonLabel"] *</label>
+                <textarea asp-for="Reason" rows="4" class="w-full text-xs rounded-xl border border-slate-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 p-3 text-slate-900"></textarea>
+                <span asp-validation-for="Reason" class="text-red-500 text-xs mt-1 block font-semibold"></span>
             </div>
 
             <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                <a asp-action="BookingDetails" asp-route-id="@Model.BookingId" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-colors">
-                    تراجع
+                <a asp-action="BookingDetails" asp-route-id="@Model.BookingId" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold transition-colors">
+                    @Loc["Cancel"]
                 </a>
-                <button type="submit" class="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5" onclick="return confirm('هل أنت متأكد تماماً من رغبتك في إلغاء هذا الحجز؟');">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5" onclick="return confirm('@Loc["Confirm"]?');">
                     <span class="material-symbols-outlined text-sm">cancel</span>
-                    <span>تأكيد إلغاء الحجز</span>
+                    <span>@Loc["BtnConfirmCancel"]</span>
                 </button>
             </div>
         </form>

@@ -1,35 +1,33 @@
 @model TechnicianCalendarVm
 @{
-    ViewData["Title"] = "جدول المواعيد وفترات التوفر";
+    ViewData["Title"] = Loc["CalendarTitle"];
 }
 
 <div class="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
     <div>
-        <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+        <h1 class="text-2xl font-black text-slate-900 flex items-center gap-2">
             <span class="material-symbols-outlined text-primary text-3xl">calendar_month</span>
-            <span>جدول مواعيدي وفترات التوفر</span>
+            <span>@Loc["CalendarTitle"]</span>
         </h1>
-        <p class="text-xs text-slate-500 mt-1">
-            إدارة أوقات العمل المتاحة للعملاء، وحجب فترات المواعيد والظروف الخارجية (REQ-7.1, 7.2).
-        </p>
+        <p class="text-xs text-slate-600 mt-1 font-medium">@Loc["CalendarDesc"]</p>
     </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-    <!-- Slots List (2 Cols) -->
+    <!-- Slots List -->
     <div class="lg:col-span-2 space-y-6">
-        <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs">
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm">
+            <h2 class="text-base font-black text-slate-900 flex items-center gap-2 mb-4">
                 <span class="material-symbols-outlined text-secondary">event_available</span>
-                <span>فتراتك المجدولة الحالية</span>
+                <span>@Loc["ActiveSlotsTitle"]</span>
             </h2>
 
             @if (!Model.Slots.Any())
             {
                 <div class="text-center py-12 text-slate-400">
                     <span class="material-symbols-outlined text-4xl mb-2 text-slate-300">event_busy</span>
-                    <p class="text-sm">لم تقم بإضافة فترات توفر بعد. استخدم النموذج لإضافة مواعيد عملك.</p>
+                    <p class="text-sm">@Loc["NoSlotsRegistered"]</p>
                 </div>
             }
             else
@@ -37,9 +35,9 @@
                 <div class="space-y-3">
                     @foreach (var slot in Model.Slots)
                     {
-                        <div class="p-4 rounded-xl border border-slate-200 bg-surface-container-low/40 flex items-center justify-between gap-4">
+                        <div class="p-4 rounded-xl border-2 border-slate-200 bg-slate-50/70 flex items-center justify-between gap-4 hover:border-orange-300 transition-colors">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl @(slot.SlotType == SlotType.Available ? "bg-emerald-100 text-secondary" : "bg-red-100 text-red-600") flex items-center justify-center shrink-0">
+                                <div class="w-10 h-10 rounded-xl @(slot.SlotType == SlotType.Available ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-red-100 text-red-700 border border-red-300") flex items-center justify-center shrink-0">
                                     <span class="material-symbols-outlined">@(slot.SlotType == SlotType.Available ? "event_available" : "event_busy")</span>
                                 </div>
                                 <div>
@@ -47,30 +45,29 @@
                                         <span class="text-sm font-bold text-slate-900">
                                             @slot.StartTime.ToString("dddd, dd MMMM yyyy")
                                         </span>
-                                        <span class="px-2 py-0.5 rounded text-[11px] font-bold @(slot.SlotType == SlotType.Available ? "bg-emerald-50 text-secondary border border-emerald-200" : "bg-red-50 text-red-700 border border-red-200")">
-                                            @(slot.SlotType == SlotType.Available ? "متاح للحجز" : "مغلق / موعد خارجي")
+                                        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold @(slot.SlotType == SlotType.Available ? "bg-emerald-50 text-emerald-800 border border-emerald-300" : "bg-red-50 text-red-800 border border-red-300")">
+                                            @(slot.SlotType == SlotType.Available ? Loc["SlotAvailable"].Value : Loc["SlotBlocked"].Value)
                                         </span>
 
                                         @if (slot.IsLocked)
                                         {
-                                            <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200 animate-pulse">
-                                                مقفل مؤقتاً لعميل يدفع الآن (Soft Lock)
+                                            <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 animate-pulse">
+                                                @Loc["SoftLockBadge"]
                                             </span>
                                         }
                                     </div>
-                                    <div class="text-xs text-slate-500 mt-1 flex items-center gap-2">
-                                        <span class="font-mono">@slot.StartTime.ToString("hh:mm tt") - @(slot.EndTime?.ToString("hh:mm tt") ?? "نهاية الفترة")</span>
+                                    <div class="text-xs text-slate-600 mt-1 flex items-center gap-2">
+                                        <span class="font-mono font-bold text-slate-800" dir="ltr">@slot.StartTime.ToString("hh:mm tt") - @(slot.EndTime?.ToString("hh:mm tt") ?? "-")</span>
                                         @if (!string.IsNullOrWhiteSpace(slot.Reason))
                                         {
-                                            <span class="text-slate-400">| سبب الإغلاق: @slot.Reason</span>
+                                            <span class="text-slate-500 font-medium">| @Loc["SlotReasonLabel"]: @slot.Reason</span>
                                         }
                                     </div>
                                 </div>
                             </div>
 
-                            <form asp-action="DeleteSlot" method="post" onsubmit="return confirm('حذف هذه الفترة من جدولك؟');" class="shrink-0">
-                                <input type="hidden" name="slotId" value="@slot.Id" />
-                                <button type="submit" class="p-2 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors" title="إزالة الفترة">
+                            <form asp-action="DeleteSlot" asp-route-slotId="@slot.Id" method="post" onsubmit="return confirm('@Loc["Delete"]?');" class="shrink-0">
+                                <button type="submit" class="p-2 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors" title="@Loc["Delete"]">
                                     <span class="material-symbols-outlined text-lg">delete</span>
                                 </button>
                             </form>
@@ -79,58 +76,46 @@
                 </div>
             }
         </div>
-
-        <!-- Soft Lock Info Card -->
-        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs shadow-xs flex items-start gap-3">
-            <span class="material-symbols-outlined text-amber-600 text-2xl shrink-0 mt-0.5">lock_clock</span>
-            <div>
-                <strong class="font-bold text-sm block mb-1">خاصية القفل المؤقت 10 دقائق (Soft Lock - REQ-3.5):</strong>
-                <p class="leading-relaxed">
-                    عندما يختار العميل موعداً من أوقاتك المتاحة ويصل إلى شاشة الدفع، يقوم النظام بقفل الموعد مؤقتاً لمدة 10 دقائق لمنع أي عميل آخر من حجزه في نفس اللحظة. في حال نجاح الدفع يُثبّت الحجز، وفي حال الفشل أو انقضاء المدة يُفك القفل تلقائياً ليعود متاحاً.
-                </p>
-            </div>
-        </div>
     </div>
 
-    <!-- Add Slot Form (1 Col) -->
+    <!-- Add Slot Form -->
     <div class="space-y-6">
-        <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs">
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
-                <span class="material-symbols-outlined text-primary">add_circle</span>
-                <span>إضافة / حجب فترة زمنية</span>
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm">
+            <h2 class="text-base font-black text-slate-900 flex items-center gap-2 mb-4">
+                <span class="material-symbols-outlined text-orange-600">add_circle</span>
+                <span>@Loc["AddNewSlotTitle"]</span>
             </h2>
 
             <form asp-action="AddSlot" method="post" class="space-y-4">
                 <div asp-validation-summary="ModelOnly" class="text-red-600 text-xs font-semibold"></div>
 
                 <div>
-                    <label asp-for="NewSlot.SlotType" class="block text-xs font-bold text-slate-800 mb-1.5">نوع الفترة</label>
-                    <select asp-for="NewSlot.SlotType" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-800 focus:border-primary focus:ring-1 focus:ring-primary">
-                        <option value="@SlotType.Available">فترة متاحة للحجز (Available)</option>
-                        <option value="@SlotType.Blocked">فترة مغلقة لموعد خارجي (Blocked)</option>
-                    </select>
+                    <label asp-for="NewSlot.SlotType" class="block text-xs font-bold text-slate-800 mb-1.5">@Loc["SlotTypeLabel"]</label>
+                    <select asp-for="NewSlot.SlotType" asp-items="@(new SelectList(new[] { new { Value = SlotType.Available, Text = Loc["SlotAvailable"].Value }, new { Value = SlotType.Blocked, Text = Loc["SlotBlocked"].Value } }, "Value", "Text"))" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20"></select>
+                    <span asp-validation-for="NewSlot.SlotType" class="text-red-500 text-xs mt-1 block"></span>
                 </div>
 
                 <div>
-                    <label asp-for="NewSlot.StartTime" class="block text-xs font-bold text-slate-800 mb-1.5">وقت البداية</label>
-                    <input asp-for="NewSlot.StartTime" type="datetime-local" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-800 focus:border-primary focus:ring-1 focus:ring-primary" />
+                    <label asp-for="NewSlot.StartTime" class="block text-xs font-bold text-slate-800 mb-1.5">@Loc["SlotStartTime"]</label>
+                    <input asp-for="NewSlot.StartTime" type="datetime-local" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20" />
                     <span asp-validation-for="NewSlot.StartTime" class="text-red-500 text-xs mt-1 block"></span>
                 </div>
 
                 <div>
-                    <label asp-for="NewSlot.EndTime" class="block text-xs font-bold text-slate-800 mb-1.5">وقت النهاية</label>
-                    <input asp-for="NewSlot.EndTime" type="datetime-local" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-800 focus:border-primary focus:ring-1 focus:ring-primary" />
+                    <label asp-for="NewSlot.EndTime" class="block text-xs font-bold text-slate-800 mb-1.5">@Loc["SlotEndTime"]</label>
+                    <input asp-for="NewSlot.EndTime" type="datetime-local" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20" />
                     <span asp-validation-for="NewSlot.EndTime" class="text-red-500 text-xs mt-1 block"></span>
                 </div>
 
                 <div>
-                    <label asp-for="NewSlot.Reason" class="block text-xs font-bold text-slate-800 mb-1.5">سبب الإغلاق (في حالة حجب الفترة)</label>
-                    <input asp-for="NewSlot.Reason" placeholder="مثال: موعد خارجي خاص، صيانة شخصية..." class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-800 focus:border-primary focus:ring-1 focus:ring-primary" />
+                    <label asp-for="NewSlot.Reason" class="block text-xs font-bold text-slate-800 mb-1.5">@Loc["SlotReasonLabel"]</label>
+                    <input asp-for="NewSlot.Reason" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20" />
+                    <span asp-validation-for="NewSlot.Reason" class="text-red-500 text-xs mt-1 block"></span>
                 </div>
 
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-primary hover:bg-orange-700 text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1 mt-4">
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 mt-4">
                     <span class="material-symbols-outlined text-sm">save</span>
-                    <span>حفظ الفترة في التقويم</span>
+                    <span>@Loc["BtnAddSlot"]</span>
                 </button>
             </form>
         </div>

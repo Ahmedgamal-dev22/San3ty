@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>خطة صفحات وموديولات بوابة الإدارة - منصة صنعتي (San3ty)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@500;600&display=swap');
+
+  @page {
+    size: A4;
+    margin: 15mm 12mm 15mm 12mm;
+    @bottom-center {
+      content: "صفحة " counter(page) " من " counter(pages);
+      font-family: 'Cairo', sans-serif;
+      font-size: 8pt;
+      color: #64748b;
+    }
+    @bottom-left {
+      content: "منصة صنعتي (San3ty) — خطة توزيع مهام بوابة الإدارة";
+      font-family: 'Cairo', sans-serif;
+      font-size: 8pt;
+      color: #94a3b8;
+    }
+  }
+
+  body {
+    font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.6;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+    direction: rtl;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .header-titles h1 {
+    margin: 0;
+    font-size: 16pt;
+    font-weight: 800;
+  }
+
+  .header-titles p {
+    margin: 4px 0 0 0;
+    font-size: 9pt;
+    color: #93c5fd;
+  }
+
+  .badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 8pt;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  .summary-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-right: 4px solid #3b82f6;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 9pt;
+  }
+
+  .page-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+
+  .page-card-header {
+    background: #f1f5f9;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #cbd5e1;
+  }
+
+  .page-title {
+    font-weight: 800;
+    font-size: 11pt;
+    color: #1e3a8a;
+  }
+
+  .page-role {
+    background: #e0f2fe;
+    color: #0369a1;
+    font-size: 8pt;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid #bae6fd;
+  }
+
+  .page-body {
+    padding: 10px 14px;
+  }
+
+  .section-row {
+    margin-bottom: 6px;
+  }
+
+  .label {
+    font-weight: 700;
+    color: #0f2b48;
+    margin-left: 6px;
+  }
+
+  ul {
+    margin: 4px 0 6px 0;
+    padding-right: 20px;
+  }
+
+  li {
+    margin-bottom: 2px;
+  }
+
+  .en-tag {
+    font-family: 'Fira Code', monospace;
+    font-size: 8pt;
+    background: #f1f5f9;
+    color: #0f766e;
+    padding: 1px 4px;
+    border-radius: 3px;
+    border: 1px solid #e2e8f0;
+    display: inline-block;
+    direction: ltr;
+  }
+
+  .team-assign-box {
+    margin-top: 6px;
+    padding: 6px 10px;
+    background: #f0fdf4;
+    border: 1px dashed #86efac;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 8.5pt;
+  }
+
+  .team-assign-label {
+    font-weight: 700;
+    color: #166534;
+  }
+
+  .team-assign-input {
+    color: #64748b;
+    border-bottom: 1px dotted #94a3b8;
+    min-width: 150px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-titles">
+      <h1>منصة صنعتي (San3ty) — دليل صفحات بوابة الإدارة</h1>
+      <p>توزيع مهام التطوير ومخطط واجهات الأدمن (Admin Portal Task Breakdown)</p>
+    </div>
+    <div class="badge">6 صفحات رئيسية</div>
+  </div>
+
+  <div class="summary-box">
+    <strong>ملاحظة للمشرف والفريق:</strong> تم حصر هذه الصفحات الـ 6 مباشرة من وثيقة المتطلبات الرسمية (SRS v2.4) لتغطية كامل دورة الإشراف والحوكمة للمنصة بدون شاشة تسجيل الدخول. تم تصميم كل صفحة كـ Vertical Slice متكامل (ViewModel + Controller + View + Service + Tests).
+  </div>
+
+  <!-- Page 1 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">1. لوحة التحكم المركزية (Admin Dashboard)</span>
+      <span class="page-role">Route: /Admin/Dashboard</span>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلب المغطى:</span> <span class="en-tag">REQ-8.1, REQ-8.4</span>
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>كروت المؤشرات الإحصائية (KPIs): طلبات الاعتماد المعلقة، الشكاوى النشطة، طلبات السحب المالية، إجمالي الفنيين النشطين.</li>
+          <li>جدول العمليات الحرجة التي تتطلب تدخلاً سريعاً وفورياً من الإدارة.</li>
+          <li>ملخص الأنشطة الأسبوعية وسجل المراقبة اللحظي (<span class="en-tag">Audit Feed</span>).</li>
+        </ul>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 2 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">2. فحص واعتماد الفنيين (Technician Verification)</span>
+      <span class="page-role">Route: /Admin/Technicians</span>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلب المغطى:</span> <span class="en-tag">REQ-1.3, REQ-8.1</span>
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>تبويبات الفلترة: قيد المراجعة (<span class="en-tag">Pending</span>)، معتمد (<span class="en-tag">Verified</span>)، مرفوض (<span class="en-tag">Rejected</span>).</li>
+          <li>معاينة مستندات الفني (صورة البطاقة، السجل، وسنوات الخبرة والتخصص).</li>
+          <li>أزرار اتخاذ القرار: <strong>اعتماد وتوثيق</strong> ليظهر للعملاء في البحث، أو <strong>رفض</strong> مع كتابة سبب الرفض وإرسال تنبيه.</li>
+        </ul>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 3 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">3. إدارة وفض الشكاوى والنزاعات (Disputes & Complaints)</span>
+      <span class="page-role">Route: /Admin/Complaints</span>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلب المغطى:</span> <span class="en-tag">REQ-6.4, REQ-8.1, REQ-8.5</span>
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>جدول الشكاوى المرفوعة مصنفة بحسب الحالة (<span class="en-tag">Open, UnderReview, Resolved</span>).</li>
+          <li>تفاصيل الشكوى: الحجز المرتبط، اسم العميل والفني، والتوصيف الفني للأزمة.</li>
+          <li>خيارات الحل الرسمية المعتمدة في النظام:
+            <ul>
+              <li>إصدار زيارة بديلة مجانية للعميل (<span class="en-tag">FreeReplacementVisit</span>).</li>
+              <li>استرجاع المبلغ ومحاسبة الفني (<span class="en-tag">Refund</span>).</li>
+              <li>تعيين مشرف للمعاينة على أرض الواقع (<span class="en-tag">SupervisorInspection</span>).</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 4 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">4. إدارة السحوبات المالية والعمولات (Financials & Withdrawals)</span>
+      <span class="page-role">Route: /Admin/Withdrawals</span>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلب المغطى:</span> <span class="en-tag">REQ-5.7, REQ-8.1, REQ-8.6</span>
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>جدول طلبات سحب الأرباح المعلقة المقدمة من الفنيين مع بيانات التحويل (مثل محفظة فودافون كاش / بنك).</li>
+          <li>فحص مطابقة رصيد المحفظة قبل الصرف، وأزرار القرار: <strong>موافقة وصرف</strong> (يتم خصم المحفظة آلياً) أو <strong>رفض</strong> مع سبب مسبب.</li>
+          <li>تقرير إجمالي عمولات المنصة المحصلة قانونياً (15%) وسجل المعاملات المكتملة.</li>
+        </ul>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 5 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">5. إدارة الحسابات وتجميد المستخدمين (Users & Suspensions)</span>
+      <span class="page-role">Route: /Admin/Users</span>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلب المغطى:</span> <span class="en-tag">REQ-5.12, REQ-8.3, REQ-8.5</span>
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>جدول شامل لكافة مستخدمي المنصة (عملاء وفنيين) مع محرك بحث بالاسم أو رقم الهاتف.</li>
+          <li>عرض سجل المخالفات لكل فني (مثل عدد مرات الإلغاء المتأخر <span class="en-tag">LateCancellation</span>).</li>
+          <li>زر الإجراء الإداري المباشر: <strong>تجميد الحساب (<span class="en-tag">Suspend</span>)</strong> لمنع الدخول والطلبات، أو <strong>إعادة التنشيط (<span class="en-tag">Reactivate</span>)</strong>.</li>
+        </ul>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 6 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">6. إعدادات المنصة والخدمات (Catalog & Platform Settings)</span>
+      <span class="page-role">Route: /Admin/Settings</span>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلب المغطى:</span> <span class="en-tag">REQ-5.5, REQ-8.6</span>
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>إدارة كتالوج المهن والخدمات المتاحة (سباكة، كهرباء، تكييف، نجارة...) وإمكانية إضافة أو تعطيل خدمة.</li>
+          <li>تعديل <strong>رسوم المعاينة القياسية الموحدة (<span class="en-tag">Standard Inspection Fee</span>)</strong> لكل تخصص مهني.</li>
+          <li>تعديل <strong>نسبة عمولة المنصة (<span class="en-tag">Platform Commission Rate = 15%</span>)</strong> وتاريخ سريانها.</li>
+        </ul>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

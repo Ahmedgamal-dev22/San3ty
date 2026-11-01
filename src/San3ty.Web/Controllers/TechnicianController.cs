@@ -1,11 +1,24 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 using San3ty.Application.Interfaces;
+using San3ty.Application.Interfaces.Technicians;
 using San3ty.Application.ViewModels.Technician;
 using San3ty.Domain.Enums;
+using San3ty.Web.Resources;
 
 namespace San3ty.Web.Controllers;
 
-public class TechnicianController(ITechnicianService technicianService) : Controller
+public class TechnicianController(
+    ITechnicianDashboardService dashboardService,
+    IBookingService bookingService,
+    IBookingCostService bookingCostService,
+    ICalendarService calendarService,
+    IWalletService walletService,
+    IReviewService reviewService,
+    ITechnicianProfileService profileService,
+    ITechnicianRegistrationService registrationService,
+    ITechnicianMockService mockService,
+    IStringLocalizer<SharedResource> localizer) : Controller
 {
     private const string TechCookieName = "San3ty_CurrentTechId";
 
@@ -15,13 +28,13 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
         {
             return id;
         }
-        var all = await technicianService.GetAllMockTechniciansAsync();
+        var all = await mockService.GetAllMockTechniciansAsync();
         return all.FirstOrDefault()?.Id ?? 1;
     }
 
     private async Task PopulateViewBagsAsync(int currentTechId)
     {
-        ViewBag.AllTechnicians = await technicianService.GetAllMockTechniciansAsync();
+        ViewBag.AllTechnicians = await mockService.GetAllMockTechniciansAsync();
         ViewBag.CurrentTechId = currentTechId;
     }
 
@@ -32,7 +45,7 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
             Expires = DateTimeOffset.UtcNow.AddDays(7),
             IsEssential = true
         });
-        TempData["SuccessMessage"] = "تم التبديل بنجاح إلى ملف الفني المختار.";
+        TempData["SuccessMessage"] = localizer["Msg_SwitchSuccess"].Value;
         return RedirectToAction(nameof(Dashboard));
     }
 
@@ -41,7 +54,7 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     {
         var techId = await GetCurrentTechnicianIdAsync();
         await PopulateViewBagsAsync(techId);
-        ViewBag.ServicesList = await technicianService.GetAllServicesAsync();
+        ViewBag.ServicesList = await registrationService.GetAllServicesAsync();
         return View(new CreateTechnicianVm());
     }
 
@@ -53,11 +66,11 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
         if (!ModelState.IsValid)
         {
             await PopulateViewBagsAsync(currentTechId);
-            ViewBag.ServicesList = await technicianService.GetAllServicesAsync();
+            ViewBag.ServicesList = await registrationService.GetAllServicesAsync();
             return View(model);
         }
 
-        var newTechId = await technicianService.CreateTechnicianAsync(model);
+        var newTechId = await registrationService.CreateTechnicianAsync(model);
         if (newTechId > 0)
         {
             Response.Cookies.Append(TechCookieName, newTechId.ToString(), new CookieOptions
@@ -65,13 +78,13 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
                 Expires = DateTimeOffset.UtcNow.AddDays(7),
                 IsEssential = true
             });
-            TempData["SuccessMessage"] = $"تم تسجيل الفني '{model.FullName}' بنجاح وحفظه في قاعدة البيانات والتبديل إليه!";
+            TempData["SuccessMessage"] = string.Format(localizer["Msg_TechRegistered"].Value, model.FullName);
             return RedirectToAction(nameof(Dashboard));
         }
 
-        TempData["ErrorMessage"] = "تعذر تسجيل الفني، تأكد من التخصص.";
+        TempData["ErrorMessage"] = localizer["Msg_TechRegisterFailed"].Value;
         await PopulateViewBagsAsync(currentTechId);
-        ViewBag.ServicesList = await technicianService.GetAllServicesAsync();
+        ViewBag.ServicesList = await registrationService.GetAllServicesAsync();
         return View(model);
     }
 
@@ -79,7 +92,7 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     {
         var techId = await GetCurrentTechnicianIdAsync();
         await PopulateViewBagsAsync(techId);
-        var vm = await technicianService.GetDashboardAsync(techId);
+        var vm = await dashboardService.GetDashboardAsync(techId);
         return View(vm);
     }
 
@@ -87,7 +100,7 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     {
         var techId = await GetCurrentTechnicianIdAsync();
         await PopulateViewBagsAsync(techId);
-        var list = await technicianService.GetIncomingBookingsAsync(techId);
+        var list = await bookingService.GetIncomingBookingsAsync(techId);
         return View(list);
     }
 
@@ -96,7 +109,7 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
         var techId = await GetCurrentTechnicianIdAsync();
         await PopulateViewBagsAsync(techId);
         ViewBag.CurrentFilter = status;
-        var list = await technicianService.GetBookingHistoryAsync(techId, status);
+        var list = await bookingService.GetBookingHistoryAsync(techId, status);
         return View(list);
     }
 
@@ -104,7 +117,7 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     {
         var techId = await GetCurrentTechnicianIdAsync();
         await PopulateViewBagsAsync(techId);
-        var details = await technicianService.GetBookingDetailsAsync(id, techId);
+        var details = await bookingService.GetBookingDetailsAsync(id, techId);
         if (details == null) return NotFound();
         return View(details);
     }
@@ -114,11 +127,11 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     public async Task<IActionResult> AcceptBooking(int id)
     {
         var techId = await GetCurrentTechnicianIdAsync();
-        var success = await technicianService.AcceptBookingAsync(id, techId);
+        var success = await bookingService.AcceptBookingAsync(id, techId);
         if (success)
-            TempData["SuccessMessage"] = "تم قبول طلب الحجز بنجاح! سيتم إشعار العميل والتواصل لتأكيد الموعد النهائي.";
+            TempData["SuccessMessage"] = localizer["Msg_BookingAccepted"].Value;
         else
-            TempData["ErrorMessage"] = "تعذر قبول الطلب، ربما تغيرت حالته بالفعل.";
+            TempData["ErrorMessage"] = localizer["Msg_BookingAcceptFailed"].Value;
 
         return RedirectToAction(nameof(BookingDetails), new { id });
     }
@@ -128,11 +141,11 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     public async Task<IActionResult> RejectBooking(int id, string reason)
     {
         var techId = await GetCurrentTechnicianIdAsync();
-        var success = await technicianService.RejectBookingAsync(id, techId, reason);
+        var success = await bookingService.RejectBookingAsync(id, techId, reason);
         if (success)
-            TempData["SuccessMessage"] = "تم رفض طلب الحجز وإشعار العميل بالسبب.";
+            TempData["SuccessMessage"] = localizer["Msg_BookingRejected"].Value;
         else
-            TempData["ErrorMessage"] = "تعذر رفض الطلب.";
+            TempData["ErrorMessage"] = localizer["Msg_BookingRejectFailed"].Value;
 
         return RedirectToAction(nameof(IncomingBookings));
     }
@@ -142,11 +155,11 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     public async Task<IActionResult> ProposeReschedule(int id, DateTime newDate, TimeSlot newSlot)
     {
         var techId = await GetCurrentTechnicianIdAsync();
-        var success = await technicianService.ProposeRescheduleAsync(id, techId, newDate, newSlot);
+        var success = await bookingService.ProposeRescheduleAsync(id, techId, newDate, newSlot);
         if (success)
-            TempData["SuccessMessage"] = "تم إرسال اقتراح الموعد البديل للعميل بنجاح.";
+            TempData["SuccessMessage"] = localizer["Msg_RescheduleSent"].Value;
         else
-            TempData["ErrorMessage"] = "تعذر إرسال الموعد البديل.";
+            TempData["ErrorMessage"] = localizer["Msg_RescheduleFailed"].Value;
 
         return RedirectToAction(nameof(BookingDetails), new { id });
     }
@@ -156,11 +169,11 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     public async Task<IActionResult> StartService(int id)
     {
         var techId = await GetCurrentTechnicianIdAsync();
-        var success = await technicianService.StartServiceAsync(id, techId);
+        var success = await bookingService.StartServiceAsync(id, techId);
         if (success)
-            TempData["SuccessMessage"] = "تم بدء التنفيذ الميداني للخدمة وتحويل الحالة إلى (قيد التنفيذ / In Progress).";
+            TempData["SuccessMessage"] = localizer["Msg_ServiceStarted"].Value;
         else
-            TempData["ErrorMessage"] = "تعذر بدء التنفيذ.";
+            TempData["ErrorMessage"] = localizer["Msg_ServiceStartFailed"].Value;
 
         return RedirectToAction(nameof(BookingDetails), new { id });
     }
@@ -170,7 +183,7 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     {
         var techId = await GetCurrentTechnicianIdAsync();
         await PopulateViewBagsAsync(techId);
-        var model = await technicianService.GetExtraCostRequestFormAsync(id, techId);
+        var model = await bookingCostService.GetExtraCostRequestFormAsync(id, techId);
         if (model == null) return NotFound();
         return View(model);
     }
@@ -186,14 +199,14 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
             return View(model);
         }
 
-        var success = await technicianService.RequestExtraCostAsync(model, techId);
+        var success = await bookingCostService.RequestExtraCostAsync(model, techId);
         if (success)
         {
-            TempData["SuccessMessage"] = "تم إرسال طلب التكلفة الإضافية للعميل بنجاح. لا تبدأ العمل الإضافي إلا بعد موافقة العميل وسداده الفوري.";
+            TempData["SuccessMessage"] = localizer["Msg_ExtraCostSent"].Value;
             return RedirectToAction(nameof(BookingDetails), new { id = model.BookingId });
         }
 
-        TempData["ErrorMessage"] = "حدث خطأ أثناء إرسال طلب التكلفة الإضافية.";
+        TempData["ErrorMessage"] = localizer["Msg_ExtraCostFailed"].Value;
         await PopulateViewBagsAsync(techId);
         return View(model);
     }
@@ -203,7 +216,7 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     {
         var techId = await GetCurrentTechnicianIdAsync();
         await PopulateViewBagsAsync(techId);
-        var model = await technicianService.GetIssueInvoiceFormAsync(id, techId);
+        var model = await bookingCostService.GetIssueInvoiceFormAsync(id, techId);
         if (model == null) return NotFound();
         return View(model);
     }
@@ -219,14 +232,14 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
             return View(model);
         }
 
-        var success = await technicianService.IssueInvoiceAsync(model, techId);
+        var success = await bookingCostService.IssueInvoiceAsync(model, techId);
         if (success)
         {
-            TempData["SuccessMessage"] = "تم إصدار الفاتورة وتوثيق البنود بنجاح. تم إشعار العميل بسداد المبلغ المتبقي، وستتحول الخدمة لمكتملة فور نجاح سداده.";
+            TempData["SuccessMessage"] = localizer["Msg_InvoiceIssued"].Value;
             return RedirectToAction(nameof(BookingDetails), new { id = model.BookingId });
         }
 
-        TempData["ErrorMessage"] = "تعذر إصدار الفاتورة، تأكد من صحة البيانات.";
+        TempData["ErrorMessage"] = localizer["Msg_InvoiceFailed"].Value;
         await PopulateViewBagsAsync(techId);
         return View(model);
     }
@@ -236,7 +249,7 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     {
         var techId = await GetCurrentTechnicianIdAsync();
         await PopulateViewBagsAsync(techId);
-        var model = await technicianService.GetCancelBookingFormAsync(id, techId);
+        var model = await bookingCostService.GetCancelBookingFormAsync(id, techId);
         if (model == null) return NotFound();
         return View(model);
     }
@@ -252,18 +265,18 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
             return View(model);
         }
 
-        var success = await technicianService.CancelBookingAsync(model, techId);
+        var success = await bookingCostService.CancelBookingAsync(model, techId);
         if (success)
         {
             if (model.IsLateCancellation)
-                TempData["WarningMessage"] = "تم إلغاء الحجز. نظراً لأن الإلغاء تم قبل الموعد بأقل من 24 ساعة، تم تسجيل مخالفة إلغاء متأخر على حسابك وفقاً للائحة.";
+                TempData["WarningMessage"] = localizer["Msg_CancelLateViolation"].Value;
             else
-                TempData["SuccessMessage"] = "تم إلغاء الحجز بنجاح ودون تسجيل مخالفة.";
+                TempData["SuccessMessage"] = localizer["Msg_CancelClean"].Value;
 
             return RedirectToAction(nameof(BookingHistory));
         }
 
-        TempData["ErrorMessage"] = "تعذر إلغاء الحجز.";
+        TempData["ErrorMessage"] = localizer["Msg_CancelFailed"].Value;
         await PopulateViewBagsAsync(techId);
         return View(model);
     }
@@ -272,7 +285,7 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     {
         var techId = await GetCurrentTechnicianIdAsync();
         await PopulateViewBagsAsync(techId);
-        var vm = await technicianService.GetCalendarAsync(techId);
+        var vm = await calendarService.GetCalendarAsync(techId);
         return View(vm);
     }
 
@@ -284,13 +297,13 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
         if (!ModelState.IsValid)
         {
             await PopulateViewBagsAsync(techId);
-            var vm = await technicianService.GetCalendarAsync(techId);
+            var vm = await calendarService.GetCalendarAsync(techId);
             vm.NewSlot = newSlot;
             return View(nameof(Calendar), vm);
         }
 
-        await technicianService.AddSlotAsync(techId, newSlot);
-        TempData["SuccessMessage"] = "تم إضافة الفترة الزمنية إلى جدول مواعيدك بنجاح.";
+        await calendarService.AddSlotAsync(techId, newSlot);
+        TempData["SuccessMessage"] = localizer["Msg_SlotAdded"].Value;
         return RedirectToAction(nameof(Calendar));
     }
 
@@ -299,8 +312,8 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     public async Task<IActionResult> DeleteSlot(int slotId)
     {
         var techId = await GetCurrentTechnicianIdAsync();
-        await technicianService.DeleteSlotAsync(slotId, techId);
-        TempData["SuccessMessage"] = "تم إزالة الفترة من جدول مواعيدك.";
+        await calendarService.DeleteSlotAsync(slotId, techId);
+        TempData["SuccessMessage"] = localizer["Msg_SlotDeleted"].Value;
         return RedirectToAction(nameof(Calendar));
     }
 
@@ -308,7 +321,7 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     {
         var techId = await GetCurrentTechnicianIdAsync();
         await PopulateViewBagsAsync(techId);
-        var vm = await technicianService.GetWalletAsync(techId);
+        var vm = await walletService.GetWalletAsync(techId);
         return View(vm);
     }
 
@@ -317,11 +330,11 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     public async Task<IActionResult> RequestWithdrawal(decimal newWithdrawalAmount)
     {
         var techId = await GetCurrentTechnicianIdAsync();
-        var success = await technicianService.RequestWithdrawalAsync(techId, newWithdrawalAmount);
+        var success = await walletService.RequestWithdrawalAsync(techId, newWithdrawalAmount);
         if (success)
-            TempData["SuccessMessage"] = $"تم إرسال طلب سحب مبلغ {newWithdrawalAmount:N0} ج.م بنجاح، وهو قيد مراجعة الإدارة.";
+            TempData["SuccessMessage"] = string.Format(localizer["Msg_WithdrawalSuccess"].Value, newWithdrawalAmount.ToString("N0"));
         else
-            TempData["ErrorMessage"] = "فشل طلب السحب: تأكد أن رصيدك كافٍ وأن المبلغ لا يقل عن 100 ج.م.";
+            TempData["ErrorMessage"] = localizer["Msg_WithdrawalFailed"].Value;
 
         return RedirectToAction(nameof(Wallet));
     }
@@ -330,7 +343,7 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     {
         var techId = await GetCurrentTechnicianIdAsync();
         await PopulateViewBagsAsync(techId);
-        var vm = await technicianService.GetReviewsAsync(techId);
+        var vm = await reviewService.GetReviewsAsync(techId);
         return View(vm);
     }
 
@@ -338,7 +351,7 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     {
         var techId = await GetCurrentTechnicianIdAsync();
         await PopulateViewBagsAsync(techId);
-        var vm = await technicianService.GetProfileAsync(techId);
+        var vm = await profileService.GetProfileAsync(techId);
         return View(vm);
     }
 
@@ -350,18 +363,18 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
         if (!ModelState.IsValid)
         {
             await PopulateViewBagsAsync(techId);
-            var current = await technicianService.GetProfileAsync(techId);
+            var current = await profileService.GetProfileAsync(techId);
             model.ServiceAreas = current.ServiceAreas;
             model.ServiceName = current.ServiceName;
             model.InspectionFee = current.InspectionFee;
             return View(nameof(Profile), model);
         }
 
-        var success = await technicianService.UpdateProfileAsync(model, techId);
+        var success = await profileService.UpdateProfileAsync(model, techId);
         if (success)
-            TempData["SuccessMessage"] = "تم تحديث بيانات الملف المهني بنجاح.";
+            TempData["SuccessMessage"] = localizer["Msg_ProfileUpdated"].Value;
         else
-            TempData["ErrorMessage"] = "تعذر تحديث البيانات.";
+            TempData["ErrorMessage"] = localizer["Msg_ProfileUpdateFailed"].Value;
 
         return RedirectToAction(nameof(Profile));
     }
@@ -371,11 +384,11 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     public async Task<IActionResult> AddServiceArea(string governorate, string district)
     {
         var techId = await GetCurrentTechnicianIdAsync();
-        var success = await technicianService.AddServiceAreaAsync(techId, governorate, district);
+        var success = await profileService.AddServiceAreaAsync(techId, governorate, district);
         if (success)
-            TempData["SuccessMessage"] = "تمت إضافة منطقة التغطية بنجاح.";
+            TempData["SuccessMessage"] = localizer["Msg_AreaAdded"].Value;
         else
-            TempData["ErrorMessage"] = "المنطقة مضافة مسبقاً أو البيانات غير مكتملة.";
+            TempData["ErrorMessage"] = localizer["Msg_AreaAddFailed"].Value;
 
         return RedirectToAction(nameof(Profile));
     }
@@ -385,8 +398,8 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     public async Task<IActionResult> DeleteServiceArea(int areaId)
     {
         var techId = await GetCurrentTechnicianIdAsync();
-        await technicianService.DeleteServiceAreaAsync(areaId, techId);
-        TempData["SuccessMessage"] = "تم حذف منطقة التغطية.";
+        await profileService.DeleteServiceAreaAsync(areaId, techId);
+        TempData["SuccessMessage"] = localizer["Msg_AreaDeleted"].Value;
         return RedirectToAction(nameof(Profile));
     }
 
@@ -394,7 +407,7 @@ public class TechnicianController(ITechnicianService technicianService) : Contro
     {
         var techId = await GetCurrentTechnicianIdAsync();
         await PopulateViewBagsAsync(techId);
-        var vm = await technicianService.GetAccountStatusAsync(techId);
+        var vm = await dashboardService.GetAccountStatusAsync(techId);
         return View(vm);
     }
 }

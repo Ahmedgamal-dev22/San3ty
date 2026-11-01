@@ -1,66 +1,63 @@
 @model TechnicianAccountStatusVm
 @{
-    ViewData["Title"] = "حالة الحساب وسجل الالتزام";
+    ViewData["Title"] = Loc["AccountStatusTitle"];
 }
 
 <div class="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
     <div>
-        <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+        <h1 class="text-2xl font-black text-slate-900 flex items-center gap-2">
             <span class="material-symbols-outlined text-secondary text-3xl">verified_user</span>
-            <span>حالة الحساب والالتزام المهني</span>
+            <span>@Loc["AccountStatusTitle"]</span>
         </h1>
-        <p class="text-xs text-slate-500 mt-1">
-            متابعة حالة التوثيق، سجل المخالفات، وقواعد الإيقاف التلقائي لحماية جودة المنصة (REQ-5.12, 8.5).
-        </p>
+        <p class="text-xs text-slate-600 mt-1 font-medium">@Loc["AccountStatusDesc"]</p>
     </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-    <!-- Status Overview (1 Col) -->
+    <!-- Status Overview -->
     <div class="space-y-6">
-        <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs">
-            <h2 class="text-base font-bold text-slate-900 mb-4">ملخص الحالة الفنية</h2>
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm">
+            <h2 class="text-base font-black text-slate-900 mb-4">@Loc["AccountStatus"]</h2>
 
             <div class="space-y-4 text-xs">
-                <div class="p-4 rounded-xl bg-surface-container-low border border-slate-200">
-                    <span class="text-slate-500 block mb-1">حالة الحساب العامة:</span>
+                <div class="p-4 rounded-xl bg-slate-50 border-2 border-slate-200">
+                    <span class="text-slate-500 font-bold block mb-1">@Loc["AccountStatus"]:</span>
                     @if (Model.AccountStatus == AccountStatus.Active)
                     {
-                        <div class="flex items-center gap-2 text-secondary font-bold text-sm">
+                        <div class="flex items-center gap-2 text-emerald-700 font-black text-sm">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span>نشط ومتاح للعمل (Active)</span>
+                            <span>@Loc["AccountActive"]</span>
                         </div>
                     }
                     else
                     {
-                        <div class="flex items-center gap-2 text-red-600 font-bold text-sm">
+                        <div class="flex items-center gap-2 text-red-600 font-black text-sm">
                             <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
-                            <span>معلق مؤقتاً (Suspended)</span>
+                            <span>@Loc["AccountSuspended"]</span>
                         </div>
                     }
                 </div>
 
-                <div class="p-4 rounded-xl bg-surface-container-low border border-slate-200">
-                    <span class="text-slate-500 block mb-1">حالة توثيق المستندات (KYC):</span>
-                    <div class="flex items-center gap-1.5 font-bold text-sm text-secondary">
+                <div class="p-4 rounded-xl bg-slate-50 border-2 border-slate-200">
+                    <span class="text-slate-500 font-bold block mb-1">@Loc["ActiveCertifiedTech"]:</span>
+                    <div class="flex items-center gap-1.5 font-bold text-sm text-emerald-700">
                         <span class="material-symbols-outlined text-base">verified</span>
-                        <span>فني معتمد وموثق رسمياً (Verified)</span>
+                        <span>@Loc["ActiveCertifiedTech"]</span>
                     </div>
-                    <span class="text-[11px] text-slate-400 mt-1 block">تم اعتماد بطاقة الرقم القومي والصورة الشخصية من الإدارة (REQ-1.3).</span>
                 </div>
             </div>
         </div>
 
-        <!-- 3-Strikes Violations Counter Widget (REQ-5.12) -->
-        <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs">
-            <h2 class="text-base font-bold text-slate-900 mb-2">مؤشر الإيقاف التلقائي</h2>
-            <p class="text-[11px] text-slate-400 mb-4">يتم احتساب مخالفات الإلغاء المتأخر خلال آخر 30 يوماً.</p>
+        <!-- 3-Strikes Violations Counter Widget -->
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm">
+            <h2 class="text-base font-black text-slate-900 mb-2">@Loc["ViolationsTrackerTitle"]</h2>
+            <p class="text-[11px] text-slate-500 mb-4 font-medium">@Loc["ViolationsTrackerDesc"]</p>
 
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 mb-4">
+            <div class="p-4 rounded-xl bg-slate-50 border-2 border-slate-200 mb-4">
                 <div class="flex items-baseline justify-between mb-2">
-                    <span class="text-xs font-bold text-slate-700">المخالفات المسجلة:</span>
-                    <span class="text-lg font-black font-mono @(Model.LateCancellationsCount >= 2 ? "text-red-600" : "text-emerald-600")">
+                    <span class="text-xs font-bold text-slate-800">@Loc["ViolationsCount"]:</span>
+                    <span class="text-lg font-black font-mono @(Model.LateCancellationsCount >= 2 ? "text-red-600" : "text-emerald-700")">
                         @Model.LateCancellationsCount / @Model.MaxAllowedViolations
                     </span>
                 </div>
@@ -73,68 +70,23 @@
                         _ => "bg-red-600 w-full"
                     })"></div>
                 </div>
-
-                <span class="block text-[11px] text-slate-500 mt-2">
-                    @(Model.LateCancellationsCount == 0 ? "سجل التزام ممتاز ومثالي!" : $"تنبيه: متبقي {Model.MaxAllowedViolations - Model.LateCancellationsCount} مخالفات قبل الإيقاف التلقائي.")
-                </span>
             </div>
         </div>
     </div>
 
-    <!-- Violations List & Policy Details (2 Cols) -->
+    <!-- Violations List -->
     <div class="lg:col-span-2 space-y-6">
-
-        <!-- Policy Rules Explanation Card -->
-        <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs">
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-3">
-                <span class="material-symbols-outlined text-primary">policy</span>
-                <span>سياسات الالتزام والتشغيل المعتمدة (San3ty Regulations)</span>
-            </h2>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div class="p-4 rounded-xl bg-surface-container-low border border-slate-100">
-                    <strong class="font-bold text-slate-900 block mb-1">1. سياسة الإلغاء المتأخر (REQ-5.11):</strong>
-                    <p class="text-slate-600 leading-relaxed">
-                        إلغاء حجز مؤكد قبل موعده بأقل من 24 ساعة يترتب عليه تسجيل مخالفة واحدة، مع استرداد كامل المبلغ للعميل دون أي اقتطاع.
-                    </p>
-                </div>
-
-                <div class="p-4 rounded-xl bg-surface-container-low border border-slate-100">
-                    <strong class="font-bold text-slate-900 block mb-1">2. الإيقاف التلقائي المؤقت (REQ-5.12):</strong>
-                    <p class="text-slate-600 leading-relaxed">
-                        عند تسجيل 3 مخالفات إلغاء متأخر خلال فترة شهر واحد، يتوقف الحساب تلقائياً عن استقبال أي طلبات جديدة لحين مراجعة الأدمن.
-                    </p>
-                </div>
-
-                <div class="p-4 rounded-xl bg-surface-container-low border border-slate-100">
-                    <strong class="font-bold text-slate-900 block mb-1">3. الشكاوى الخطيرة (REQ-8.5):</strong>
-                    <p class="text-slate-600 leading-relaxed">
-                        في حال ورود شكوى خطيرة (Severe Complaint) تتعلق بالسلوك أو الأمان، يُعلق الحساب فورياً لحين فحص الواقعة من الإدارة.
-                    </p>
-                </div>
-
-                <div class="p-4 rounded-xl bg-surface-container-low border border-slate-100">
-                    <strong class="font-bold text-slate-900 block mb-1">4. ضمان الـ 7 أيام (REQ-6.1):</strong>
-                    <p class="text-slate-600 leading-relaxed">
-                        يلتزم الفني بتقديم زيارة صيانة مجانية لنفس المشكلة إذا رجع نفس العطل المرتبط ببند محدد في الفاتورة خلال أسبوع من إتمام العمل.
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Violations Record -->
-        <div class="bg-white rounded-2xl border border-surface-container-high p-6 shadow-xs">
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm">
+            <h2 class="text-base font-black text-slate-900 flex items-center gap-2 mb-4">
                 <span class="material-symbols-outlined text-red-600">report_problem</span>
-                <span>سجل المخالفات المسجلة</span>
+                <span>@Loc["ViolationsHistoryTitle"]</span>
             </h2>
 
             @if (!Model.Violations.Any())
             {
-                <div class="p-8 text-center text-slate-400">
-                    <span class="material-symbols-outlined text-4xl text-emerald-400 mb-2">sentiment_very_satisfied</span>
-                    <h3 class="text-sm font-bold text-slate-700">لا توجد أي مخالفات مسجلة على حسابك!</h3>
-                    <p class="text-xs text-slate-400 mt-1">أداؤك متميز والتزامك بالمواعيد يعكس احترافيتك العالية.</p>
+                <div class="p-10 text-center text-slate-400">
+                    <span class="material-symbols-outlined text-5xl text-emerald-500 mb-3">sentiment_very_satisfied</span>
+                    <h3 class="text-sm font-bold text-slate-800">@Loc["NoViolationsGood"]</h3>
                 </div>
             }
             else
@@ -142,12 +94,12 @@
                 <div class="space-y-3">
                     @foreach (var v in Model.Violations)
                     {
-                        <div class="p-4 rounded-xl border border-red-200 bg-red-50/50 flex items-center justify-between gap-4 text-xs">
+                        <div class="p-4 rounded-xl border-2 border-red-200 bg-red-50/70 flex items-center justify-between gap-4 text-xs">
                             <div class="flex items-center gap-3">
-                                <span class="material-symbols-outlined text-red-600">cancel</span>
+                                <span class="material-symbols-outlined text-red-600 text-xl">cancel</span>
                                 <div>
-                                    <span class="font-bold text-red-950 block">مخالفة إلغاء متأخر (أقل من 24 ساعة)</span>
-                                    <span class="text-slate-500">مرتبطة بالطلب رقم: <span class="font-mono font-bold text-slate-800">@v.OrderNumber</span></span>
+                                    <span class="font-bold text-red-950 block">@Loc["LateCancellationWarning"]</span>
+                                    <span class="text-slate-600 font-semibold">@Loc["OrderNumber"]: <span class="font-mono font-bold text-slate-900">@v.OrderNumber</span></span>
                                 </div>
                             </div>
                             <span class="font-mono text-slate-500 text-[11px]">@v.OccurredAt.ToString("yyyy-MM-dd | hh:mm tt")</span>

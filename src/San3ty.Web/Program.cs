@@ -1,13 +1,26 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using San3ty.Application.Interfaces;
+using San3ty.Application.Interfaces.Technicians;
 using San3ty.Application.Mapping;
 using San3ty.Infrastructure.Data;
 using San3ty.Infrastructure.Services;
+using San3ty.Web.Resources;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Localization Services
+builder.Services.AddLocalization();
+
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews()
+    .AddViewLocalization()
+    .AddDataAnnotationsLocalization(options =>
+    {
+        options.DataAnnotationLocalizerProvider = (type, factory) =>
+            factory.Create(typeof(SharedResource));
+    });
 
 // Database Configuration (SQL Server with Migrations)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -27,8 +40,16 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // AutoMapper
 builder.Services.AddAutoMapper(typeof(TechnicianMappingProfile).Assembly);
 
-// Application Services
-builder.Services.AddScoped<ITechnicianService, TechnicianService>();
+// Application Services (Segregated Interfaces - ISP)
+builder.Services.AddScoped<ITechnicianDashboardService, TechnicianService>();
+builder.Services.AddScoped<IBookingService, TechnicianService>();
+builder.Services.AddScoped<IBookingCostService, TechnicianService>();
+builder.Services.AddScoped<ICalendarService, TechnicianService>();
+builder.Services.AddScoped<IWalletService, TechnicianService>();
+builder.Services.AddScoped<IReviewService, TechnicianService>();
+builder.Services.AddScoped<ITechnicianProfileService, TechnicianService>();
+builder.Services.AddScoped<ITechnicianRegistrationService, TechnicianService>();
+builder.Services.AddScoped<ITechnicianMockService, TechnicianService>();
 builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
@@ -52,7 +73,7 @@ using (var scope = app.Services.CreateScope())
             context.Database.EnsureCreated();
         }
 
-        DbSeeder.Seed(context);
+        DbSeeder.Seed(context, includeDemoData: app.Environment.IsDevelopment());
         logger.LogInformation("Database seeded with mock data successfully.");
     }
     catch (Exception ex)
@@ -61,7 +82,7 @@ using (var scope = app.Services.CreateScope())
         try
         {
             context.Database.EnsureCreated();
-            DbSeeder.Seed(context);
+            DbSeeder.Seed(context, includeDemoData: app.Environment.IsDevelopment());
         }
         catch (Exception innerEx)
         {
@@ -79,6 +100,27 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+// Request Localization Middleware
+var supportedCultures = new[]
+{
+    new CultureInfo("ar-EG"),
+    new CultureInfo("ar"),
+    new CultureInfo("en-US"),
+    new CultureInfo("en")
+};
+
+var localizationOptions = new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture("ar-EG"),
+    SupportedCultures = supportedCultures,
+    SupportedUICultures = supportedCultures
+};
+
+// Ensure cookie provider is prioritized
+localizationOptions.RequestCultureProviders.Insert(0, new CookieRequestCultureProvider());
+
+app.UseRequestLocalization(localizationOptions);
 
 app.UseRouting();
 
