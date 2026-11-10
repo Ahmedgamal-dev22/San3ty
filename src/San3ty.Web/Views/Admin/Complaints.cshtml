@@ -1,0 +1,201 @@
+@model San3ty.Application.ViewModels.Admin.AdminComplaintListVm
+@using San3ty.Domain.Enums
+@{
+    ViewData["Title"] = "إدارة وفض الشكاوى والنزاعات";
+    var selectedStatus = Model.SelectedStatus;
+}
+
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900">إدارة وفض الشكاوى والنزاعات (Disputes & Complaints)</h1>
+            <p class="text-slate-500 text-xs sm:text-sm font-semibold mt-1">البت الإداري في النزاعات بين العميل والصنايعي، وإصدار قرارات الزيارة البديلة أو الاسترداد المالي أو المعاينة الميدانية.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">إجمالي الشكاوى:</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-900 text-xs font-black">@Model.Complaints.Count</span>
+        </div>
+    </div>
+
+    <!-- Status Filter Tabs -->
+    <div class="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1">
+        <a asp-action="Complaints" asp-route-status="" 
+           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(!selectedStatus.HasValue ? "bg-slate-900 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-300")">
+            <span>كافة الشكاوى</span>
+        </a>
+
+        <a asp-action="Complaints" asp-route-status="@ComplaintStatus.Open" 
+           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == ComplaintStatus.Open ? "bg-red-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-red-50 border border-slate-300")">
+            <span>مفتوحة</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == ComplaintStatus.Open ? "bg-red-800 text-red-100" : "bg-red-100 text-red-900")">@Model.OpenCount</span>
+        </a>
+
+        <a asp-action="Complaints" asp-route-status="@ComplaintStatus.UnderReview" 
+           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == ComplaintStatus.UnderReview ? "bg-amber-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-amber-50 border border-slate-300")">
+            <span>قيد المراجعة</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == ComplaintStatus.UnderReview ? "bg-amber-800 text-amber-100" : "bg-amber-100 text-amber-900")">@Model.UnderReviewCount</span>
+        </a>
+
+        <a asp-action="Complaints" asp-route-status="@ComplaintStatus.Resolved" 
+           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == ComplaintStatus.Resolved ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-emerald-50 border border-slate-300")">
+            <span>تم الفصل والحل</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == ComplaintStatus.Resolved ? "bg-emerald-800 text-emerald-100" : "bg-emerald-100 text-emerald-900")">@Model.ResolvedCount</span>
+        </a>
+    </div>
+
+    <!-- Complaints Cards / Table -->
+    <div class="space-y-4">
+        @if (Model.Complaints.Any())
+        {
+            foreach (var complaint in Model.Complaints)
+            {
+                var isSevere = complaint.Severity == Severity.Severe;
+
+                <div class="bg-white rounded-2xl border-2 @(isSevere ? "border-red-300 shadow-sm" : "border-slate-200") p-5 sm:p-6 transition-all space-y-4">
+                    <!-- Top Bar -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl @(isSevere ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-700") flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-lg">gavel</span>
+                            </span>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-black text-sm text-slate-900">شكوى رقم #@complaint.Id</span>
+                                    <span class="text-xs font-bold text-slate-500">حجز رقم: @(string.IsNullOrEmpty(complaint.OrderNumber) ? $"#{complaint.BookingId}" : complaint.OrderNumber)</span>
+                                </div>
+                                <span class="text-[11px] font-bold text-slate-400">تاريخ الشكوى: @complaint.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd - hh:mm tt")</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            @if (isSevere)
+                            {
+                                <span class="px-3 py-1 rounded-full text-xs font-black bg-red-100 text-red-900 border border-red-300 flex items-center gap-1 animate-pulse">
+                                    <span class="material-symbols-outlined text-sm">emergency</span>
+                                    <span>شكوى عاجلة (Severe)</span>
+                                </span>
+                            }
+
+                            <span class="px-3 py-1 rounded-full text-xs font-black border @(complaint.Status == ComplaintStatus.Resolved ? "bg-emerald-100 text-emerald-900 border-emerald-300" : (complaint.Status == ComplaintStatus.UnderReview ? "bg-amber-100 text-amber-900 border-amber-300" : "bg-red-100 text-red-900 border-red-300"))">
+                                @(complaint.Status == ComplaintStatus.Resolved ? "تم الحل" : (complaint.Status == ComplaintStatus.UnderReview ? "قيد المراجعة" : "مفتوحة"))
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Complaint Parties & Details -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <span class="text-slate-400 font-bold block mb-1">العميل الشاكي:</span>
+                            <div class="font-black text-slate-900">@complaint.CustomerName</div>
+                            <div class="text-slate-600 font-bold mt-0.5">📞 @complaint.CustomerPhone</div>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <span class="text-slate-400 font-bold block mb-1">الفني المشكو بحقه:</span>
+                            <div class="font-black text-slate-900">@complaint.TechnicianName</div>
+                            <div class="text-slate-600 font-bold mt-0.5">📞 @complaint.TechnicianPhone</div>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <span class="text-slate-400 font-bold block mb-1">تصنيف النزاع:</span>
+                            <div class="font-black text-slate-900">@complaint.ComplaintType</div>
+                            <div class="text-slate-400 font-bold mt-0.5">هاتف المتابعة: @(string.IsNullOrEmpty(complaint.ContactPhone) ? complaint.CustomerPhone : complaint.ContactPhone)</div>
+                        </div>
+                    </div>
+
+                    <!-- Details Body -->
+                    <div class="bg-amber-50/40 p-4 rounded-xl border border-amber-200/60">
+                        <span class="text-xs font-bold text-amber-900 block mb-1">شرح المشكلة والأزمة:</span>
+                        <p class="text-xs sm:text-sm text-slate-800 font-semibold leading-relaxed">
+                            @complaint.Details
+                        </p>
+                    </div>
+
+                    <!-- Resolution Display or Action Form -->
+                    @if (complaint.Status == ComplaintStatus.Resolved)
+                    {
+                        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-300 text-xs space-y-1">
+                            <div class="flex items-center gap-2 font-black text-emerald-950">
+                                <span class="material-symbols-outlined text-base text-emerald-700">check_circle</span>
+                                <span>القرار الإداري الصادر:</span>
+                                <span class="bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-md">
+                                    @(complaint.AdminResolution == ResolutionType.FreeReplacementVisit ? "زيارة بديلة مجانية" : (complaint.AdminResolution == ResolutionType.Refund ? "استرجاع المبلغ ومحاسبة الفني" : "معاينة مشرف ميداني"))
+                                </span>
+                            </div>
+                            <p class="text-emerald-900 font-semibold">ملاحظات الإدارة: @complaint.AdminNotes</p>
+                            <span class="text-[11px] text-emerald-700 block mt-1">تاريخ الحل: @complaint.ResolvedAt?.ToLocalTime().ToString("yyyy/MM/dd - hh:mm tt")</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Admin Resolution Form -->
+                        <div class="bg-slate-900 p-5 rounded-2xl text-white space-y-4">
+                            <div class="flex items-center gap-2 text-orange-400 font-black text-sm">
+                                <span class="material-symbols-outlined">balance</span>
+                                <span>إصدار القرار الإداري لفض الشكوى (Admin Resolution)</span>
+                            </div>
+
+                            <form asp-action="ResolveComplaint" method="post" class="space-y-4">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="ComplaintId" value="@complaint.Id" />
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <label class="cursor-pointer border border-slate-700 p-3 rounded-xl hover:border-orange-500 flex items-start gap-2 bg-slate-800">
+                                        <input type="radio" name="ResolutionType" value="@ResolutionType.FreeReplacementVisit" class="mt-1 text-orange-600 focus:ring-orange-500" checked />
+                                        <div>
+                                            <span class="block text-xs font-black text-white">زيارة بديلة مجانية</span>
+                                            <span class="block text-[11px] text-slate-400 font-normal">إرسال فني آخر معتمد لمعالجة العطل مجاناً</span>
+                                        </div>
+                                    </label>
+
+                                    <label class="cursor-pointer border border-slate-700 p-3 rounded-xl hover:border-orange-500 flex items-start gap-2 bg-slate-800">
+                                        <input type="radio" name="ResolutionType" value="@ResolutionType.Refund" class="mt-1 text-orange-600 focus:ring-orange-500" />
+                                        <div>
+                                            <span class="block text-xs font-black text-white">استرجاع المبلغ</span>
+                                            <span class="block text-[11px] text-slate-400 font-normal">رد قيمة المعاينة/الخدمة للعميل ومحاسبة الفني</span>
+                                        </div>
+                                    </label>
+
+                                    <label class="cursor-pointer border border-slate-700 p-3 rounded-xl hover:border-orange-500 flex items-start gap-2 bg-slate-800">
+                                        <input type="radio" name="ResolutionType" value="@ResolutionType.SupervisorInspection" class="mt-1 text-orange-600 focus:ring-orange-500" />
+                                        <div>
+                                            <span class="block text-xs font-black text-white">معاينة مشرف ميداني</span>
+                                            <span class="block text-[11px] text-slate-400 font-normal">تكليف مشرف هندسي للمعاينة والفصل</span>
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">ملاحظات وتفاصيل القرار الإداري:</label>
+                                    <textarea name="AdminNotes" rows="2" required class="w-full rounded-xl bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm p-3 focus:border-orange-500 focus:ring-1 focus:ring-orange-500" placeholder="اكتب أسباب القرار والتعليمات الموجهة للعميل والصنايعي..."></textarea>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" name="SuspendTechnician" value="true" class="rounded border-slate-700 bg-slate-800 text-red-600 focus:ring-red-500 w-4 h-4" />
+                                        <span class="text-xs font-bold text-red-400">تجميد حساب الفني فوراً لحين التحقيق (Auto-Suspend)</span>
+                                    </label>
+
+                                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-black text-xs shadow-sm transition-colors flex items-center justify-center gap-1.5 shrink-0">
+                                        <span class="material-symbols-outlined text-sm">done_all</span>
+                                        <span>اعتماد وتنفيذ القرار الإداري</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <div class="bg-white rounded-2xl p-12 border border-slate-200 text-center">
+                <span class="material-symbols-outlined text-5xl text-slate-300 mb-2">sentiment_satisfied</span>
+                <h3 class="text-base font-black text-slate-800">لا توجد شكاوى في هذا التبويب</h3>
+                <p class="text-xs text-slate-500 font-semibold mt-1">كافة الحجوزات والتعاملات تسير بصورة طبيعية ومستقرة.</p>
+            </div>
+        }
+    </div>
+</div>
+

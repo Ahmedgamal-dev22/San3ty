@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>San3ty - معايير التطوير الشاملة والبرومبت المرجعي الماستر</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap');
+
+  @page {
+    size: A4;
+    margin: 18mm 14mm 18mm 14mm;
+    @bottom-center {
+      content: "صفحة " counter(page) " من " counter(pages);
+      font-family: 'Cairo', sans-serif;
+      font-size: 8pt;
+      color: #64748b;
+    }
+    @bottom-left {
+      content: "منصة صنعتي (San3ty) — دليل المعايير والبرومبت الماستر";
+      font-family: 'Cairo', sans-serif;
+      font-size: 8pt;
+      color: #94a3b8;
+    }
+    @bottom-right {
+      content: ".NET 8 & Clean Architecture";
+      font-family: 'Fira Code', monospace;
+      font-size: 8pt;
+      color: #94a3b8;
+    }
+  }
+
+  body {
+    font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    font-size: 9pt;
+    line-height: 1.6;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+    direction: rtl;
+  }
+
+  .page-break { page-break-after: always; }
+  .no-break { page-break-inside: avoid; }
+
+  /* Header Cover */
+  .header-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0369a1 100%);
+    color: #ffffff;
+    padding: 24px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .header-banner h1 {
+    margin: 0;
+    font-size: 18pt;
+    font-weight: 900;
+  }
+
+  .header-banner p {
+    margin: 6px 0 0 0;
+    font-size: 9.5pt;
+    color: #93c5fd;
+  }
+
+  .badge-container {
+    margin-top: 10px;
+  }
+
+  .badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 3px 8px;
+    border-radius: 9999px;
+    font-size: 7.5pt;
+    font-weight: 600;
+    color: #ffffff;
+    display: inline-block;
+    margin-left: 4px;
+  }
+
+  h2.section-header {
+    font-size: 13pt;
+    color: #1e3a8a;
+    border-bottom: 2px solid #2563eb;
+    padding-bottom: 5px;
+    margin-top: 18px;
+    margin-bottom: 10px;
+  }
+
+  h3.sub-header {
+    font-size: 10.5pt;
+    color: #0f2b48;
+    margin-top: 12px;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  p { margin: 0 0 8px 0; }
+
+  /* Classification Tags */
+  .tag {
+    font-family: 'Fira Code', monospace;
+    font-size: 7.5pt;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+    display: inline-block;
+  }
+  .tag-confirmed { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+  .tag-req { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; }
+  .tag-rec { background: #fefce8; color: #a16207; border: 1px solid #fde047; }
+
+  /* Code & Pre */
+  .en {
+    direction: ltr;
+    display: inline-block;
+    unicode-bidi: embed;
+    font-family: 'Fira Code', Consolas, monospace;
+    font-size: 8pt;
+    background-color: #f1f5f9;
+    color: #0f766e;
+    padding: 1px 4px;
+    border-radius: 3px;
+    border: 1px solid #e2e8f0;
+  }
+
+  pre {
+    direction: ltr;
+    text-align: left;
+    background-color: #0f172a;
+    color: #f8fafc;
+    font-family: 'Fira Code', monospace;
+    font-size: 7.5pt;
+    line-height: 1.45;
+    padding: 10px 12px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 8px 0 10px 0;
+    border: 1px solid #334155;
+    page-break-inside: avoid;
+  }
+
+  pre code {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    background: transparent;
+    padding: 0;
+    border: none;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px 0;
+    font-size: 8pt;
+    page-break-inside: avoid;
+  }
+
+  table th {
+    background-color: #1e3a8a;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 6px 8px;
+    text-align: right;
+    border: 1px solid #1e3a8a;
+  }
+
+  table td {
+    padding: 5px 8px;
+    border: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+
+  table tr:nth-child(even) td {
+    background-color: #f8fafc;
+  }
+
+  /* Callout */
+  .callout {
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin: 10px 0;
+    font-size: 8.5pt;
+    page-break-inside: avoid;
+  }
+  .callout-info { background: #eff6ff; border-right: 4px solid #3b82f6; color: #1e40af; }
+  .callout-warning { background: #fefce8; border-right: 4px solid #eab308; color: #854d0e; }
+  .callout-tip { background: #f0fdf4; border-right: 4px solid #22c55e; color: #166534; }
+
+  /* Master Prompt Box */
+  .prompt-box {
+    background: #090d16;
+    border: 1.5px solid #2563eb;
+    border-radius: 6px;
+    padding: 14px;
+    color: #e2e8f0;
+    font-family: 'Fira Code', 'Cairo', monospace;
+    font-size: 7.5pt;
+    line-height: 1.5;
+    margin-top: 10px;
+    direction: ltr;
+    text-align: left;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Cover Header -->
+  <div class="header-banner">
+    <div>
+      <h1>منصة صنعتي (San3ty) — الدليل المرجعي لمعايير التطوير والبرومبت الماستر</h1>
+      <p>Clean Architecture · Entity Framework Core 8 · ASP.NET Core MVC · AutoMapper · Fluent API</p>
+      <div class="badge-container">
+        <span class="badge">.NET 8 LTS</span>
+        <span class="badge">Clean Architecture</span>
+        <span class="badge">TPH Inheritance</span>
+        <span class="badge">Strict Restrict Delete</span>
+        <span class="badge">Dual Nested Layouts</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-info">
+    <strong>الهدف من هذا المستند:</strong> استخراج وتوثيق كافة المعايير الهندسية وقواعد العمل المتبعة حالياً في مشروع <strong>San3ty</strong> من واقع الكود الفعلي ووثائق المشروع الرسمية (SRS v2.4, Class Specs v1.4, Architecture Pattern v1.1)، بالإضافة إلى توليد <strong>Master Development Prompt</strong> جاهز للنسخ المباشر لأي مهندس أو وكيل ذكاء اصطناعي (AI Agent) لضمان العمل على نفس الكود بنسق موحد وبدون أي تضارب.
+  </div>
+
+  <!-- SECTION 1 -->
+  <h2 class="section-header">الجزء الأول: تقرير معايير التطوير والهندسة البرمجية (Standards Report)</h2>
+
+  <h3 class="sub-header">1. المعمارية وحدود الطبقات الأربع (Clean Architecture Boundaries)</h3>
+  <p>المشروع يتبع معمارية نظيفة صارمة من 4 مشاريع، حيث تتجه الاعتماديات دائماً وأبداً إلى الداخل (Inward Dependency Rule) <span class="tag tag-confirmed">[CONFIRMED IN CODE]</span>:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 20%;">المشروع / الطبقة</th>
+        <th style="width: 20%;">الاعتماديات الخارجية</th>
+        <th style="width: 35%;">المحتويات والمجلدات الفعلية</th>
+        <th style="width: 25%;">القاعدة الصارمة</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>San3ty.Domain</strong></td>
+        <td><strong>صفر</strong> (لا توجد أي حزم نهائياً)</td>
+        <td><span class="en">Entities/Models/</span>, <span class="en">Enums/</span>, <span class="en">Entities/BL/</span></td>
+        <td>يحظر إضافة أي NuGet Package أو مراجع تقنية.</td>
+      </tr>
+      <tr>
+        <td><strong>San3ty.Application</strong></td>
+        <td><span class="en">San3ty.Domain</span> + AutoMapper</td>
+        <td><span class="en">Interfaces/Technicians/</span>, <span class="en">ViewModels/</span>, <span class="en">Mapping/</span></td>
+        <td>عقود الخدمات المنفصلة (ISP)، نماذج العرض، وتكوينات التحويل.</td>
+      </tr>
+      <tr>
+        <td><strong>San3ty.Infrastructure</strong></td>
+        <td><span class="en">Domain</span>, <span class="en">Application</span>, EF Core</td>
+        <td><span class="en">Data/AppDbContext.cs</span>, <span class="en">Configurations/</span>, <span class="en">Services/</span></td>
+        <td>تنفيذ واجهات التطبيق، استعلامات LINQ، و 20 كلاس تكوين جداول.</td>
+      </tr>
+      <tr>
+        <td><strong>San3ty.Web</strong></td>
+        <td>كافة الطبقات (لأغراض DI فقط)</td>
+        <td><span class="en">Controllers/</span>, <span class="en">Views/</span>, <span class="en">Resources/</span>, <span class="en">Program.cs</span></td>
+        <td>عرض واجهات MVC، القوالب المتداخلة، ودعم اللغتين العربية والإنجليزية.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-header">2. فحص الحزم والتقنيات الفعلية (Technology & Package Audit)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>الحزمة / التقنية</th>
+        <th>الإصدار الفعلي</th>
+        <th>حالة التثبيت</th>
+        <th>الاستخدام ومكانه في الكود</th>
+        <th>التصنيف</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>.NET 8.0 LTS</strong></td>
+        <td><span class="en">net8.0</span></td>
+        <td>مفعل في كافة المشاريع</td>
+        <td>كافة ملفات <span class="en">.csproj</span> عبر الحل</td>
+        <td><span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></td>
+      </tr>
+      <tr>
+        <td><strong>Entity Framework Core</strong></td>
+        <td><span class="en">8.0.11 / 8.0.32</span></td>
+        <td>مثبت في Infra و Web</td>
+        <td>التعامل مع SQL Server والاستعلامات وقواعد البيانات</td>
+        <td><span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></td>
+      </tr>
+      <tr>
+        <td><strong>AutoMapper</strong></td>
+        <td><span class="en">13.0.1</span></td>
+        <td>مثبت في Application و Web</td>
+        <td><span class="en">TechnicianMappingProfile.cs</span> والتحويل المحمي للـ ViewModels</td>
+        <td><span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></td>
+      </tr>
+      <tr>
+        <td><strong>xUnit Test Suite</strong></td>
+        <td><span class="en">2.5.3</span></td>
+        <td>مثبت في UnitTests</td>
+        <td>اختبارات تحويل البيانات وحماية الحقول الحساسة (5/5 Passed)</td>
+        <td><span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></td>
+      </tr>
+      <tr>
+        <td><strong>Repository Pattern / Unit of Work</strong></td>
+        <td>غير موجود</td>
+        <td>غير مثبت</td>
+        <td>يتم الاعتماد مباشرة على <span class="en">Scoped Services</span> تستدعي <span class="en">AppDbContext</span></td>
+        <td><span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></td>
+      </tr>
+      <tr>
+        <td><strong>ASP.NET Core Identity</strong></td>
+        <td>غير موجود</td>
+        <td>غير مثبت</td>
+        <td>الاعتماد حالياً على كوكي تجريبية مخصصة <span class="en">San3ty_CurrentTechId</span></td>
+        <td><span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-header">3. معايير وقواعد قاعدة البيانات (Entity Framework Core Standards)</h3>
+  <ul>
+    <li><strong>فصل ملفات التكوين (Separate Fluent Configurations):</strong> تكوين كل جدول في كلاس منفصل يطبق <span class="en">IEntityTypeConfiguration&lt;T&gt;</span> (20 كلاس تم التحقق منها)، ويتم تحميلها تلقائياً عبر <span class="en">ApplyConfigurationsFromAssembly</span>. <span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></li>
+    <li><strong>وراثة المستخدمين (TPH Inheritance):</strong> المستخدمين (<span class="en">Customer, Technician, Admin</span>) يرثون من كلاس <span class="en">User</span> ويتم تخزينهم في جدول واحد <span class="en">Users</span> مع عمود <span class="en">Discriminator</span>. <span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></li>
+    <li><strong>حظر الحذف المتتالي العشوائي (<span class="en">DeleteBehavior.Restrict</span>):</strong> كافة العلاقات مع الجداول الحيوية (الحجوزات، الفواتير، العمليات المالية، والشكاوى) تستخدم <span class="en">Restrict</span> لمنع مسح السجلات المحاسبية والبيانات التاريخية. يتم السماح بـ <span class="en">Cascade</span> فقط على العناصر التابعة حصراً لكيانها الأب (<span class="en">InvoiceItem ↔ Invoice</span> و <span class="en">Wallet ↔ Technician</span>). <span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></li>
+    <li><strong>الدقة المالية (<span class="en">decimal(18,2)</span>):</strong> فرض <span class="en">HasColumnType("decimal(18,2)")</span> على كافة الحقول النقدية، وفرض <span class="en">decimal(5,4)</span> على نسب العمولة. <span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></li>
+    <li><strong>أداء الاستعلامات:</strong> استخدام <span class="en">AsNoTracking()</span> وجوبياً في كافة استعلامات القراءة فقط لتوفير الذاكرة وسرعة الاستجابة. <span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></li>
+  </ul>
+
+  <h3 class="sub-header">4. معايير الـ ViewModels والحماية من الاختراق (Over-Posting Protection)</h3>
+  <ul>
+    <li>ممنوع منعاً باتاً تمرير <span class="en">Domain Entities</span> مباشرة إلى الواجهات (Views) أو استقبالها في دوال الـ Controller. <span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></li>
+    <li>كافة النماذج يتم إنشاؤها كـ ViewModels مخصصة ومقسمة بحسب الموديل تحت <span class="en">San3ty.Application.ViewModels/</span>. <span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></li>
+    <li>في تحويلات الإدخال (<span class="en">ViewModel -> Entity</span>)، يتم تطبيق حظر صريح بـ <span class="en">.Ignore()</span> على الحقول الحساسة:
+      <pre><code>CreateMap&lt;TechnicianProfileVm, Technician&gt;()
+    .ForMember(d =&gt; d.Id, opt =&gt; opt.Ignore())
+    .ForMember(d =&gt; d.AccountStatus, opt =&gt; opt.Ignore())
+    .ForMember(d =&gt; d.VerificationStatus, opt =&gt; opt.Ignore())
+    .ForMember(d =&gt; d.AverageRating, opt =&gt; opt.Ignore())
+    .ForMember(d =&gt; d.PasswordHash, opt =&gt; opt.Ignore());</code></pre>
+    </li>
+    <li>فحص الـ Profile وجوبياً باختبار <span class="en">_configuration.AssertConfigurationIsValid()</span>. <span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></li>
+  </ul>
+
+  <h3 class="sub-header">5. معايير واجهات الـ MVC وتصميم القوالب</h3>
+  <ul>
+    <li><strong>القوالب المتداخلة (Dual Nested Layouts):</strong> القالب العام <span class="en">_Layout.cshtml</span> يحتوي على العناصر المشتركة للمنصة (الرأس، الخطوط، اللغات، والـ Footer)، بينما كل بوابة فرعية تستخدم قالباً ابناً (مثل <span class="en">_TechnicianLayout.cshtml</span>) يرث من <span class="en">_Layout</span>، ويتم ربطه تلقائياً عبر ملف <span class="en">_ViewStart.cshtml</span> الخاص بالمجلد. <span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></li>
+    <li><strong>الاعتماد الكامل على Tag Helpers:</strong> ممنوع كتابة روابط HTML يدوية عشوائية؛ يتم استخدام Tag Helpers قياسية حصراً: <span class="en">asp-controller</span>, <span class="en">asp-action</span>, <span class="en">asp-route-*</span>, <span class="en">asp-for</span>, <span class="en">asp-validation-for</span>. <span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></li>
+    <li><strong>تطبيق نمط PRG (Post-Redirect-Get):</strong> كل عملية POST ناجحة تعيد التوجيه عبر <span class="en">RedirectToAction</span> وتمرر رسائل النجاح أو الفشل في <span class="en">TempData</span> لمنع تكرار الإرسال عند عمل Refresh. <span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></li>
+    <li><strong>ثنائية اللغة والاتجاه (RTL / LTR Localization):</strong> دعم التبديل التلقائي عبر <span class="en">CookieRequestCultureProvider</span> وملفات الموارد الموحدة <span class="en">SharedResource.ar.resx</span> و <span class="en">SharedResource.en.resx</span> مع ضبط ديناميكي لخاصية <span class="en">dir="rtl"</span> أو <span class="en">dir="ltr"</span>. <span class="tag tag-confirmed">[CONFIRMED IN CODE]</span></li>
+  </ul>
+
+  <div class="page-break"></div>
+
+  <!-- SECTION 2: MASTER PROMPT -->
+  <h2 class="section-header">الجزء الثاني: البرومبت الماستر للتطوير (Copy-Paste Master Development Prompt)</h2>
+  <p>هذا النص مصمم بالكامل للنسخ المباشر وتقديمه لأي مهندس أو وكيل ذكاء اصطناعي لبدء وتكملة التطوير في مشروع صنعتي فوراً:</p>
+
+  <div class="prompt-box"># San3ty — Master Development Prompt & System Instructions
+
+You are an expert Senior Full-Stack .NET Software Architect and Engineer developing the **San3ty (صنعتي)** platform, an on-demand home maintenance marketplace in Egypt.
+
+You must follow the established architectural conventions, coding standards, database rules, and business logic without deviations.
+
+---
+
+## 1. Core Architecture & Layer Placement Rules
+
+The solution is strictly structured into 4 Clean Architecture layers:
+
+1. **`San3ty.Domain`** (`src/San3ty.Domain/`):
+   - **Zero NuGet dependencies**. Pure C# (.NET 8).
+   - Place Entities in `Entities/Models/`.
+   - Place Enums in `Enums/Enums.cs`.
+   - Place pure domain calculations in `Entities/BL/`.
+   - Never reference EF Core, Web packages, or Application DTOs here.
+
+2. **`San3ty.Application`** (`src/San3ty.Application/`):
+   - References **only** `San3ty.Domain` and `AutoMapper`.
+   - Place Service Interfaces segregated by feature in `Interfaces/<Feature>/` (e.g. `Interfaces/Technicians/`, `Interfaces/Admin/`).
+   - Place DTOs and ViewModels in `ViewModels/<Feature>/<SubFeature>/`.
+   - Place AutoMapper profiles in `Mapping/<Feature>MappingProfile.cs`.
+   - Never reference `San3ty.Infrastructure` or `San3ty.Web`.
+
+3. **`San3ty.Infrastructure`** (`src/San3ty.Infrastructure/`):
+   - References `San3ty.Domain`, `San3ty.Application`, and EF Core packages.
+   - Place `AppDbContext` and `DbSeeder` in `Data/`.
+   - Place entity Fluent API configurations in `Data/Configurations/<Module>/<Entity>Configuration.cs`.
+   - Place service implementations in `Services/` (e.g. `Services/TechnicianService.cs`, `Services/AdminService.cs`).
+
+4. **`San3ty.Web`** (`src/San3ty.Web/`):
+   - Presentation layer (ASP.NET Core MVC).
+   - Registers DI and middlewares in `Program.cs`.
+   - Place MVC Controllers in `Controllers/`.
+   - Place Razor views in `Views/<Controller>/`.
+   - Place shared layouts and partials in `Views/Shared/`.
+
+---
+
+## 2. Technology Stack & Packages
+
+- **Target Framework**: .NET 8.0 LTS (`net8.0`).
+- **Language**: C# 12 with Nullable Reference Types enabled (`<Nullable>enable</Nullable>`).
+- **ORM**: Entity Framework Core 8 (`Microsoft.EntityFrameworkCore.SqlServer` v8.0.x).
+- **Mapping**: AutoMapper v13.0.x.
+- **Testing**: xUnit v2.5.x (`tests/San3ty.Application.UnitTests/`).
+- **Styling**: Tailwind CSS + Google Material Symbols Outlined.
+- **Rule**: Do NOT introduce new NuGet packages (such as MediatR, FluentValidation, or generic Repository libraries) without explicit user instructions.
+
+---
+
+## 3. Entity Framework Core & Database Standards
+
+- **Configuration**: Always implement `IEntityTypeConfiguration<TEntity>` in a dedicated file in `Infrastructure/Data/Configurations/`.
+- **Inheritance**: The platform uses **Table Per Hierarchy (TPH)** for `User` (`Customer`, `Technician`, `Admin`). Do NOT create separate `Customers` or `Technicians` tables in SQL.
+- **Financial Precision**: All monetary values MUST explicitly define column precision:
+  `builder.Property(x => x.Amount).HasColumnType("decimal(18,2)").IsRequired();`
+- **Delete Behavior**: Apply `.OnDelete(DeleteBehavior.Restrict)` on all relations involving Users, Bookings, Invoices, and Financial Transactions. Use `Cascade` ONLY for strictly owned children (`Invoice ↔ InvoiceItem`, `Technician ↔ Wallet`).
+- **Read Performance**: Always add `.AsNoTracking()` to read-only queries.
+- **Eager Loading**: Use `.Include(...)` and `.ThenInclude(...)` explicitly. Avoid N+1 queries.
+
+---
+
+## 4. DTOs, ViewModels & AutoMapper Standards
+
+- Never pass Domain Entities directly to Views or accept them as Action parameters in Controllers.
+- All forms and display data must use dedicated ViewModels under `San3ty.Application.ViewModels/`.
+- Protect against **Over-Posting (Mass Assignment)** in reverse mappings (`ViewModel -> Entity`):
+  Always explicitly `.Ignore()` sensitive fields (`Id`, `PasswordHash`, `AccountStatus`, `VerificationStatus`, `AverageRating`, etc.).
+- Validate configuration with `AssertConfigurationIsValid()` in unit tests whenever a profile is modified.
+
+---
+
+## 5. Web, MVC & UI Conventions
+
+- **Dual Nested Layouts**:
+  - `_Layout.cshtml` contains platform-wide shell elements (head, meta, CSS/JS, RTL/LTR switcher, footer).
+  - Portals (Technician, Admin) must use a child layout (e.g. `_TechnicianLayout.cshtml`, `_AdminLayout.cshtml`) configured with `Layout = "_Layout";`.
+  - Child folders must use `_ViewStart.cshtml` to set their dedicated layout.
+- **Tag Helpers**: Use 100% ASP.NET Core Tag Helpers (`asp-controller`, `asp-action`, `asp-route-*`, `asp-for`, `asp-validation-for`). Never write raw URLs.
+- **PRG Pattern**: Every POST action that mutates state must redirect with `RedirectToAction` and store flash alerts in `TempData["SuccessMessage"]` or `TempData["ErrorMessage"]`.
+- **Localization**: Support bilingual Arabic/English with automatic RTL/LTR direction switching via `SharedResource.ar.resx` and `SharedResource.en.resx`.
+
+---
+
+## 6. Official San3ty Business Rules
+
+- **Platform Commission**: Default platform commission is 15% (`0.15m`).
+- **Invoice Math**:
+  `TotalAmount = InspectionFee + RepairCost + SparePartsTotal;`
+  `CommissionAmount = Math.Round(TotalAmount * CommissionRate, 2, MidpointRounding.AwayFromZero);`
+  `NetToTechnician = TotalAmount - CommissionAmount;`
+- **Wallet Ledger**: Wallets use a dual-ledger system. Balances must match the sum of their `FinancialTransaction` records. Minimum withdrawal is 100 EGP.
+- **Late Cancellation Policy**:
+  - Cancellation within 24 hours of scheduled appointment is considered a Late Cancellation.
+  - If technician cancels late: Records a `Violation` of type `LateCancellation`.
+  - 3 late cancellations within 30 days trigger automatic account suspension.
+- **Technician Verification**: Technicians remain in `Pending` verification status and are excluded from search results until an Admin approves their verification documents.
+
+---
+
+## 7. Execution Guardrails
+
+1. **Inspect before modifying**: Always inspect existing files and classes before making changes.
+2. **Preserve existing logic**: Never remove or change unrelated business rules, routes, or localization keys.
+3. **Focused changes**: Implement only the requested feature or cycle.
+4. **Verification**: Always execute `dotnet build` and `dotnet test` after making changes to verify 0 errors and passing tests.</div>
+
+</body>
+</html>

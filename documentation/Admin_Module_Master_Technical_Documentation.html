@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>الدليل التقني المرجعي الشامل لموديول الإدارة - منصة صنعتي (San3ty)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600;700&display=swap');
+
+  @page {
+    size: A4;
+    margin: 16mm 14mm 16mm 14mm;
+    @bottom-center {
+      content: "صفحة " counter(page) " من " counter(pages);
+      font-family: 'Cairo', sans-serif;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+    @bottom-left {
+      content: "منصة صنعتي (San3ty) — الدليل التقني المرجعي لموديول الإدارة";
+      font-family: 'Cairo', sans-serif;
+      font-size: 8pt;
+      color: #94a3b8;
+    }
+    @bottom-right {
+      content: "DEPI 2026 — .NET 8 MVC Clean Architecture";
+      font-family: 'Fira Code', monospace;
+      font-size: 7.5pt;
+      color: #94a3b8;
+    }
+  }
+
+  body {
+    font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    font-size: 9pt;
+    line-height: 1.6;
+    color: #0f172a;
+    background-color: #ffffff;
+    margin: 0;
+    padding: 0;
+    direction: rtl;
+  }
+
+  /* Cover Page */
+  .cover-page {
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 250mm;
+    padding: 20mm 15mm;
+    box-sizing: border-box;
+    border: 3px solid #0f172a;
+    border-radius: 12px;
+    background: radial-gradient(circle at 10% 20%, #f8fafc 0%, #ffffff 100%);
+  }
+
+  .cover-header {
+    text-align: center;
+  }
+
+  .cover-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    background: #ea580c;
+    color: #ffffff;
+    font-size: 9pt;
+    font-weight: 800;
+    border-radius: 9999px;
+    letter-spacing: 0.5px;
+    margin-bottom: 15px;
+  }
+
+  .cover-title {
+    font-size: 26pt;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.25;
+    margin: 0 0 10px 0;
+  }
+
+  .cover-subtitle {
+    font-size: 13pt;
+    font-weight: 700;
+    color: #ea580c;
+    margin: 0 0 15px 0;
+  }
+
+  .cover-desc {
+    font-size: 10pt;
+    color: #475569;
+    max-width: 650px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .cover-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 25px 0;
+  }
+
+  .meta-box {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+
+  .meta-box-label {
+    font-size: 8pt;
+    font-weight: 800;
+    color: #64748b;
+    text-transform: uppercase;
+  }
+
+  .meta-box-val {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2px;
+  }
+
+  .cover-footer {
+    border-top: 2px solid #e2e8f0;
+    padding-top: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 8.5pt;
+    color: #64748b;
+  }
+
+  /* Chapter & Section Headings */
+  h1.chapter-title {
+    font-size: 16pt;
+    font-weight: 900;
+    color: #ffffff;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 70%, #ea580c 100%);
+    padding: 12px 18px;
+    border-radius: 8px;
+    margin: 30px 0 15px 0;
+    page-break-before: always;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  h1.chapter-title:first-of-type {
+    page-break-before: avoid;
+  }
+
+  h2.section-title {
+    font-size: 12pt;
+    font-weight: 800;
+    color: #0f172a;
+    border-right: 4px solid #ea580c;
+    padding-right: 10px;
+    margin: 20px 0 10px 0;
+  }
+
+  h3.subsection-title {
+    font-size: 10pt;
+    font-weight: 800;
+    color: #1e3a8a;
+    margin: 14px 0 6px 0;
+  }
+
+  /* Typography & Code */
+  code, pre, .en-code {
+    font-family: 'Fira Code', Consolas, Monaco, monospace;
+    font-size: 8pt;
+    direction: ltr;
+    unicode-bidi: embed;
+  }
+
+  .en-tag {
+    font-family: 'Fira Code', monospace;
+    font-size: 7.5pt;
+    background: #f1f5f9;
+    color: #0f766e;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+    display: inline-block;
+    direction: ltr;
+  }
+
+  .badge-role {
+    font-size: 7pt;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: #ffffff;
+  }
+
+  .badge-app { background: #0284c7; }
+  .badge-infra { background: #7c3aed; }
+  .badge-web { background: #ea580c; }
+  .badge-domain { background: #059669; }
+
+  /* Callout Boxes */
+  .callout {
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 8.5pt;
+    line-height: 1.55;
+  }
+
+  .callout-info {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-right: 4px solid #0284c7;
+    color: #0369a1;
+  }
+
+  .callout-warning {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-right: 4px solid #d97706;
+    color: #92400e;
+  }
+
+  .callout-success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-right: 4px solid #16a34a;
+    color: #166534;
+  }
+
+  .callout-danger {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-right: 4px solid #dc2626;
+    color: #991b1b;
+  }
+
+  /* Tables */
+  table.tech-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px 0;
+    font-size: 8pt;
+    page-break-inside: avoid;
+  }
+
+  table.tech-table th {
+    background: #0f172a;
+    color: #ffffff;
+    font-weight: 800;
+    text-align: right;
+    padding: 7px 10px;
+    border: 1px solid #0f172a;
+  }
+
+  table.tech-table td {
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    vertical-align: top;
+  }
+
+  table.tech-table tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  /* Cards */
+  .card {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    background: #ffffff;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+
+  .card-header {
+    background: #f1f5f9;
+    padding: 8px 14px;
+    border-bottom: 1px solid #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .card-title {
+    font-weight: 800;
+    font-size: 9.5pt;
+    color: #0f172a;
+  }
+
+  .card-body {
+    padding: 10px 14px;
+  }
+
+  .method-box {
+    background: #fdfefe;
+    border: 1px solid #e2e8f0;
+    border-right: 3px solid #7c3aed;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+  }
+
+  .method-signature {
+    font-family: 'Fira Code', monospace;
+    font-size: 7.8pt;
+    color: #4c1d95;
+    font-weight: 700;
+    direction: ltr;
+    margin-bottom: 4px;
+  }
+
+  .method-desc {
+    font-size: 8pt;
+    color: #334155;
+    line-height: 1.5;
+  }
+
+  /* Diagrams */
+  .diagram-container {
+    background: #0f172a;
+    color: #38bdf8;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-family: 'Fira Code', monospace;
+    font-size: 7.5pt;
+    line-height: 1.45;
+    direction: ltr;
+    overflow-x: auto;
+    margin: 10px 0 15px 0;
+    page-break-inside: avoid;
+  }
+
+  .toc-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 4px 0;
+    border-bottom: 1px dotted #cbd5e1;
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #1e293b;
+  }
+</style>
+</head>
+<body>
+
+<!-- ========================================================================= -->
+<!-- COVER PAGE -->
+<!-- ========================================================================= -->
+<div class="cover-page">
+  <div class="cover-header">
+    <div class="cover-badge">وثيقة تقنية مرجعية شاملة — DEPI 2026</div>
+    <h1 class="cover-title">منصة صنعتي (San3ty)</h1>
+    <div class="cover-subtitle">الدليل المرجعي الشامل لتطوير وبنية موديول الإدارة (Admin Module)</div>
+    <p class="cover-desc">
+      وثيقة معمارية وتنفيذية تفصيلية لتوثيق كافة الكلاسات، الواجهات (Interfaces)، الخدمات (Services)، متحكمات الويب (Controllers)، نماذج العرض (ViewModels)، ملفات التحويل (AutoMapper)، شاشات ولوحات التحكم، وقواعد العمل، لاستخدامها في الصيانة والتطوير المستقبلي ونقل المعرفة لأي مطور أو مساعد ذكاء اصطناعي.
+    </p>
+  </div>
+
+  <div class="cover-meta-grid">
+    <div class="meta-box">
+      <div class="meta-box-label">البيئة والتقنيات (Tech Stack)</div>
+      <div class="meta-box-val">.NET 8 (C# 12) — ASP.NET Core MVC</div>
+    </div>
+    <div class="meta-box">
+      <div class="meta-box-label">النمط المعماري (Architecture)</div>
+      <div class="meta-box-val">Clean Architecture / Onion Architecture (ISP)</div>
+    </div>
+    <div class="meta-box">
+      <div class="meta-box-label">قاعدة البيانات (Database)</div>
+      <div class="meta-box-val">SQL Server 2022 + EF Core 8 (TPH)</div>
+    </div>
+    <div class="meta-box">
+      <div class="meta-box-label">واجهات المستخدم (UI/UX)</div>
+      <div class="meta-box-val">Tailwind CSS + Material Symbols + Cairo</div>
+    </div>
+    <div class="meta-box">
+      <div class="meta-box-label">حالة البناء وجودة الكود</div>
+      <div class="meta-box-val">Build Succeeded (0 Errors, 0 Warnings)</div>
+    </div>
+    <div class="meta-box">
+      <div class="meta-box-label">تاريخ الإصدار والتوثيق</div>
+      <div class="meta-box-val">10 نوفمبر 2026 — الإصدار المعتمد v1.0</div>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    <span>مشروع تخرج مبادرة رواد مصر الرقمية (DEPI)</span>
+    <span>إشراف: م/ عبد الرحمن شعبان | إعداد: فريق منصة صنعتي</span>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- TABLE OF CONTENTS -->
+<!-- ========================================================================= -->
+<h1 class="chapter-title" style="page-break-before: avoid;">
+  <span>فهرس المحتويات (Table of Contents)</span>
+  <span style="font-size: 8pt; font-weight: 500;">Index</span>
+</h1>
+
+<div style="margin-bottom: 25px;">
+  <div class="toc-item"><span>الفصل الأول: نظرة عامة ومعمارية موديول الإدارة (Architecture & Principles)</span><span>صفحة 2</span></div>
+  <div class="toc-item"><span>الفصل الثاني: التوثيق التفصيلي للواجهات (Interfaces & ISP)</span><span>صفحة 4</span></div>
+  <div class="toc-item"><span>الفصل الثالث: التوثيق التفصيلي لنماذج العرض والمدخلات (ViewModels & DTOs)</span><span>صفحة 6</span></div>
+  <div class="toc-item"><span>الفصل الرابع: التوثيق التفصيلي لملف التحويل (AutoMapper Profile)</span><span>صفحة 9</span></div>
+  <div class="toc-item"><span>الفصل الخامس: التوثيق التفصيلي لطبقة الخدمات (AdminService Implementation)</span><span>صفحة 11</span></div>
+  <div class="toc-item"><span>الفصل السادس: التوثيق التفصيلي لمتحكم الويب (AdminController & Actions)</span><span>صفحة 15</span></div>
+  <div class="toc-item"><span>الفصل السابع: الشاشات والواجهات وسيناريوهات العمل الكاملة (Admin Pages & Workflows)</span><span>صفحة 19</span></div>
+  <div class="toc-item"><span>الفصل الثامن: توثيق قاعدة البيانات والكيانات المتأثرة (Database & Entities)</span><span>صفحة 23</span></div>
+  <div class="toc-item"><span>الفصل التاسع: سجل الملفات والتغييرات (File-by-File Change Inventory)</span><span>صفحة 25</span></div>
+  <div class="toc-item"><span>الفصل العاشر: دليل الصيانة والتطوير المستقبلي (Future Maintenance Guide)</span><span>صفحة 27</span></div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 1: ARCHITECTURE & PRINCIPLES -->
+<!-- ========================================================================= -->
+<h1 class="chapter-title">
+  <span>الفصل الأول: نظرة عامة ومعمارية موديول الإدارة</span>
+  <span style="font-size: 8pt; font-weight: 500;">Chapter 1: Architecture</span>
+</h1>
+
+<h2 class="section-title">1.1 الهدف ونطاق موديول الإدارة</h2>
+<p>
+  موديول الإدارة (Admin Module) هو العصب المركزي للرقابة والحوكمة والتشغيل المالي لمنصة "صنعتي". يهدف هذا الموديول إلى تزويد الإدارة العليا للمنصة بلوحة قيادة مركزية وأدوات متكاملة لإدارة دورة حياة الحسابات، فحص واعتماد الفنيين الجدد بناءً على الهوية والفيش الجنائي، الفصل والتحكيم في شكاوى ونزاعات الحجوزات، تدقيق واعتماد طلبات سحب الأرباح من محافظ الفنيين، وتحديد أسعار المعاينة القياسية الموحدة (Standard Inspection Fee) ونسبة عمولة المنصة (15%).
+</p>
+
+<h2 class="section-title">1.2 النمط المعماري وتدفق الاعتماديات (Clean Architecture)</h2>
+<p>
+  تم بناء موديول الإدارة باتباع النمط المعماري الصارم للمشروع (Clean Architecture / Onion Architecture) دون أي انحراف، حيث تعتمد الطبقات الخارجية على الطبقات الداخلية فقط، وتظل طبقة الـ Domain مستقلة ومحمية تماماً من أي اعتمادية خارجية:
+</p>
+
+<div class="diagram-container">
+[San3ty.Domain] ── (Core Entities & Enums: User, Admin, Technician, Complaint, WithdrawalRequest, Service...)
+       ▲
+       │ Depends On
+[San3ty.Application] ── (Admin Interfaces ISP + ViewModels + AdminMappingProfile)
+       ▲
+       │ Implements & Queries
+[San3ty.Infrastructure] ── (AdminService + AppDbContext + EF Core 8 LINQ + AutoMapper)
+       ▲
+       │ Consumes via DI
+[San3ty.Web] ── (AdminController + _AdminLayout + Razor Views + Resx Localization)
+</div>
+
+<h2 class="section-title">1.3 المبادئ الهندسية المعتمدة (Design Principles)</h2>
+<ul>
+  <li><strong>مبدأ فصل الواجهات (Interface Segregation Principle - ISP):</strong> تم تقسيم مسؤوليات الإدارة إلى ست واجهات صغيرة ومحددة (<span class="en-tag">IAdminDashboardService</span>, <span class="en-tag">IAdminTechnicianService</span>, <span class="en-tag">IAdminComplaintService</span>, <span class="en-tag">IAdminFinancialService</span>, <span class="en-tag">IAdminUserService</span>, <span class="en-tag">IAdminSettingsService</span>). هذا الفصل يمنع الكنترولر أو أي مستهلك من الاعتماد على أساليب لا يحتاجها.</li>
+  <li><strong>مبدأ قلب الاعتماديات (Dependency Inversion Principle - DIP):</strong> الكنترولر لا يعرف أي شيء عن الـ DbContext أو آلية تخزين البيانات؛ هو يعتمد كلياً على الواجهات المجردة المحقونة عبر الـ IoC Container في ASP.NET Core.</li>
+  <li><strong>حماية التعديل الزائد (Over-Posting Prevention):</strong> لا يتم تمرير أي Entity من قاعدة البيانات مباشرة إلى الواجهات، ولا تستقبل الـ Actions أي Entity مباشرة من نماذج الـ HTML. تم تصميم ViewModels و InputModels مخصصة لكل عملية.</li>
+  <li><strong>الأمان والتحقق الصارم:</strong> حماية جميع نماذج الـ POST عبر توكن الحماية ضد التزييف <span class="en-tag">[ValidateAntiForgeryToken]</span> والتحقق الإجباري من صحة المدخلات <span class="en-tag">ModelState.IsValid</span>.</li>
+  <li><strong>استعلامات القراءة عالية الأداء:</strong> تطبيق <span class="en-tag">AsNoTracking()</span> على كافة استعلامات القراءة والعرض في Entity Framework Core لتفادي استهلاك الذاكرة في الـ Change Tracker.</li>
+</ul>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 2: INTERFACES & ISP -->
+<!-- ========================================================================= -->
+<h1 class="chapter-title">
+  <span>الفصل الثاني: التوثيق التفصيلي للواجهات (Interfaces)</span>
+  <span style="font-size: 8pt; font-weight: 500;">Chapter 2: Interfaces</span>
+</h1>
+
+<p>
+  تتواجد كافة واجهات موديول الإدارة داخل المجلد: <span class="en-tag">src/San3ty.Application/Interfaces/Admin/</span> تحت النطاق <span class="en-tag">San3ty.Application.Interfaces.Admin</span>.
+</p>
+
+<table class="tech-table">
+  <thead>
+    <tr>
+      <th style="width: 25%;">اسم الواجهة (Interface)</th>
+      <th style="width: 35%;">المسؤولية الأساسية (Core Responsibility)</th>
+      <th style="width: 40%;">الدوال المعرفة (Methods Contract)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="en-tag">IAdminDashboardService</span></td>
+      <td>تجميع إحصائيات ومؤشرات الأداء اللحظية والعمليات الحرجة وسجل المراقبة للوحة التحكم المركزية.</td>
+      <td><code>Task&lt;AdminDashboardVm&gt; GetDashboardDataAsync();</code></td>
+    </tr>
+    <tr>
+      <td><span class="en-tag">IAdminTechnicianService</span></td>
+      <td>استعلام قوائم الفنيين حسب حالة التوثيق، فحص المستندات والملف المهني، واعتماد أو رفض الفني.</td>
+      <td>
+        <code>Task&lt;AdminTechnicianListVm&gt; GetTechniciansListAsync(VerificationStatus? status);</code><br/>
+        <code>Task&lt;TechnicianVerificationDetailsVm?&gt; GetTechnicianDetailsAsync(int technicianId);</code><br/>
+        <code>Task&lt;bool&gt; VerifyTechnicianAsync(VerifyTechnicianInputVm input, int adminId);</code>
+      </td>
+    </tr>
+    <tr>
+      <td><span class="en-tag">IAdminComplaintService</span></td>
+      <td>إدارة الشكاوى والنزاعات، عرض التفاصيل والأطراف، والبت في الحل الإداري الملزم مع تجميد الفني إن لزم.</td>
+      <td>
+        <code>Task&lt;AdminComplaintListVm&gt; GetComplaintsListAsync(ComplaintStatus? status);</code><br/>
+        <code>Task&lt;bool&gt; ResolveComplaintAsync(ResolveComplaintInputVm input, int adminId);</code>
+      </td>
+    </tr>
+    <tr>
+      <td><span class="en-tag">IAdminFinancialService</span></td>
+      <td>تدقيق طلبات سحب الأرباح، التأكد من كفاية أرصدة المحافظ، تنفيذ الصرف المالي، وتوليد التقارير المالية.</td>
+      <td>
+        <code>Task&lt;AdminWithdrawalListVm&gt; GetWithdrawalsListAsync(WithdrawalStatus? status);</code><br/>
+        <code>Task&lt;bool&gt; ReviewWithdrawalAsync(ReviewWithdrawalInputVm input, int adminId);</code><br/>
+        <code>Task&lt;PlatformFinancialSummaryVm&gt; GetFinancialSummaryAsync();</code>
+      </td>
+    </tr>
+    <tr>
+      <td><span class="en-tag">IAdminUserService</span></td>
+      <td>البحث الشامل في حسابات المنصة، تصفية الحسابات حسب الدور والحالة، وتجميد الحسابات أو إعادة تنشيطها.</td>
+      <td>
+        <code>Task&lt;AdminUserListVm&gt; GetUsersListAsync(string? search, string? role, AccountStatus? status);</code><br/>
+        <code>Task&lt;bool&gt; ChangeUserStatusAsync(UserStatusChangeInputVm input, int adminId);</code>
+      </td>
+    </tr>
+    <tr>
+      <td><span class="en-tag">IAdminSettingsService</span></td>
+      <td>إدارة إعدادات المنصة، تعديل رسم المعاينة القياسي لكل تخصص، إنشاء مهنة جديدة، وتحديث نسبة العمولة 15%.</td>
+      <td>
+        <code>Task&lt;PlatformSettingsVm&gt; GetPlatformSettingsAsync();</code><br/>
+        <code>Task&lt;bool&gt; UpdateServiceFeeAsync(UpdateServiceFeeInputVm input);</code><br/>
+        <code>Task&lt;bool&gt; CreateServiceAsync(CreateServiceInputVm input);</code><br/>
+        <code>Task&lt;bool&gt; UpdateCommissionRateAsync(UpdateCommissionInputVm input, int adminId);</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 3: VIEWMODELS & DTOS -->
+<!-- ========================================================================= -->
+<h1 class="chapter-title">
+  <span>الفصل الثالث: التوثيق التفصيلي لنماذج العرض والمدخلات (ViewModels)</span>
+  <span style="font-size: 8pt; font-weight: 500;">Chapter 3: ViewModels</span>
+</h1>
+
+<p>
+  تتواجد كافة نماذج العرض الخاصة بالإدارة داخل المجلد: <span class="en-tag">src/San3ty.Application/ViewModels/Admin/</span> مقسمة إلى ستة مجلدات فرعية حسب التخصص.
+</p>
+
+<h2 class="section-title">3.1 نماذج لوحة التحكم (Dashboard ViewModels)</h2>
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">AdminDashboardVm.cs</span>
+    <span class="badge-role badge-app">Application Layer</span>
+  </div>
+  <div class="card-body">
+    <table class="tech-table">
+      <thead>
+        <tr><th>الخاصية (Property)</th><th>النوع (Type)</th><th>الوصف والغرض</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>PendingTechniciansCount</code></td><td>int</td><td>عدد الفنيين بانتظار فحص المستندات والاعتماد.</td></tr>
+        <tr><td><code>ActiveComplaintsCount</code></td><td>int</td><td>عدد الشكاوى المفتوحة وقيد المراجعة التي تتطلب قراراً.</td></tr>
+        <tr><td><code>PendingWithdrawalsCount</code></td><td>int</td><td>عدد طلبات سحب الأرباح المعلقة المطلوب مراجعتها وصرفها.</td></tr>
+        <tr><td><code>ActiveTechniciansCount</code></td><td>int</td><td>إجمالي الفنيين النشطين والمعتمدين المتاحين للعملاء.</td></tr>
+        <tr><td><code>TotalCompletedBookingsCount</code></td><td>int</td><td>إجمالي الحجوزات المكتملة المنفذة بالمنصة بنجاح.</td></tr>
+        <tr><td><code>TotalPlatformCommissions</code></td><td>decimal</td><td>إجمالي أرباح عمولات المنصة المحصلة قانونياً (15%).</td></tr>
+        <tr><td><code>CriticalActions</code></td><td>List&lt;CriticalActionVm&gt;</td><td>قائمة العمليات الحرجة التي تتطلب تدخلاً إدارياً فورياً (شكاوى عاجلة، فنيين، سحوبات).</td></tr>
+        <tr><td><code>RecentAuditFeed</code></td><td>List&lt;AuditItemVm&gt;</td><td>سجل التدقيق والمراقبة اللحظي لآخر الأنشطة والمعاملات.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h2 class="section-title">3.2 نماذج فحص واعتماد الفنيين (Technician Verification ViewModels)</h2>
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">AdminTechnicianListVm.cs & Supporting Classes</span>
+    <span class="badge-role badge-app">Application Layer</span>
+  </div>
+  <div class="card-body">
+    <ul>
+      <li><strong>AdminTechnicianListVm:</strong> يحتوي على <span class="en-tag">SelectedStatus</span>, قائمة <span class="en-tag">Technicians</span>, وعدادات التبويبات (<span class="en-tag">PendingCount</span>, <span class="en-tag">VerifiedCount</span>, <span class="en-tag">RejectedCount</span>).</li>
+      <li><strong>AdminTechnicianItemVm:</strong> يمثل سطر الفني في الجدول (TechnicianId, FullName, PhoneNumber, Email, ServiceName, YearsOfExperience, VerificationStatus, AccountStatus, AverageRating, CreatedAt, DocumentsCount).</li>
+      <li><strong>TechnicianVerificationDetailsVm:</strong> يمثل العرض الشامل للفني في صفحة الفحص (يتضمن النبذة المهنية Bio, رابط الصورة ProfilePhotoUrl, قائمة الوثائق Documents, قائمة مناطق الخدمة ServiceAreas, وعدد المخالفات ViolationsCount).</li>
+      <li><strong>TechnicianDocItemVm:</strong> يمثل وثيقة مفحوصة (Id, DocumentType: NationalId / PersonalPhoto, FileUrl, UploadedAt, ReviewStatus, ReviewNote).</li>
+      <li><strong>VerifyTechnicianInputVm (Command Input):</strong>
+        <table class="tech-table">
+          <thead><tr><th>الحقل</th><th>النوع</th><th>شروط التحقق (Validation)</th><th>الوصف</th></tr></thead>
+          <tbody>
+            <tr><td><code>TechnicianId</code></td><td>int</td><td>[Required]</td><td>معرف الفني المراد اعتماد أو رفض ملفه.</td></tr>
+            <tr><td><code>Decision</code></td><td>string</td><td>[Required] ("Approve" / "Reject")</td><td>نوع القرار الإداري المتخذ.</td></tr>
+            <tr><td><code>ReviewNote</code></td><td>string?</td><td>اختياري</td><td>ملاحظات الفحص وسبب القرار الموجهة للفني.</td></tr>
+          </tbody>
+        </table>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<h2 class="section-title">3.3 نماذج الشكاوى والنزاعات (Complaints ViewModels)</h2>
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">AdminComplaintListVm.cs & ResolveComplaintInputVm</span>
+    <span class="badge-role badge-app">Application Layer</span>
+  </div>
+  <div class="card-body">
+    <ul>
+      <li><strong>AdminComplaintItemVm:</strong> يجمع بيانات النزاع كاملة (Id, BookingId, OrderNumber, CustomerName, CustomerPhone, TechnicianName, TechnicianPhone, ComplaintType, Details, Severity: Normal/Severe, Status: Open/UnderReview/Resolved, AdminResolution, AdminNotes, CreatedAt, ResolvedAt).</li>
+      <li><strong>ResolveComplaintInputVm (Command Input):</strong>
+        <table class="tech-table">
+          <thead><tr><th>الحقل</th><th>النوع</th><th>شروط التحقق</th><th>الوصف</th></tr></thead>
+          <tbody>
+            <tr><td><code>ComplaintId</code></td><td>int</td><td>[Required]</td><td>معرف الشكوى المطلوب البت فيها.</td></tr>
+            <tr><td><code>ResolutionType</code></td><td>ResolutionType</td><td>[Required]</td><td>نوع الحل الرسمي (FreeReplacementVisit, Refund, SupervisorInspection).</td></tr>
+            <tr><td><code>AdminNotes</code></td><td>string</td><td>[Required]</td><td>شرح وتفاصيل وأسباب القرار الإداري الصادر.</td></tr>
+            <tr><td><code>SuspendTechnician</code></td><td>bool</td><td>Boolean Flag</td><td>خيار تجميد حساب الفني فورياً (Auto-Suspend) في المخالفات الخطيرة.</td></tr>
+          </tbody>
+        </table>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<h2 class="section-title">3.4 نماذج السحوبات المالية والعمولات (Financials ViewModels)</h2>
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">AdminWithdrawalListVm.cs & ReviewWithdrawalInputVm</span>
+    <span class="badge-role badge-app">Application Layer</span>
+  </div>
+  <div class="card-body">
+    <ul>
+      <li><strong>AdminWithdrawalItemVm:</strong> يمثل طلب سحب أرباح الفني (Id, WalletId, TechnicianId, TechnicianName, TechnicianPhone, Amount, CurrentWalletBalance, Status, RejectionReason, RequestedAt, ReviewedAt).</li>
+      <li><strong>PlatformFinancialSummaryVm:</strong> ملخص مالي تنفيذي (TotalPlatformCommissions, CurrentCommissionRate, TotalCompletedInvoicesCount, TotalInvoicesValue, TotalWithdrawalsApproved).</li>
+      <li><strong>ReviewWithdrawalInputVm (Command Input):</strong> يحتوي على <span class="en-tag">WithdrawalRequestId</span>, <span class="en-tag">Decision</span> ("Approve" / "Reject"), و <span class="en-tag">RejectionReason</span>.</li>
+    </ul>
+  </div>
+</div>
+
+<h2 class="section-title">3.5 نماذج المستخدمين والإعدادات (Users & Settings ViewModels)</h2>
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">AdminUserListVm & PlatformSettingsVm</span>
+    <span class="badge-role badge-app">Application Layer</span>
+  </div>
+  <div class="card-body">
+    <ul>
+      <li><strong>AdminUserItemVm:</strong> يمثل حساب المستخدم (Id, FullName, PhoneNumber, Email, Role: "Customer" | "Technician" | "Admin", AccountStatus: Active/Suspended, IsEmailVerified, CreatedAt, ViolationsCount, BookingsCount).</li>
+      <li><strong>UserStatusChangeInputVm:</strong> أمر إداري لتغيير حالة الحساب (UserId, NewStatus: Active/Suspended, Reason).</li>
+      <li><strong>PlatformSettingsVm:</strong> إعدادات المنصة (CurrentCommissionRate, CommissionEffectiveFrom, قائمة Services).</li>
+      <li><strong>UpdateServiceFeeInputVm:</strong> أمر تعديل رسم المعاينة لمهنة (ServiceId, InspectionFee [0 - 10000], IsActive).</li>
+      <li><strong>CreateServiceInputVm:</strong> أمر إضافة تخصص جديد (NameAr, NameEn, IconName, InspectionFee).</li>
+      <li><strong>UpdateCommissionInputVm:</strong> أمر تعديل نسبة عمولة المنصة (NewCommissionPercentage [0 - 100%]).</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 4: AUTOMAPPER PROFILE -->
+<!-- ========================================================================= -->
+<h1 class="chapter-title">
+  <span>الفصل الرابع: التوثيق التفصيلي لملف التحويل (AutoMapper Profile)</span>
+  <span style="font-size: 8pt; font-weight: 500;">Chapter 4: AutoMapper</span>
+</h1>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">AdminMappingProfile.cs</span>
+    <span class="en-tag">src/San3ty.Application/Mapping/AdminMappingProfile.cs</span>
+  </div>
+  <div class="card-body">
+    <p>
+      يرث الكلاس من <span class="en-tag">Profile</span> ويتبع معيار AutoMapper 13 الصارم. تم التحقق من سلامة كافة التحويلات عبر اختبار الوحدة <span class="en-tag">configuration.AssertConfigurationIsValid()</span>.
+    </p>
+
+    <table class="tech-table">
+      <thead>
+        <tr><th>الكيان المصدر (Source Entity)</th><th>نموذج العرض الوجهة (Destination VM)</th><th>قواعد التحويل المخصصة (Custom Member Projections)</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>Technician</code></td>
+          <td><code>AdminTechnicianItemVm</code></td>
+          <td>
+            <code>TechnicianId = s.Id</code><br/>
+            <code>ServiceName = s.Service != null ? s.Service.NameAr : ""</code><br/>
+            <code>DocumentsCount = s.Documents.Count</code>
+          </td>
+        </tr>
+        <tr>
+          <td><code>Technician</code></td>
+          <td><code>TechnicianVerificationDetailsVm</code></td>
+          <td>
+            <code>ServiceName = s.Service.NameAr</code><br/>
+            <code>ViolationsCount = s.Violations.Count</code><br/>
+            <code>Documents = mapped automatically</code><br/>
+            <code>ServiceAreas = s.ServiceAreas.Select(a =&gt; $"{a.Governorate} - {a.District}")</code>
+          </td>
+        </tr>
+        <tr>
+          <td><code>TechnicianDocument</code></td>
+          <td><code>TechnicianDocItemVm</code></td>
+          <td>تحويل مباشر للخصائص المتطابقة (DocumentType, FileUrl, ReviewStatus).</td>
+        </tr>
+        <tr>
+          <td><code>Complaint</code></td>
+          <td><code>AdminComplaintItemVm</code></td>
+          <td>
+            <code>OrderNumber = s.Booking != null ? s.Booking.OrderNumber : ""</code><br/>
+            <code>CustomerName / Phone = from s.Customer</code><br/>
+            <code>TechnicianName / Phone = from s.Technician</code>
+          </td>
+        </tr>
+        <tr>
+          <td><code>WithdrawalRequest</code></td>
+          <td><code>AdminWithdrawalItemVm</code></td>
+          <td>
+            <code>TechnicianId = s.Wallet.TechnicianId</code><br/>
+            <code>TechnicianName / Phone = from s.Wallet.Technician</code><br/>
+            <code>CurrentWalletBalance = s.Wallet.Balance</code>
+          </td>
+        </tr>
+        <tr>
+          <td><code>User</code></td>
+          <td><code>AdminUserItemVm</code></td>
+          <td>
+            <code>Role = s is Admin ? "Admin" : (s is Technician ? "Technician" : "Customer")</code><br/>
+            <code>ViolationsCount = (s as Technician)?.Violations.Count ?? 0</code><br/>
+            <code>BookingsCount = (s as Customer)?.Bookings.Count ?? (s as Technician)?.Bookings.Count ?? 0</code>
+          </td>
+        </tr>
+        <tr>
+          <td><code>Service</code></td>
+          <td><code>AdminServiceItemVm</code></td>
+          <td><code>TechniciansCount = s.Technicians.Count</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 5: ADMIN SERVICE IMPLEMENTATION -->
+<!-- ========================================================================= -->
+<h1 class="chapter-title">
+  <span>الفصل الخامس: التوثيق التفصيلي لطبقة الخدمات (AdminService)</span>
+  <span style="font-size: 8pt; font-weight: 500;">Chapter 5: AdminService</span>
+</h1>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">AdminService.cs (Class Overview)</span>
+    <span class="badge-role badge-infra">Infrastructure Layer</span>
+  </div>
+  <div class="card-body">
+    <ul>
+      <li><strong>المسار الدقيق:</strong> <span class="en-tag">src/San3ty.Infrastructure/Services/AdminService.cs</span></li>
+      <li><strong>فضاء الأسماء:</strong> <span class="en-tag">San3ty.Infrastructure.Services</span></li>
+      <li><strong>الواجهات المنفذة:</strong> ينفذ كافة الواجهات الست لموديول الإدارة (IAdminDashboardService, IAdminTechnicianService, IAdminComplaintService, IAdminFinancialService, IAdminUserService, IAdminSettingsService).</li>
+      <li><strong>الاعتماديات المحقونة (Primary Constructor):</strong>
+        <div class="method-signature">public class AdminService(AppDbContext context, IMapper mapper)</div>
+        <ul>
+          <li><code>AppDbContext context</code>: سياق قاعدة البيانات للتعامل مع Entity Framework Core 8.</li>
+          <li><code>IMapper mapper</code>: محول AutoMapper لتحويل الكيانات لنماذج العرض بأمان.</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<h2 class="section-title">5.1 توثيق الدوال دالة بدالة (Method-by-Method Documentation)</h2>
+
+<div class="method-box">
+  <div class="method-signature">Task&lt;AdminDashboardVm&gt; GetDashboardDataAsync()</div>
+  <div class="method-desc">
+    <strong>الهدف:</strong> توليد بيانات ومؤشرات لوحة القيادة المركزية لحظياً.<br/>
+    <strong>خطوات التنفيذ الداخلي:</strong>
+    <ol>
+      <li>حساب العدادات الإحصائية الستة بالاعتماد على <code>CountAsync()</code> و <code>SumAsync()</code> في الداتا بيز مباشرة.</li>
+      <li>استعلام أعلى 3 فنيين بانتظار التوثيق وترتيبهم حسب الأحدث لإضافتهم لطابور العمليات الحرجة.</li>
+      <li>استعلام أعلى 3 شكاوى خطيرة مفتوحة (<code>Severity == Severity.Severe</code>) وترتيبها حسب الأحدث وإضافتها لطابور العمليات الحرجة بوسم "Urgent".</li>
+      <li>استعلام أعلى 3 طلبات سحب أرباح معلقة وإضافتها لطابور العمليات الحرجة بوسم "High".</li>
+      <li>استعلام أحدث 5 معاملات مالية من جدول <code>FinancialTransactions</code> وبناء سجل المراقبة اللحظي (Audit Feed).</li>
+    </ol>
+  </div>
+</div>
+
+<div class="method-box">
+  <div class="method-signature">Task&lt;AdminTechnicianListVm&gt; GetTechniciansListAsync(VerificationStatus? status)</div>
+  <div class="method-desc">
+    <strong>الهدف:</strong> جلب قائمة الفنيين مفلترة حسب الحالة مع حساب العدادات.<br/>
+    <strong>خطوات التنفيذ الداخلي:</strong>
+    <ol>
+      <li>حساب عدادات الفنيين في كل حالة (PendingCount, VerifiedCount, RejectedCount) بالتوازي من قاعدة البيانات.</li>
+      <li>بناء استعلام <code>context.Technicians.AsNoTracking().Include(t =&gt; t.Service).Include(t =&gt; t.Documents)</code>.</li>
+      <li>تطبيق فلتر الحالة إذا تم تمريره، ثم الترتيب تنازلياً حسب تاريخ التسجيل.</li>
+      <li>تحويل القائمة عبر AutoMapper إلى <code>List&lt;AdminTechnicianItemVm&gt;</code> وإرجاع النموذج الشامل.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="method-box">
+  <div class="method-signature">Task&lt;TechnicianVerificationDetailsVm?&gt; GetTechnicianDetailsAsync(int technicianId)</div>
+  <div class="method-desc">
+    <strong>الهدف:</strong> جلب الملف الشامل للفني لفحص مستنداته بالتفصيل.<br/>
+    <strong>خطوات التنفيذ الداخلي:</strong> استعلام الفني بالمعرف مع تضمين <code>Service</code>, <code>Documents</code>, <code>ServiceAreas</code>, و <code>Violations</code> وتحويله لـ <code>TechnicianVerificationDetailsVm</code>. إذا لم يوجد يُرجع <code>null</code>.
+  </div>
+</div>
+
+<div class="method-box">
+  <div class="method-signature">Task&lt;bool&gt; VerifyTechnicianAsync(VerifyTechnicianInputVm input, int adminId)</div>
+  <div class="method-desc">
+    <strong>الهدف:</strong> اعتماد وتوثيق الفني أو رفضه وحفظ القرار في قاعدة البيانات.<br/>
+    <strong>خطوات التنفيذ الداخلي:</strong>
+    <ol>
+      <li>البحث عن الفني مع وثائقه عبر <code>context.Technicians.Include(t =&gt; t.Documents).FirstOrDefaultAsync()</code>.</li>
+      <li>إذا كان القرار "Approve": تحويل <code>tech.VerificationStatus = VerificationStatus.Verified</code>، وتحديث حالة كافة المستندات المرفوعة إلى <code>DocReviewStatus.Accepted</code> مع تسجيل ملاحظة الفحص.</li>
+      <li>إذا كان القرار "Reject": تحويل <code>tech.VerificationStatus = VerificationStatus.Rejected</code>، وتحديث حالة المستندات إلى <code>DocReviewStatus.NeedsReupload</code> مع تسجيل سبب الرفض للفني.</li>
+      <li>حفظ التغييرات عبر <code>context.SaveChangesAsync()</code> وإرجاع <code>true</code>.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="method-box">
+  <div class="method-signature">Task&lt;bool&gt; ResolveComplaintAsync(ResolveComplaintInputVm input, int adminId)</div>
+  <div class="method-desc">
+    <strong>الهدف:</strong> فض النزاع واعتماد القرار الإداري الملزم وتجميد الفني إن طُلب ذلك.<br/>
+    <strong>قواعد البزنس المطبقة (REQ-6.4, REQ-8.5):</strong>
+    <ol>
+      <li>تحديث حالة الشكوى: <code>Status = ComplaintStatus.Resolved</code>.</li>
+      <li>تسجيل نوع الحل المعتمد: <code>AdminResolution = input.ResolutionType</code> (زيارة بديلة / استرجاع / مشرف).</li>
+      <li>تسجيل ملاحظات الإدارة وتاريخ الحل: <code>ResolvedAt = DateTime.UtcNow</code>.</li>
+      <li>إذا تم تفعيل خيار <code>SuspendTechnician</code> وكان الفني مسجلاً: يتم جلب حساب الفني وتغيير <code>AccountStatus = AccountStatus.Suspended</code> لحماية المنصة.</li>
+      <li>حفظ التعديلات ذرّياً في قاعدة البيانات.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="method-box">
+  <div class="method-signature">Task&lt;bool&gt; ReviewWithdrawalAsync(ReviewWithdrawalInputVm input, int adminId)</div>
+  <div class="method-desc">
+    <strong>الهدف:</strong> تدقيق وصرف سحب الأرباح وخصم المحفظة آلياً وتسجيل المعاملة المالية.<br/>
+    <strong>قواعد البزنس المطبقة (REQ-5.7, REQ-8.3):</strong>
+    <ol>
+      <li>جلب طلب السحب متضمناً المحفظة: <code>context.WithdrawalRequests.Include(w =&gt; w.Wallet)</code>.</li>
+      <li>في حالة الموافقة "Approve": التحقق الصارم من أن رصيد المحفظة يغطي المبلغ المطلوب (<code>wallet.Balance &gt;= amount</code>). إذا كان الرصيد غير كافٍ، تتوقف العملية فوراً وترجع <code>false</code> لمنع السحب بالسالب.</li>
+      <li>خصم رصيد المحفظة عبر الدالة المعتمدة بالـ Domain: <code>withdrawal.Wallet.Debit(amount)</code>.</li>
+      <li>تسجيل قيد معاملة مالية دائم في جدول <code>FinancialTransactions</code> بنوع <code>TransactionType.Withdrawal</code> مع ربطه برقم المحفظة ورقم الطلب.</li>
+      <li>تحديث حالة الطلب إلى <code>Approved</code> وتسجيل معرف الأدمن <code>ReviewedByAdminId</code> وتاريخ الاعتماد <code>ReviewedAt</code>.</li>
+      <li>في حالة الرفض "Reject": تحديث حالة الطلب إلى <code>Rejected</code> مع تسجيل سبب الرفض دون المساس برصيد المحفظة.</li>
+      <li>حفظ التغييرات في عملية ذرّية واحدة عبر <code>SaveChangesAsync()</code>.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="method-box">
+  <div class="method-signature">Task&lt;bool&gt; ChangeUserStatusAsync(UserStatusChangeInputVm input, int adminId)</div>
+  <div class="method-desc">
+    <strong>الهدف:</strong> تجميد أو إعادة تنشيط أي حساب مستخدم بالمنصة.<br/>
+    <strong>خطوات التنفيذ:</strong> جلب المستخدم من جدول <code>Users</code> وتحديث <code>AccountStatus = input.NewStatus</code> وحفظ التعديلات فورياً لمنع الدخول والطلبات.
+  </div>
+</div>
+
+<div class="method-box">
+  <div class="method-signature">Task&lt;bool&gt; UpdateServiceFeeAsync(UpdateServiceFeeInputVm input)</div>
+  <div class="method-desc">
+    <strong>الهدف:</strong> تحديث رسم المعاينة القياسي الموحد للتخصص (REQ-8.6).<br/>
+    <strong>قاعدة البزنس:</strong> السعر المحدث في <code>Service.InspectionFee</code> يُطبق تلقائياً على كافة الصنايعية التابعين لهذا التخصص فور حفظه.
+  </div>
+</div>
+
+<div class="method-box">
+  <div class="method-signature">Task&lt;bool&gt; UpdateCommissionRateAsync(UpdateCommissionInputVm input, int adminId)</div>
+  <div class="method-desc">
+    <strong>الهدف:</strong> تعديل نسبة عمولة المنصة (REQ-5.5, REQ-8.2).<br/>
+    <strong>آلية التنفيذ:</strong> إضافة صف جديد في جدول <code>CommissionSettings</code> مع تسجيل النسبة الجديدة، تاريخ بدء سريانها، ومعرف الأدمن المنفذ، لضمان سجل تدقيق تاريخي لكافة نسب العمولات السابقة.
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 6: ADMIN CONTROLLER & ACTIONS -->
+<!-- ========================================================================= -->
+<h1 class="chapter-title">
+  <span>الفصل السادس: التوثيق التفصيلي لمتحكم الويب (AdminController)</span>
+  <span style="font-size: 8pt; font-weight: 500;">Chapter 6: AdminController</span>
+</h1>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">AdminController.cs (Class Overview)</span>
+    <span class="badge-role badge-web">Web Layer</span>
+  </div>
+  <div class="card-body">
+    <ul>
+      <li><strong>المسار:</strong> <span class="en-tag">src/San3ty.Web/Controllers/AdminController.cs</span></li>
+      <li><strong>فضاء الأسماء:</strong> <span class="en-tag">San3ty.Web.Controllers</span></li>
+      <li><strong>الوراثة:</strong> يرث من <span class="en-tag">Microsoft.AspNetCore.Mvc.Controller</span>.</li>
+      <li><strong>الـ Primary Constructor:</strong>
+        <div class="method-signature">
+public class AdminController(
+    IAdminDashboardService dashboardService,
+    IAdminTechnicianService technicianService,
+    IAdminComplaintService complaintService,
+    IAdminFinancialService financialService,
+    IAdminUserService userService,
+    IAdminSettingsService settingsService,
+    IStringLocalizer&lt;SharedResource&gt; localizer) : Controller
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<h2 class="section-title">6.1 جدول دوال التحكم (Action Methods Inventory)</h2>
+
+<table class="tech-table">
+  <thead>
+    <tr>
+      <th>دالة الـ Action</th>
+      <th>الـ HTTP Verb</th>
+      <th>المسار (Route)</th>
+      <th>المعاملات (Parameters)</th>
+      <th>نوع الاستجابة</th>
+      <th>الوظيفة والنتيجة</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Dashboard()</code></td>
+      <td>GET</td>
+      <td><code>/Admin/Dashboard</code></td>
+      <td>None</td>
+      <td>View(AdminDashboardVm)</td>
+      <td>عرض لوحة القيادة المركزية والمؤشرات والعمليات الحرجة.</td>
+    </tr>
+    <tr>
+      <td><code>Technicians()</code></td>
+      <td>GET</td>
+      <td><code>/Admin/Technicians</code></td>
+      <td><code>VerificationStatus? status</code></td>
+      <td>View(AdminTechnicianListVm)</td>
+      <td>عرض قائمة الفنيين مفلترة حسب حالة التوثيق.</td>
+    </tr>
+    <tr>
+      <td><code>TechnicianDetails()</code></td>
+      <td>GET</td>
+      <td><code>/Admin/TechnicianDetails/{id}</code></td>
+      <td><code>int id</code></td>
+      <td>View(TechnicianVerificationDetailsVm)</td>
+      <td>معاينة وثائق الفني بالتفصيل (البطاقة، الفيش الجنائي، والنبذة).</td>
+    </tr>
+    <tr>
+      <td><code>VerifyTechnician()</code></td>
+      <td>POST</td>
+      <td><code>/Admin/VerifyTechnician</code></td>
+      <td><code>VerifyTechnicianInputVm model</code></td>
+      <td>RedirectToAction(Technicians)</td>
+      <td>حفظ قرار التوثيق والاعتماد أو الرفض مع رسالة تنبيه TempData.</td>
+    </tr>
+    <tr>
+      <td><code>Complaints()</code></td>
+      <td>GET</td>
+      <td><code>/Admin/Complaints</code></td>
+      <td><code>ComplaintStatus? status</code></td>
+      <td>View(AdminComplaintListVm)</td>
+      <td>استعراض الشكاوى والنزاعات المفتوحة وقيد المراجعة.</td>
+    </tr>
+    <tr>
+      <td><code>ResolveComplaint()</code></td>
+      <td>POST</td>
+      <td><code>/Admin/ResolveComplaint</code></td>
+      <td><code>ResolveComplaintInputVm model</code></td>
+      <td>RedirectToAction(Complaints)</td>
+      <td>اعتماد الحل الإداري الملزم للشكوى وتجميد الفني إن طُلب.</td>
+    </tr>
+    <tr>
+      <td><code>Withdrawals()</code></td>
+      <td>GET</td>
+      <td><code>/Admin/Withdrawals</code></td>
+      <td><code>WithdrawalStatus? status</code></td>
+      <td>View(AdminWithdrawalListVm)</td>
+      <td>عرض طلبات سحب الأرباح والتقرير المالي للمنصة.</td>
+    </tr>
+    <tr>
+      <td><code>ReviewWithdrawal()</code></td>
+      <td>POST</td>
+      <td><code>/Admin/ReviewWithdrawal</code></td>
+      <td><code>ReviewWithdrawalInputVm model</code></td>
+      <td>RedirectToAction(Withdrawals)</td>
+      <td>الموافقة على السحب وصرف المبلغ وخصم المحفظة، أو رفضه.</td>
+    </tr>
+    <tr>
+      <td><code>Users()</code></td>
+      <td>GET</td>
+      <td><code>/Admin/Users</code></td>
+      <td><code>string? search, string? role, AccountStatus? status</code></td>
+      <td>View(AdminUserListVm)</td>
+      <td>البحث وتصفية حسابات العملاء والفنيين والإداريين.</td>
+    </tr>
+    <tr>
+      <td><code>ChangeUserStatus()</code></td>
+      <td>POST</td>
+      <td><code>/Admin/ChangeUserStatus</code></td>
+      <td><code>UserStatusChangeInputVm model</code></td>
+      <td>RedirectToAction(Users)</td>
+      <td>تجميد أو إعادة تنشيط حساب مستخدم مع رسالة تأكيد.</td>
+    </tr>
+    <tr>
+      <td><code>Settings()</code></td>
+      <td>GET</td>
+      <td><code>/Admin/Settings</code></td>
+      <td>None</td>
+      <td>View(PlatformSettingsVm)</td>
+      <td>عرض وتعديل رسوم المعاينة ونسبة العمولة وكتالوج المهن.</td>
+    </tr>
+    <tr>
+      <td><code>UpdateServiceFee()</code></td>
+      <td>POST</td>
+      <td><code>/Admin/UpdateServiceFee</code></td>
+      <td><code>UpdateServiceFeeInputVm model</code></td>
+      <td>RedirectToAction(Settings)</td>
+      <td>تعديل رسم المعاينة القياسي الموحد لمهنة معينة فورياً.</td>
+    </tr>
+    <tr>
+      <td><code>CreateService()</code></td>
+      <td>POST</td>
+      <td><code>/Admin/CreateService</code></td>
+      <td><code>CreateServiceInputVm model</code></td>
+      <td>RedirectToAction(Settings)</td>
+      <td>إدراج تخصص مهني جديد في قاعدة البيانات وكتالوج الخدمات.</td>
+    </tr>
+    <tr>
+      <td><code>UpdateCommission()</code></td>
+      <td>POST</td>
+      <td><code>/Admin/UpdateCommission</code></td>
+      <td><code>UpdateCommissionInputVm model</code></td>
+      <td>RedirectToAction(Settings)</td>
+      <td>تحديث نسبة عمولة المنصة وتفعيلها تاريخياً من الآن.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 7: ADMIN PAGES & WORKFLOWS -->
+<!-- ========================================================================= -->
+<h1 class="chapter-title">
+  <span>الفصل السابع: الشاشات وسيناريوهات العمل الكاملة (Pages & Workflows)</span>
+  <span style="font-size: 8pt; font-weight: 500;">Chapter 7: Pages & Workflows</span>
+</h1>
+
+<h2 class="section-title">7.1 هيكل التخطيط الموحد (_AdminLayout.cshtml)</h2>
+<p>
+  يرث <span class="en-tag">_AdminLayout.cshtml</span> من <span class="en-tag">_Layout.cshtml</span> الرئيسي، ويوفر:
+</p>
+<ul>
+  <li><strong>قسم HeaderCenter:</strong> شارة تعريفية أنيقة ببوابة الإدارة المركزية (HQ Central - Admin Portal).</li>
+  <li><strong>قسم HeaderRight:</strong> زر تبديل سريع لبوابة الفنيين مع شارة حالة "مدير النظام" النابضة.</li>
+  <li><strong>قسم SubNav:</strong> شريط تنقل فرعي متجاوب بالكامل يحتوي على التبويبات الستة مع أيقونات Material Symbols، مع تمييز التبويب النشط بلون العلامة التجارية البرتقالي (<span class="en-tag">bg-orange-600 text-white shadow-sm</span>).</li>
+</ul>
+
+<h2 class="section-title">7.2 الشاشات الست وسيناريوهات العمل التفصيلية</h2>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">1. لوحة التحكم المركزية (Dashboard.cshtml)</span>
+    <span class="en-tag">GET /Admin/Dashboard</span>
+  </div>
+  <div class="card-body">
+    <p><strong>المتطلبات المغطاة:</strong> REQ-8.1, REQ-8.4</p>
+    <p><strong>المكونات:</strong> بانر ترحيبي بالنظام، 6 كروت مؤشرات إحصائية حية، طابور العمليات الحرجة التي تتطلب تدخلاً عاجلاً مصنفة حسب الأهمية (Urgent, High, Normal)، وسجل التدقيق اللحظي (Audit Feed).</p>
+    <p><strong>سيناريو العمل:</strong> بمجرد دخول الأدمن، يستعرض المؤشرات الإحصائية. إذا ظهرت شكوى عاجلة أو طلب سحب، ينقر على زر "اتخاذ الإجراء" ليتحول مباشرة للشاشة المعنية لمعالجة الأمر.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">2. فحص واعتماد الفنيين (Technicians.cshtml & TechnicianDetails.cshtml)</span>
+    <span class="en-tag">GET /Admin/Technicians & GET /Admin/TechnicianDetails/{id}</span>
+  </div>
+  <div class="card-body">
+    <p><strong>المتطلبات المغطاة:</strong> REQ-1.3, REQ-8.1</p>
+    <p><strong>المكونات:</strong> أربعة تبويبات لتصفية الفنيين مع عدادات لحظية، جدول تفصيلي للفنيين وبيانات الاتصال والمهنة، أزرار اعتماد ورفض سريعة، وصفحة فحص تفصيلية للمستندات تعرض بطاقة الرقم القومي والفيش الجنائي والصورة الشخصية ونموذج القرار الإداري النهائي.</p>
+    <p><strong>سيناريو الاعتماد:</strong> يفحص الأدمن المستندات ويتأكد من وضوح البطاقة ومطابقة السجل الجنائي. يكتب ملاحظة الفحص ويدوس "اعتماد وتوثيق الفني". يتحول حساب الفني فوراً إلى <code>Verified</code> ويصبح متاحاً للعملاء في البحث والحجز.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">3. إدارة وفض الشكاوى والنزاعات (Complaints.cshtml)</span>
+    <span class="en-tag">GET /Admin/Complaints</span>
+  </div>
+  <div class="card-body">
+    <p><strong>المتطلبات المغطاة:</strong> REQ-6.4, REQ-8.1, REQ-8.5</p>
+    <p><strong>المكونات:</strong> تبويبات الفلترة حسب الحالة، كروت تفصيلية للشكاوى مع تمييز الشكاوى الخطيرة (Severe) بحدود وبادج أحمر نابض، بيانات العميل الشاكي والفني المشكو بحقه ورقم الحجز، ونموذج إصدار القرار الإداري المعتمد.</p>
+    <p><strong>خيارات الحل المعتمدة:</strong> زيارة بديلة مجانية (FreeReplacementVisit)، استرجاع المبلغ ومحاسبة الفني (Refund)، أو معاينة مشرف ميداني (SupervisorInspection)، مع صندوق اختيار لتجميد حساب الفني فوراً (Auto-Suspend).</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">4. إدارة السحوبات المالية والعمولات (Withdrawals.cshtml)</span>
+    <span class="en-tag">GET /Admin/Withdrawals</span>
+  </div>
+  <div class="card-body">
+    <p><strong>المتطلبات المغطاة:</strong> REQ-5.7, REQ-8.1, REQ-8.6</p>
+    <p><strong>المكونات:</strong> كروت التقرير المالي للمنصة (أرباح العمولات، نسبة العمولة، إجمالي الفواتير، إجمالي السحوبات)، تبويبات الفلترة، وجدول طلبات السحب مع فحص كفاية رصيد المحفظة التلقائي (hasEnoughBalance).</p>
+    <p><strong>سيناريو الصرف:</strong> إذا كان رصيد المحفظة كافياً، ينقر الأدمن على "صرف". يقوم النظام آلياً بخصم المبلغ من محفظة الفني وتوليد قيد معاملة مالية <code>FinancialTransaction</code> وتحديث حالة الطلب إلى <code>Approved</code>.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">5. إدارة الحسابات وتجميد المستخدمين (Users.cshtml)</span>
+    <span class="en-tag">GET /Admin/Users</span>
+  </div>
+  <div class="card-body">
+    <p><strong>المتطلبات المغطاة:</strong> REQ-5.12, REQ-8.3, REQ-8.5</p>
+    <p><strong>المكونات:</strong> شريط بحث ذكي بالاسم أو الهاتف أو البريد، تصفية حسب الدور (عميل، صنايعي، مدير نظام)، تصفية حسب الحالة (نشط، مجمد)، عدادات إحصائية، وجدول الحسابات مع أزرار تجميد أو إعادة تنشيط فورية.</p>
+    <p><strong>سيناريو التجميد:</strong> عند تكرار مخالفات الفني أو ارتكاب سلوك غير لائق، ينقر الأدمن على "تجميد". يتم فوراً تغيير حالة الحساب إلى <code>Suspended</code> لمنعه من تسجيل الدخول أو استقبال أي حجوزات.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">6. إعدادات المنصة والخدمات (Settings.cshtml)</span>
+    <span class="en-tag">GET /Admin/Settings</span>
+  </div>
+  <div class="card-body">
+    <p><strong>المتطلبات المغطاة:</strong> REQ-5.5, REQ-8.6</p>
+    <p><strong>المكونات:</strong> كارت تعديل نسبة عمولة المنصة القانونية (15%) مع تاريخ السريان، جدول كتالوج المهن مع إمكانية تعديل <strong>سعر المعاينة القياسي الموحد (Standard Inspection Fee)</strong> لكل تخصص مباشرة في الجدول، ونموذج إدراج مهنة جديدة في الكتالوج.</p>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 8: DATABASE & ENTITIES -->
+<!-- ========================================================================= -->
+<h1 class="chapter-title">
+  <span>الفصل الثامن: توثيق قاعدة البيانات والكيانات المتأثرة</span>
+  <span style="font-size: 8pt; font-weight: 500;">Chapter 8: Database</span>
+</h1>
+
+<h2 class="section-title">8.1 نمط الوراثة الفردي (Table-per-Hierarchy - TPH)</h2>
+<p>
+  تم دمج حسابات النظام في جدول واحد رئيسي هو <span class="en-tag">dbo.Users</span> باستخدام نمط TPH في Entity Framework Core. يحدد عمود التمييز <span class="en-tag">Discriminator</span> نوع الكيان:
+</p>
+<ul>
+  <li><code>Discriminator == 'Admin'</code>: يمثل مديري النظام. يرث من User ويحتوي على الخاصية <code>LastLoginAt</code>.</li>
+  <li><code>Discriminator == 'Technician'</code>: يمثل الفنيين. يحتوي على ServiceId, VerificationStatus, Wallet, Violations, Documents.</li>
+  <li><code>Discriminator == 'Customer'</code>: يمثل العملاء. يحتوي على العناوين والحجوزات والشكاوى.</li>
+</ul>
+
+<h2 class="section-title">8.2 جدول الكيانات المتأثرة بموديول الإدارة</h2>
+
+<table class="tech-table">
+  <thead>
+    <tr><th>الجدول (Table)</th><th>الكيان (Entity)</th><th>العملية (Operation)</th><th>الحقول والخصائص المتأثرة</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>dbo.Users</code></td>
+      <td><code>Admin</code> / <code>User</code> / <code>Technician</code></td>
+      <td>قراءة وتعديل</td>
+      <td><code>AccountStatus</code> (Active / Suspended)، <code>VerificationStatus</code> (Pending / Verified / Rejected)، <code>LastLoginAt</code>.</td>
+    </tr>
+    <tr>
+      <td><code>dbo.CommissionSettings</code></td>
+      <td><code>CommissionSetting</code></td>
+      <td>قراءة وإدراج</td>
+      <td><code>Rate</code> (نسبة العمولة 15%)، <code>EffectiveFrom</code>، <code>ChangedByAdminId</code>.</td>
+    </tr>
+    <tr>
+      <td><code>dbo.Services</code></td>
+      <td><code>Service</code></td>
+      <td>قراءة وتعديل وإدراج</td>
+      <td><code>InspectionFee</code> (رسم المعاينة القياسي الموحد)، <code>IsActive</code>، <code>NameAr</code>، <code>NameEn</code>، <code>IconName</code>.</td>
+    </tr>
+    <tr>
+      <td><code>dbo.Complaints</code></td>
+      <td><code>Complaint</code></td>
+      <td>قراءة وتعديل</td>
+      <td><code>Status</code> (Open / UnderReview / Resolved)، <code>AdminResolution</code>، <code>AdminNotes</code>، <code>ResolvedAt</code>.</td>
+    </tr>
+    <tr>
+      <td><code>dbo.WithdrawalRequests</code></td>
+      <td><code>WithdrawalRequest</code></td>
+      <td>قراءة وتعديل</td>
+      <td><code>Status</code> (Pending / Approved / Rejected)، <code>RejectionReason</code>، <code>ReviewedByAdminId</code>، <code>ReviewedAt</code>.</td>
+    </tr>
+    <tr>
+      <td><code>dbo.Wallets</code></td>
+      <td><code>Wallet</code></td>
+      <td>تعديل (Debit)</td>
+      <td><code>Balance</code> (يتم خصم المبلغ المصروف آلياً عند موافقة الأدمن على السحب).</td>
+    </tr>
+    <tr>
+      <td><code>dbo.FinancialTransactions</code></td>
+      <td><code>FinancialTransaction</code></td>
+      <td>قراءة وإدراج</td>
+      <td>إدراج قيد سحب أرباح <code>TransactionType.Withdrawal</code> عند اعتماد طلب السحب، وقراءة العمولات.</td>
+    </tr>
+    <tr>
+      <td><code>dbo.TechnicianDocuments</code></td>
+      <td><code>TechnicianDocument</code></td>
+      <td>قراءة وتعديل</td>
+      <td><code>ReviewStatus</code> (Accepted / NeedsReupload)، <code>ReviewNote</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 9: FILE INVENTORY & CHANGE RECORD -->
+<!-- ========================================================================= -->
+<h1 class="chapter-title">
+  <span>الفصل التاسع: سجل الملفات والتغييرات (File-by-File Inventory)</span>
+  <span style="font-size: 8pt; font-weight: 500;">Chapter 9: Files Inventory</span>
+</h1>
+
+<h2 class="section-title">9.1 الملفات المنشأة حديثاً لموديول الإدارة (Newly Created Files)</h2>
+
+<table class="tech-table">
+  <thead>
+    <tr><th>المسار النسبي للملف (Relative Path)</th><th>الطبقة (Layer)</th><th>المسؤولية والغرض</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>src/San3ty.Application/Interfaces/Admin/IAdminDashboardService.cs</code></td><td>Application</td><td>عقد خدمة لوحة القيادة والمؤشرات.</td></tr>
+    <tr><td><code>src/San3ty.Application/Interfaces/Admin/IAdminTechnicianService.cs</code></td><td>Application</td><td>عقد خدمة فحص واعتماد الفنيين.</td></tr>
+    <tr><td><code>src/San3ty.Application/Interfaces/Admin/IAdminComplaintService.cs</code></td><td>Application</td><td>عقد خدمة فض النزاعات والشكاوى.</td></tr>
+    <tr><td><code>src/San3ty.Application/Interfaces/Admin/IAdminFinancialService.cs</code></td><td>Application</td><td>عقد خدمة السحوبات والماليات.</td></tr>
+    <tr><td><code>src/San3ty.Application/Interfaces/Admin/IAdminUserService.cs</code></td><td>Application</td><td>عقد خدمة إدارة الحسابات والتجميد.</td></tr>
+    <tr><td><code>src/San3ty.Application/Interfaces/Admin/IAdminSettingsService.cs</code></td><td>Application</td><td>عقد خدمة إعدادات المنصة ورسوم المعاينة.</td></tr>
+    <tr><td><code>src/San3ty.Application/Mapping/AdminMappingProfile.cs</code></td><td>Application</td><td>ملف تحويل AutoMapper الشامل لموديول الإدارة.</td></tr>
+    <tr><td><code>src/San3ty.Application/ViewModels/Admin/Dashboard/AdminDashboardVm.cs</code></td><td>Application</td><td>نماذج بيانات لوحة القيادة وسجل المراقبة.</td></tr>
+    <tr><td><code>src/San3ty.Application/ViewModels/Admin/Technicians/AdminTechnicianListVm.cs</code></td><td>Application</td><td>نماذج بيانات فحص واعتماد الفنيين والوثائق.</td></tr>
+    <tr><td><code>src/San3ty.Application/ViewModels/Admin/Complaints/AdminComplaintListVm.cs</code></td><td>Application</td><td>نماذج بيانات الشكاوى والقرار الإداري.</td></tr>
+    <tr><td><code>src/San3ty.Application/ViewModels/Admin/Financials/AdminWithdrawalListVm.cs</code></td><td>Application</td><td>نماذج بيانات سحوبات الأرباح والتقرير المالي.</td></tr>
+    <tr><td><code>src/San3ty.Application/ViewModels/Admin/Users/AdminUserListVm.cs</code></td><td>Application</td><td>نماذج بيانات البحث في الحسابات وتعديل الحالة.</td></tr>
+    <tr><td><code>src/San3ty.Application/ViewModels/Admin/Settings/PlatformSettingsVm.cs</code></td><td>Application</td><td>نماذج بيانات إعدادات الكتالوج والعمولات.</td></tr>
+    <tr><td><code>src/San3ty.Infrastructure/Services/AdminService.cs</code></td><td>Infrastructure</td><td>تنفيذ خدمات الإدارة الست مع قاعدة البيانات.</td></tr>
+    <tr><td><code>src/San3ty.Web/Controllers/AdminController.cs</code></td><td>Web</td><td>متحكم الويب لموديول الإدارة بكافة الـ Actions الـ 14.</td></tr>
+    <tr><td><code>src/San3ty.Web/Views/Shared/_AdminLayout.cshtml</code></td><td>Web</td><td>التخطيط الفرعي الموحد لبوابة الإدارة.</td></tr>
+    <tr><td><code>src/San3ty.Web/Views/Admin/_ViewStart.cshtml</code></td><td>Web</td><td>ربط شاشات الأدمن تلقائياً بالـ _AdminLayout.</td></tr>
+    <tr><td><code>src/San3ty.Web/Views/Admin/Dashboard.cshtml</code></td><td>Web</td><td>واجهة لوحة القيادة المركزية والمؤشرات.</td></tr>
+    <tr><td><code>src/San3ty.Web/Views/Admin/Technicians.cshtml</code></td><td>Web</td><td>واجهة فحص واعتماد الفنيين وتصفية الحالات.</td></tr>
+    <tr><td><code>src/San3ty.Web/Views/Admin/TechnicianDetails.cshtml</code></td><td>Web</td><td>واجهة الفحص التفصيلي لمستندات الفني والقرار.</td></tr>
+    <tr><td><code>src/San3ty.Web/Views/Admin/Complaints.cshtml</code></td><td>Web</td><td>واجهة فض النزاعات وإصدار القرار الإداري.</td></tr>
+    <tr><td><code>src/San3ty.Web/Views/Admin/Withdrawals.cshtml</code></td><td>Web</td><td>واجهة مراجعة وصرف سحوبات الأرباح والتقرير المالي.</td></tr>
+    <tr><td><code>src/San3ty.Web/Views/Admin/Users.cshtml</code></td><td>Web</td><td>واجهة إدارة وتجميد الحسابات والمستخدمين.</td></tr>
+    <tr><td><code>src/San3ty.Web/Views/Admin/Settings.cshtml</code></td><td>Web</td><td>واجهة تعديل رسوم المعاينة ونسبة العمولة والكتالوج.</td></tr>
+    <tr><td><code>tests/San3ty.Application.UnitTests/AdminMappingProfileTests.cs</code></td><td>Tests</td><td>اختبارات صحة الـ AutoMapper لموديول الإدارة.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="section-title">9.2 الملفات القائمة المعدلة بدقة (Modified Existing Files)</h2>
+<ul>
+  <li><code>src/San3ty.Web/Program.cs</code>: تم تسجيل الـ 6 Scoped Services الخاصة بالإدارة فقط.</li>
+  <li><code>src/San3ty.Web/Views/Shared/_TechnicianLayout.cshtml</code>: إضافة زر الانتقال السريع لبوابة الأدمن (تجربة / Test).</li>
+  <li><code>src/San3ty.Web/Resources/SharedResource.ar-EG.resx</code>: إضافة مفاتيح التعريب العربي الخاصة بالإدارة.</li>
+  <li><code>src/San3ty.Web/Resources/SharedResource.en-US.resx</code>: إضافة مفاتيح الترجمة الإنجليزية الخاصة بالإدارة.</li>
+</ul>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 10: FUTURE MAINTENANCE GUIDE -->
+<!-- ========================================================================= -->
+<h1 class="chapter-title">
+  <span>الفصل العاشر: دليل الصيانة والتطوير المستقبلي</span>
+  <span style="font-size: 8pt; font-weight: 500;">Chapter 10: Extension Guide</span>
+</h1>
+
+<h2 class="section-title">10.1 خطوات إضافة ميزة جديدة في موديول الإدارة دون كسر المعمارية</h2>
+<p>
+  لأي مطور أو مساعد ذكاء اصطناعي يستكمل العمل في المستقبل، اتبع الخطوات الست التالية بالترتيب الدقيق:
+</p>
+
+<ol>
+  <li>
+    <strong>الخطوة 1: تعريف نموذج العرض (ViewModel):</strong><br/>
+    أنشئ كلاس ViewModel داخل <span class="en-tag">src/San3ty.Application/ViewModels/Admin/</span>. إذا كانت العملية استقبال بيانات من نموذج (Form)، أنشئ InputModel مع DataAnnotations واضحة للتحقق من صحة المدخلات.
+  </li>
+  <li>
+    <strong>الخطوة 2: تحديث الواجهة المفصولة (Interface):</strong><br/>
+    حدد أي واجهة من الواجهات الست يتبع لها هذا الإجراء (أو أضف دالة في الواجهة المتخصصة المعنية). احرص على أن ترجع الدالة <code>Task&lt;T&gt;</code> لضمان البرمجة غير المتزامنة (Asynchronous).
+  </li>
+  <li>
+    <strong>الخطوة 3: تحديث التحويل في AutoMapper:</strong><br/>
+    افتح <span class="en-tag">AdminMappingProfile.cs</span> وأضف <code>CreateMap&lt;Source, Destination&gt;()</code> مع تعيين كافة الخصائص المخصصة عبر <code>ForMember</code> وتجاهل الخصائص غير المعنية، ثم شغّل اختبارات الوحدة للتأكد من نجاح <code>AssertConfigurationIsValid()</code>.
+  </li>
+  <li>
+    <strong>الخطوة 4: كتابة كود الخدمة في AdminService:</strong><br/>
+    نفّذ الدالة الجديدة داخل <span class="en-tag">AdminService.cs</span> في طبقة Infrastructure. استخدم <code>AsNoTracking()</code> في استعلامات القراءة، وقم بتطبيق قواعد البزنس والتحقق من الشروط قبل استدعاء <code>context.SaveChangesAsync()</code>.
+  </li>
+  <li>
+    <strong>الخطوة 5: إضافة الـ Action في AdminController:</strong><br/>
+    أضف الدالة في <span class="en-tag">AdminController.cs</span>. إذا كانت العملية POST، أضف السمتين: <code>[HttpPost]</code> و <code>[ValidateAntiForgeryToken]</code>، وافحص <code>ModelState.IsValid</code>، ثم استدعِ الخدمة، وضع رسالة نجاح في <code>TempData["SuccessMessage"]</code>، وقم بعمل <code>RedirectToAction</code>.
+  </li>
+  <li>
+    <strong>الخطوة 6: إنشاء أو تحديث واجهة العرض (Razor View):</strong><br/>
+    أضف العناصر البصرية في الـ View المخصصة تحت <span class="en-tag">src/San3ty.Web/Views/Admin/</span> مستخدماً نفس لوحة ألوان Tailwind CSS المعتمدة في المشروع، وأضف مفاتيح النصوص في ملفات الـ Resources.
+  </li>
+</ol>
+
+<div class="callout callout-success">
+  <strong>تأكيد نهائي للاستمرارية:</strong> هذا الدليل التقني يمثل وثيقة مرجعية شاملة ونهائية. كافة الكود المنفذ في موديول الإدارة يتبع هذه المعايير بنسبة 100% ويضمن الاستقرار الكامل وقابلية التوسع والصيانة السلسة لسنوات قادمة.
+</div>
+
+</body>
+</html>
+

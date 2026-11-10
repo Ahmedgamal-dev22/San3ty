@@ -1,0 +1,197 @@
+@model San3ty.Application.ViewModels.Admin.AdminUserListVm
+@using San3ty.Domain.Enums
+@{
+    ViewData["Title"] = "إدارة الحسابات وتجميد المستخدمين";
+}
+
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900">إدارة الحسابات وتجميد المستخدمين (Users & Suspensions)</h1>
+            <p class="text-slate-500 text-xs sm:text-sm font-semibold mt-1">حوكمة كافة حسابات المنصة (عملاء، فنيين، وإداريين)، ومتابعة سجل المخالفات وإيقاف الحسابات المخالفة أو إعادة تفعيلها.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-black border border-slate-200">
+                إجمالي: @Model.TotalCount
+            </span>
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-black border border-emerald-300">
+                نشط: @Model.ActiveCount
+            </span>
+            <span class="px-3 py-1.5 rounded-xl bg-red-100 text-red-900 text-xs font-black border border-red-300">
+                مجمد: @Model.SuspendedCount
+            </span>
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs">
+        <form asp-action="Users" method="get" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-5 relative">
+                <span class="material-symbols-outlined absolute right-3 top-2.5 text-slate-400 text-lg">search</span>
+                <input type="text" name="search" value="@Model.SearchQuery" class="w-full pr-10 pl-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500" placeholder="بحث بالاسم، أو رقم الهاتف، أو البريد الإلكتروني..." />
+            </div>
+
+            <div class="sm:col-span-3">
+                <select name="role" class="w-full py-2 px-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500">
+                    <option value="All" selected="@(Model.SelectedRole == "All" || string.IsNullOrEmpty(Model.SelectedRole))">كافة الأدوار (عملاء وصنايعية)</option>
+                    <option value="Technician" selected="@(Model.SelectedRole == "Technician")">صنايعية وفنيين فقط</option>
+                    <option value="Customer" selected="@(Model.SelectedRole == "Customer")">عملاء فقط</option>
+                    <option value="Admin" selected="@(Model.SelectedRole == "Admin")">مديري النظام</option>
+                </select>
+            </div>
+
+            <div class="sm:col-span-2">
+                <select name="status" class="w-full py-2 px-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500">
+                    <option value="">كافة الحالات</option>
+                    <option value="@AccountStatus.Active" selected="@(Model.SelectedStatus == AccountStatus.Active)">نشط (Active)</option>
+                    <option value="@AccountStatus.Suspended" selected="@(Model.SelectedStatus == AccountStatus.Suspended)">مجمد (Suspended)</option>
+                </select>
+            </div>
+
+            <div class="sm:col-span-2 flex items-center gap-2">
+                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-orange-600 text-white font-black text-xs sm:text-sm transition-colors flex items-center justify-center gap-1">
+                    <span class="material-symbols-outlined text-sm">filter_alt</span>
+                    <span>تصفية</span>
+                </button>
+                <a asp-action="Users" class="p-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-600" title="إعادة ضبط">
+                    <span class="material-symbols-outlined text-sm">restart_alt</span>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Users Table -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        @if (Model.Users.Any())
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full text-right text-xs sm:text-sm">
+                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-black text-xs uppercase tracking-wider">
+                        <tr>
+                            <th class="py-3.5 px-4">المستخدم</th>
+                            <th class="py-3.5 px-4">الدور في المنصة</th>
+                            <th class="py-3.5 px-4">بيانات الاتصال</th>
+                            <th class="py-3.5 px-4">المخالفات / النشاط</th>
+                            <th class="py-3.5 px-4">حالة الحساب</th>
+                            <th class="py-3.5 px-4">تاريخ الانضمام</th>
+                            <th class="py-3.5 px-4 text-center">الإجراء الإداري</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-semibold text-slate-800">
+                        @foreach (var user in Model.Users)
+                        {
+                            var roleBadge = user.Role switch
+                            {
+                                "Admin" => "bg-purple-100 text-purple-900 border-purple-300",
+                                "Technician" => "bg-orange-100 text-orange-900 border-orange-300",
+                                _ => "bg-blue-100 text-blue-900 border-blue-300"
+                            };
+
+                            var roleText = user.Role switch
+                            {
+                                "Admin" => "مدير نظام",
+                                "Technician" => "صنايعي فني",
+                                _ => "عميل"
+                            };
+
+                            var isSuspended = user.AccountStatus == AccountStatus.Suspended;
+
+                            <tr class="hover:bg-slate-50/80 transition-colors @(isSuspended ? "bg-red-50/20" : "")">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-9 h-9 rounded-xl bg-slate-200 text-slate-700 flex items-center justify-center font-black text-xs shrink-0">
+                                            @user.FullName.FirstOrDefault()
+                                        </div>
+                                        <div>
+                                            <span class="font-black text-slate-900 block">@user.FullName</span>
+                                            <span class="text-[11px] text-slate-400 font-normal">معرف #@user.Id</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-black border @roleBadge">
+                                        @roleText
+                                    </span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="text-xs">
+                                        <div class="font-bold text-slate-900">@user.PhoneNumber</div>
+                                        <div class="text-slate-400 font-normal">@user.Email</div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    @if (user.Role == "Technician")
+                                    {
+                                        <span class="inline-flex items-center gap-1 font-black @(user.ViolationsCount >= 3 ? "text-red-600 bg-red-100 px-2 py-0.5 rounded-md" : "text-slate-700")">
+                                            @user.ViolationsCount مخالفات
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-slate-500 font-normal">@user.BookingsCount حجوزات</span>
+                                    }
+                                </td>
+                                <td class="py-4 px-4">
+                                    @if (isSuspended)
+                                    {
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-red-100 text-red-900 border border-red-300">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+                                            <span>مجمد (موقوف)</span>
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                                            <span>نشط ومتاح</span>
+                                        </span>
+                                    }
+                                </td>
+                                <td class="py-4 px-4 text-xs text-slate-500 font-normal">
+                                    @user.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd")
+                                </td>
+                                <td class="py-4 px-4 text-center">
+                                    @if (user.Role != "Admin")
+                                    {
+                                        <form asp-action="ChangeUserStatus" method="post" class="inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="UserId" value="@user.Id" />
+                                            @if (isSuspended)
+                                            {
+                                                <input type="hidden" name="NewStatus" value="@AccountStatus.Active" />
+                                                <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 text-xs font-black transition-colors" title="إلغاء التجميد وإعادة التنشيط">
+                                                    إعادة تنشيط
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <input type="hidden" name="NewStatus" value="@AccountStatus.Suspended" />
+                                                <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-900 border border-red-300 text-xs font-black transition-colors" title="تجميد الحساب ومنع الطلبات والدخول">
+                                                    تجميد
+                                                </button>
+                                            }
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-slate-400 font-bold">حساب محمي</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="p-12 text-center">
+                <span class="material-symbols-outlined text-5xl text-slate-300 mb-2">person_search</span>
+                <h3 class="text-base font-black text-slate-700">لم يتم العثور على مستخدمين</h3>
+                <p class="text-xs text-slate-400 font-semibold mt-1">تأكد من صحة كلمات البحث أو اختر دوراً آخر.</p>
+            </div>
+        }
+    </div>
+</div>
+

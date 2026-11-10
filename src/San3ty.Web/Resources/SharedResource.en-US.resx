@@ -267,4 +267,20 @@
   <data name="Msg_AreaDeleted" xml:space="preserve"><value>Coverage area deleted.</value></data>
   <data name="Msg_TechRegistered" xml:space="preserve"><value>Technician &apos;{0}&apos; registered successfully, saved in database, and switched to!</value></data>
   <data name="Msg_TechRegisterFailed" xml:space="preserve"><value>Failed to register technician. Please verify specialty.</value></data>
+  <data name="AdminPortal" xml:space="preserve"><value>Admin Central Portal</value></data>
+  <data name="AdminDashboard" xml:space="preserve"><value>Admin Dashboard</value></data>
+  <data name="TechnicianVerification" xml:space="preserve"><value>Technician Verification</value></data>
+  <data name="ComplaintsDisputes" xml:space="preserve"><value>Complaints &amp; Disputes</value></data>
+  <data name="FinancialsWithdrawals" xml:space="preserve"><value>Financials &amp; Withdrawals</value></data>
+  <data name="UsersManagement" xml:space="preserve"><value>User Management</value></data>
+  <data name="PlatformSettings" xml:space="preserve"><value>Platform &amp; Service Settings</value></data>
+  <data name="Msg_TechVerified" xml:space="preserve"><value>Technician verified successfully and is now active for customer bookings.</value></data>
+  <data name="Msg_TechRejected" xml:space="preserve"><value>Technician application rejected and notified to re-upload documents.</value></data>
+  <data name="Msg_ComplaintResolved" xml:space="preserve"><value>Complaint resolved and administrative resolution recorded successfully.</value></data>
+  <data name="Msg_WithdrawalApproved" xml:space="preserve"><value>Withdrawal request approved, funds disbursed, and financial transaction recorded.</value></data>
+  <data name="Msg_WithdrawalRejected" xml:space="preserve"><value>Withdrawal request rejected and technician notified of reason.</value></data>
+  <data name="Msg_UserStatusChanged" xml:space="preserve"><value>User account status updated successfully.</value></data>
+  <data name="Msg_ServiceFeeUpdated" xml:space="preserve"><value>Standard inspection fee updated successfully for this service.</value></data>
+  <data name="Msg_ServiceCreated" xml:space="preserve"><value>New service trade created successfully.</value></data>
+  <data name="Msg_CommissionUpdated" xml:space="preserve"><value>Platform commission rate updated and effective immediately.</value></data>
 </root>

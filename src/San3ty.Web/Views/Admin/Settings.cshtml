@@ -1,0 +1,177 @@
+@model San3ty.Application.ViewModels.Admin.PlatformSettingsVm
+@{
+    ViewData["Title"] = "إعدادات المنصة والخدمات";
+}
+
+<div class="space-y-8 max-w-6xl mx-auto">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900">إعدادات المنصة والخدمات (Catalog & Platform Settings)</h1>
+            <p class="text-slate-500 text-xs sm:text-sm font-semibold mt-1">تحديد أسعار الكشف والمعاينة الموحدة لكل تخصص، وتعديل نسبة عمولة المنصة (15%)، وإدارة كتالوج المهن.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-xl bg-orange-100 text-orange-900 text-xs font-black border border-orange-300">
+                @Model.Services.Count خدمات ومهن مسجلة
+            </span>
+        </div>
+    </div>
+
+    <!-- 1. Commission Setting Card -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+                <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-purple-600">percent</span>
+                    <span>نسبة عمولة المنصة القانونية (Platform Commission Rate)</span>
+                </h2>
+                <p class="text-xs text-slate-500 font-semibold mt-1">النسبة التي يقتطعها النظام آلياً من إجمالي كل فاتورة مكتملة لصالح تشغيل المنصة والضمان.</p>
+            </div>
+            <div class="bg-purple-50 border border-purple-200 px-4 py-2 rounded-2xl text-center shrink-0">
+                <div class="text-2xl font-black text-purple-700">@((Model.CurrentCommissionRate * 100).ToString("N0"))%</div>
+                <div class="text-[10px] font-bold text-slate-500">النسبة المطبقة حالياً</div>
+            </div>
+        </div>
+
+        <form asp-action="UpdateCommission" method="post" class="flex flex-col sm:flex-row items-end gap-4 max-w-xl">
+            @Html.AntiForgeryToken()
+            <div class="w-full">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">تعديل نسبة العمولة (كنسبة مئوية):</label>
+                <div class="relative">
+                    <input type="number" step="0.5" min="0" max="100" name="NewCommissionPercentage" value="@((Model.CurrentCommissionRate * 100).ToString("N0"))" required class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:border-purple-600 focus:ring-1 focus:ring-purple-600" />
+                    <span class="absolute left-3 top-2.5 text-slate-400 font-black text-sm">%</span>
+                </div>
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-black text-xs sm:text-sm shadow-sm transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">save</span>
+                <span>تحديث وتطبيق فوري</span>
+            </button>
+        </form>
+        <span class="text-[11px] font-bold text-slate-400 block -mt-2">تاريخ سريان النسبة الحالية: @Model.CommissionEffectiveFrom.ToLocalTime().ToString("yyyy/MM/dd - hh:mm tt")</span>
+    </div>
+
+    <!-- 2. Services Catalog & Standard Inspection Fee Table -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-orange-600">category</span>
+                    <span>كتالوج المهن ورسوم المعاينة القياسية الموحدة (Standard Inspection Fee)</span>
+                </h2>
+                <p class="text-xs text-slate-500 font-semibold mt-1">
+                    وفقاً لقاعدة النظام (REQ-8.6): يُطبق سعر الكشف الموحد تلقائياً على كافة الصنايعية في هذا التخصص ولا يملك الفني تعديله.
+                </p>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs sm:text-sm">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-black text-xs uppercase tracking-wider">
+                    <tr>
+                        <th class="py-3.5 px-6">المهنة / الخدمة</th>
+                        <th class="py-3.5 px-4">الاسم بالإنجليزية</th>
+                        <th class="py-3.5 px-4">الفنيين المسجلين</th>
+                        <th class="py-3.5 px-4">رسم المعاينة القياسي (ج.م)</th>
+                        <th class="py-3.5 px-4">الحالة</th>
+                        <th class="py-3.5 px-6 text-center">تحديث السعر</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-semibold text-slate-800">
+                    @foreach (var s in Model.Services)
+                    {
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-6">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0 border border-orange-200">
+                                        <span class="material-symbols-outlined text-xl">@s.IconName</span>
+                                    </div>
+                                    <div>
+                                        <span class="font-black text-slate-900 block text-sm">@s.NameAr</span>
+                                        <span class="text-[11px] text-slate-400 font-normal">معرف الخدمة #@s.Id</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-4 px-4 text-xs font-mono text-slate-500">
+                                @s.NameEn
+                            </td>
+                            <td class="py-4 px-4">
+                                <span class="font-black text-slate-900">@s.TechniciansCount</span> فني نشط
+                            </td>
+                            <td class="py-4 px-4">
+                                <span class="text-base font-black text-orange-600">@s.InspectionFee.ToString("N0")</span> <span class="text-xs text-slate-500 font-bold">ج.م</span>
+                            </td>
+                            <td class="py-4 px-4">
+                                @if (s.IsActive)
+                                {
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300">
+                                        مفعلة
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-200 text-slate-600">
+                                        معطلة
+                                    </span>
+                                }
+                            </td>
+                            <td class="py-4 px-6 text-center">
+                                <form asp-action="UpdateServiceFee" method="post" class="flex items-center justify-center gap-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="ServiceId" value="@s.Id" />
+                                    <input type="hidden" name="IsActive" value="@(s.IsActive ? "true" : "false")" />
+                                    <div class="relative w-28">
+                                        <input type="number" step="10" min="0" max="5000" name="InspectionFee" value="@s.InspectionFee.ToString("N0")" required class="w-full text-center py-1.5 px-2 rounded-xl border border-slate-300 text-xs font-black focus:border-orange-500 focus:ring-1 focus:ring-orange-500" />
+                                    </div>
+                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-orange-600 text-white font-bold text-xs transition-colors" title="حفظ السعر الجديد">
+                                        تعديل
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 3. Add New Service Form -->
+    <div class="bg-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg border border-slate-800 space-y-4">
+        <h2 class="text-base font-black text-orange-400 flex items-center gap-2">
+            <span class="material-symbols-outlined">add_circle</span>
+            <span>إضافة مهنة / تخصص جديد للكتالوج</span>
+        </h2>
+        <p class="text-xs text-slate-300 font-semibold">بمجرد إضافة الخدمة، ستصبح متاحة للتسجيل من قِبل الصنايعية والبحث من قِبل العملاء.</p>
+
+        <form asp-action="CreateService" method="post" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end pt-2">
+            @Html.AntiForgeryToken()
+
+            <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">اسم المهنة بالعربية:</label>
+                <input type="text" name="NameAr" required class="w-full py-2 px-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500" placeholder="مثال: تركيب غاز ودش" />
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">الاسم بالإنجليزية (Slug):</label>
+                <input type="text" name="NameEn" required class="w-full py-2 px-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500" placeholder="e.g. gas-installation" />
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">أيقونة Material Symbols:</label>
+                <input type="text" name="IconName" value="build" required class="w-full py-2 px-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500" placeholder="e.g. plumbing, bolt" />
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">سعر الكشف الموحد (ج.م):</label>
+                <input type="number" step="10" min="0" max="5000" name="InspectionFee" value="150" required class="w-full py-2 px-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500" />
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-4 flex justify-end pt-2">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-black text-xs sm:text-sm shadow-md transition-colors flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-sm">add</span>
+                    <span>حفظ وإدراج التخصص في قاعدة البيانات</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+

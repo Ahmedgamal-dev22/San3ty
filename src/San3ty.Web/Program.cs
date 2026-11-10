@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using San3ty.Application.Interfaces;
+using San3ty.Application.Interfaces.Admin;
 using San3ty.Application.Interfaces.Technicians;
 using San3ty.Application.Mapping;
 using San3ty.Infrastructure.Data;
@@ -50,6 +51,15 @@ builder.Services.AddScoped<IReviewService, TechnicianService>();
 builder.Services.AddScoped<ITechnicianProfileService, TechnicianService>();
 builder.Services.AddScoped<ITechnicianRegistrationService, TechnicianService>();
 builder.Services.AddScoped<ITechnicianMockService, TechnicianService>();
+
+// Admin Services (Segregated Interfaces - ISP)
+builder.Services.AddScoped<IAdminDashboardService, AdminService>();
+builder.Services.AddScoped<IAdminTechnicianService, AdminService>();
+builder.Services.AddScoped<IAdminComplaintService, AdminService>();
+builder.Services.AddScoped<IAdminFinancialService, AdminService>();
+builder.Services.AddScoped<IAdminUserService, AdminService>();
+builder.Services.AddScoped<IAdminSettingsService, AdminService>();
+
 builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();

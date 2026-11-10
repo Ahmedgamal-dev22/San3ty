@@ -5,7 +5,7 @@
 
 @section HeaderCenter {
     <!-- Demo Helper: Switch Mock Technician -->
-    <div class="hidden xl:flex items-center gap-2">
+    <div class="hidden lg:flex items-center gap-2">
         <div class="bg-slate-100 border border-slate-300 rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs">
             <span class="material-symbols-outlined text-slate-600 text-sm">switch_account</span>
             <span class="text-slate-700 font-bold">@Loc["Technician"]</span>
@@ -28,6 +28,15 @@
                 <span>@Loc["NewTechnician"]</span>
             </a>
         </div>
+
+        <!-- Admin Portal Quick Switcher (Testing & Demo) -->
+        <a asp-controller="Admin" asp-action="Dashboard" 
+           class="bg-slate-900 hover:bg-orange-600 text-white border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5 text-xs font-black shadow-sm transition-all group"
+           title="الانتقال إلى صفحات وبوابة الإدارة (تجربة)">
+            <span class="material-symbols-outlined text-orange-400 group-hover:text-white text-sm">shield_person</span>
+            <span>بوابة الأدمن (تجربة / Test)</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        </a>
     </div>
 }
 

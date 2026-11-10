@@ -1,0 +1,170 @@
+@model San3ty.Application.ViewModels.Admin.TechnicianVerificationDetailsVm
+@using San3ty.Domain.Enums
+@{
+    ViewData["Title"] = $"فحص ملف الفني: {Model.FullName}";
+}
+
+<div class="space-y-6 max-w-5xl mx-auto">
+    <!-- Back Button -->
+    <a asp-action="Technicians" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-orange-600 transition-colors">
+        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        <span>العودة لقائمة فحص الفنيين</span>
+    </a>
+
+    <!-- Technician Header Card -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+            <div class="w-20 h-20 rounded-2xl bg-orange-100 border-2 border-orange-200 flex items-center justify-center font-black text-2xl text-orange-700 shrink-0 overflow-hidden">
+                @if (!string.IsNullOrEmpty(Model.ProfilePhotoUrl))
+                {
+                    <img src="@Model.ProfilePhotoUrl" alt="@Model.FullName" class="w-full h-full object-cover" />
+                }
+                else
+                {
+                    <span>@Model.FullName.FirstOrDefault()</span>
+                }
+            </div>
+            <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-900">@Model.FullName</h1>
+                    <span class="px-3 py-1 rounded-full text-xs font-black border @(Model.VerificationStatus == VerificationStatus.Verified ? "bg-emerald-100 text-emerald-900 border-emerald-300" : (Model.VerificationStatus == VerificationStatus.Rejected ? "bg-red-100 text-red-900 border-red-300" : "bg-amber-100 text-amber-900 border-amber-300"))">
+                        @(Model.VerificationStatus == VerificationStatus.Verified ? "معتمد وموثق" : (Model.VerificationStatus == VerificationStatus.Rejected ? "مرفوض" : "بانتظار الفحص"))
+                    </span>
+                </div>
+                <div class="flex items-center gap-4 text-xs font-bold text-slate-500 mt-2 flex-wrap">
+                    <span class="text-orange-600 flex items-center gap-1"><span class="material-symbols-outlined text-sm">handyman</span> @Model.ServiceName</span>
+                    <span>الخبرة: @Model.YearsOfExperience سنوات</span>
+                    <span>الهاتف: @Model.PhoneNumber</span>
+                    <span>البريد: @Model.Email</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200 shrink-0">
+            <div class="text-center px-3 border-l border-slate-200">
+                <div class="text-lg font-black text-amber-600">★ @Model.AverageRating.ToString("F1")</div>
+                <div class="text-[10px] font-bold text-slate-400">التقييم العام</div>
+            </div>
+            <div class="text-center px-3">
+                <div class="text-lg font-black text-red-600">@Model.ViolationsCount</div>
+                <div class="text-[10px] font-bold text-slate-400">مخالفات مسجلة</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bio & Details -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+        <h2 class="text-sm font-black text-slate-900 flex items-center gap-2">
+            <span class="material-symbols-outlined text-orange-600">description</span>
+            <span>النبذة المهنية ومناطق التغطية</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed">
+            @(string.IsNullOrWhiteSpace(Model.Bio) ? "لا توجد نبذة مهنية مسجلة." : Model.Bio)
+        </p>
+
+        <div class="pt-3 border-t border-slate-100">
+            <span class="text-xs font-bold text-slate-500 block mb-2">مناطق التغطية الجغرافية:</span>
+            <div class="flex flex-wrap gap-2">
+                @if (Model.ServiceAreas.Any())
+                {
+                    foreach (var area in Model.ServiceAreas)
+                    {
+                        <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold border border-slate-200">
+                            @area
+                        </span>
+                    }
+                }
+                else
+                {
+                    <span class="text-xs text-slate-400">لم يتم تسجيل مناطق خدمة بعد.</span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Uploaded Documents Review -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+        <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                <span class="material-symbols-outlined text-blue-600">fact_check</span>
+                <span>المستندات والوثائق المرفوعة للمراجعة (@Model.Documents.Count)</span>
+            </h2>
+            <span class="text-xs font-bold text-slate-400">صورة البطاقة والفيش الجنائي</span>
+        </div>
+
+        @if (Model.Documents.Any())
+        {
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                @foreach (var doc in Model.Documents)
+                {
+                    <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 flex flex-col justify-between space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="font-black text-xs text-slate-900">
+                                @(doc.DocumentType == DocumentType.NationalId ? "بطاقة الرقم القومي (الوجهين)" : "الصورة الشخصية الرسمية")
+                            </span>
+                            <span class="text-[10px] font-black px-2 py-0.5 rounded-full border @(doc.ReviewStatus == DocReviewStatus.Accepted ? "bg-emerald-100 text-emerald-900 border-emerald-300" : (doc.ReviewStatus == DocReviewStatus.NeedsReupload ? "bg-red-100 text-red-900 border-red-300" : "bg-amber-100 text-amber-900 border-amber-300"))">
+                                @(doc.ReviewStatus == DocReviewStatus.Accepted ? "مقبول" : (doc.ReviewStatus == DocReviewStatus.NeedsReupload ? "مرفوض" : "قيد المراجعة"))
+                            </span>
+                        </div>
+
+                        <div class="bg-white border border-slate-200 rounded-xl p-3 text-center">
+                            @if (!string.IsNullOrEmpty(doc.FileUrl))
+                            {
+                                <a href="@doc.FileUrl" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-black text-blue-600 hover:text-blue-800">
+                                    <span class="material-symbols-outlined text-sm">open_in_new</span>
+                                    <span>فتح ومعاينة المستند بالكامل</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-xs text-slate-400 font-bold">ملف المستند قيد التحميل المكتمل</span>
+                            }
+                        </div>
+
+                        <div class="text-[11px] font-bold text-slate-400">
+                            تاريخ الرفع: @doc.UploadedAt.ToLocalTime().ToString("yyyy/MM/dd - hh:mm tt")
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="p-6 text-center text-slate-400 text-xs font-bold bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                لم يقم الفني برفع مستندات بعد.
+            </div>
+        }
+    </div>
+
+    <!-- Administrative Decision Form -->
+    <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-6 text-white shadow-md space-y-4">
+        <h2 class="text-base font-black flex items-center gap-2 text-orange-400">
+            <span class="material-symbols-outlined">gavel</span>
+            <span>اتخاذ القرار الإداري النهائي للتوثيق</span>
+        </h2>
+        <p class="text-xs text-slate-300 font-semibold">بناءً على فحص الوثائق والتأكد من مطابقة السجل الجنائي والتخصص، حدد القرار النهائي:</p>
+
+        <form asp-action="VerifyTechnician" method="post" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="TechnicianId" value="@Model.TechnicianId" />
+
+            <div>
+                <label class="block text-xs font-bold text-slate-300 mb-2">ملاحظات الفحص وسبب القرار:</label>
+                <textarea name="ReviewNote" rows="2" class="w-full rounded-xl bg-slate-800 border border-slate-600 text-white text-xs sm:text-sm p-3 focus:border-orange-500 focus:ring-1 focus:ring-orange-500" placeholder="اكتب ملاحظاتك للفني (مثال: تم التأكد من صحة البطاقة الجنائية / أو يرجى إعادة رفع صورة واضحة للوجه الخلفي للبطاقة)"></textarea>
+            </div>
+
+            <div class="flex items-center gap-3 pt-2">
+                <button type="submit" name="Decision" value="Approve" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-sm transition-colors flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-base">check_circle</span>
+                    <span>اعتماد وتوثيق الفني</span>
+                </button>
+
+                <button type="submit" name="Decision" value="Reject" class="px-6 py-2.5 rounded-xl bg-red-600/90 hover:bg-red-700 text-white font-black text-sm shadow-sm transition-colors flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-base">cancel</span>
+                    <span>رفض الطلب</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+

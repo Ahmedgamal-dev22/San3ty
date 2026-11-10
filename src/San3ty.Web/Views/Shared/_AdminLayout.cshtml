@@ -1,0 +1,81 @@
+@{
+    Layout = "_Layout";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+@section HeaderCenter {
+    <!-- Admin Portal Identifier Badge -->
+    <div class="hidden md:flex items-center gap-2">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-1.5 flex items-center gap-2 text-xs text-white shadow-xs">
+            <span class="material-symbols-outlined text-orange-400 text-sm">shield_person</span>
+            <span class="font-extrabold text-slate-100">@Loc["AdminPortal"]</span>
+            <span class="bg-orange-500/20 text-orange-300 border border-orange-500/30 text-[10px] font-black px-2 py-0.5 rounded-full">HQ Central</span>
+        </div>
+    </div>
+}
+
+@section HeaderRight {
+    <!-- Quick Portal Switcher to Technician Portal for Demo -->
+    <a asp-controller="Technician" asp-action="Dashboard" 
+       class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800 border border-slate-300 hover:bg-slate-300 transition-colors"
+       title="الانتقال إلى بوابة الفنيين">
+        <span class="material-symbols-outlined text-sm text-orange-600">swap_horiz</span>
+        <span>بوابة الفنيين</span>
+    </a>
+
+    <!-- System Admin Status Badge -->
+    <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-900">
+        <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+        <span class="text-xs font-black">مدير النظام</span>
+    </div>
+}
+
+@section SubNav {
+    <!-- Sub-navigation Tabs (Admin Central Portal) -->
+    <nav class="bg-white border-b-2 border-slate-200 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-2.5 text-xs sm:text-sm font-bold">
+                <a asp-controller="Admin" asp-action="Dashboard" 
+                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Dashboard" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
+                    <span class="material-symbols-outlined text-lg">dashboard</span>
+                    <span>@Loc["AdminDashboard"]</span>
+                </a>
+
+                <a asp-controller="Admin" asp-action="Technicians" 
+                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Technicians" || currentAction == "TechnicianDetails" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
+                    <span class="material-symbols-outlined text-lg">verified_user</span>
+                    <span>@Loc["TechnicianVerification"]</span>
+                </a>
+
+                <a asp-controller="Admin" asp-action="Complaints" 
+                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Complaints" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
+                    <span class="material-symbols-outlined text-lg">gavel</span>
+                    <span>@Loc["ComplaintsDisputes"]</span>
+                </a>
+
+                <a asp-controller="Admin" asp-action="Withdrawals" 
+                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Withdrawals" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
+                    <span class="material-symbols-outlined text-lg">payments</span>
+                    <span>@Loc["FinancialsWithdrawals"]</span>
+                </a>
+
+                <a asp-controller="Admin" asp-action="Users" 
+                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Users" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
+                    <span class="material-symbols-outlined text-lg">group</span>
+                    <span>@Loc["UsersManagement"]</span>
+                </a>
+
+                <a asp-controller="Admin" asp-action="Settings" 
+                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Settings" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
+                    <span class="material-symbols-outlined text-lg">tune</span>
+                    <span>@Loc["PlatformSettings"]</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+}
+
+@RenderBody()
+
+@await RenderSectionAsync("Scripts", required: false)
+

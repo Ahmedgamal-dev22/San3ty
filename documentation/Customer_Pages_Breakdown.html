@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>دليل صفحات وموديولات بوابة العميل - منصة صنعتي (San3ty)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@500;600&display=swap');
+
+  @page {
+    size: A4;
+    margin: 14mm 12mm 14mm 12mm;
+    @bottom-center {
+      content: "صفحة " counter(page) " من " counter(pages);
+      font-family: 'Cairo', sans-serif;
+      font-size: 8pt;
+      color: #64748b;
+    }
+    @bottom-left {
+      content: "منصة صنعتي (San3ty) — دليل صفحات وموديولات بوابة العميل";
+      font-family: 'Cairo', sans-serif;
+      font-size: 8pt;
+      color: #94a3b8;
+    }
+    @bottom-right {
+      content: "DEPI 2026 — .NET 8 MVC";
+      font-family: 'Fira Code', monospace;
+      font-size: 8pt;
+      color: #94a3b8;
+    }
+  }
+
+  body {
+    font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    font-size: 9pt;
+    line-height: 1.55;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+    direction: rtl;
+    background-color: #ffffff;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #c2410c 50%, #ea580c 100%);
+    color: #ffffff;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .header-titles h1 {
+    margin: 0;
+    font-size: 16pt;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+  }
+
+  .header-titles p {
+    margin: 4px 0 0 0;
+    font-size: 9pt;
+    color: #fed7aa;
+  }
+
+  .badges-group {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .badge {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 4px 9px;
+    border-radius: 9999px;
+    font-size: 7.5pt;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+
+  .summary-box {
+    background: #fffaf5;
+    border: 1px solid #fed7aa;
+    border-right: 4px solid #ea580c;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 8.5pt;
+    line-height: 1.6;
+  }
+
+  .summary-box strong {
+    color: #9a3412;
+  }
+
+  .page-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    page-break-inside: avoid;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  .page-card-header {
+    background: #f8fafc;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .page-title {
+    font-weight: 800;
+    font-size: 10.5pt;
+    color: #9a3412;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .page-meta {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .page-route {
+    background: #f1f5f9;
+    color: #0f766e;
+    font-family: 'Fira Code', monospace;
+    font-size: 7.5pt;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+    direction: ltr;
+  }
+
+  .page-stitch {
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 7.5pt;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid #bfdbfe;
+  }
+
+  .page-body {
+    padding: 9px 12px;
+  }
+
+  .section-row {
+    margin-bottom: 5px;
+    font-size: 8.5pt;
+  }
+
+  .label {
+    font-weight: 700;
+    color: #0f172a;
+    margin-left: 5px;
+  }
+
+  ul {
+    margin: 3px 0 5px 0;
+    padding-right: 18px;
+  }
+
+  li {
+    margin-bottom: 2px;
+  }
+
+  .en-tag {
+    font-family: 'Fira Code', monospace;
+    font-size: 7.5pt;
+    background: #f1f5f9;
+    color: #0369a1;
+    padding: 1px 4px;
+    border-radius: 3px;
+    border: 1px solid #e2e8f0;
+    display: inline-block;
+    direction: ltr;
+  }
+
+  .br-tag {
+    font-family: 'Fira Code', monospace;
+    font-size: 7.5pt;
+    background: #fef2f2;
+    color: #b91c1c;
+    padding: 1px 4px;
+    border-radius: 3px;
+    border: 1px solid #fecaca;
+    display: inline-block;
+  }
+
+  .team-assign-box {
+    margin-top: 5px;
+    padding: 5px 8px;
+    background: #f0fdf4;
+    border: 1px dashed #86efac;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 8pt;
+  }
+
+  .team-assign-label {
+    font-weight: 700;
+    color: #166534;
+  }
+
+  .team-assign-input {
+    color: #64748b;
+    border-bottom: 1px dotted #94a3b8;
+    min-width: 140px;
+    text-align: center;
+  }
+
+  .page-break {
+    page-break-after: always;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Header Cover -->
+  <div class="header">
+    <div class="header-titles">
+      <h1>منصة صنعتي (San3ty) — دليل صفحات وموديولات بوابة العميل</h1>
+      <p>توزيع مهام التطوير وتوصيف شاشات رحلة العميل (Customer Journey & Portal Specification)</p>
+    </div>
+    <div class="badges-group">
+      <span class="badge">14 صفحة وموديول</span>
+      <span class="badge">.NET 8 MVC</span>
+      <span class="badge">Stitch Reference</span>
+      <span class="badge">SRS v2.4</span>
+    </div>
+  </div>
+
+  <div class="summary-box">
+    <strong>ملخص رحلة العميل (Customer End-to-End Journey):</strong> تم حصر وتوصيف هذه الشاشات الـ 14 مباشرة من وثيقة المتطلبات الرسمية (SRS v2.4) ومواصفات الكلاسات (Classes Specs v1.4) وشاشات تصميم Stitch. تغطي الرحلة الدورة الكاملة: <strong>(1) الاستكشاف والبحث</strong> ← <strong>(2) طلب الحجز وتأكيد الموعد بالقفل المؤقت 10 دقائق</strong> ← <strong>(3) المتابعة الحية والتكلفة الإضافية</strong> ← <strong>(4) الفاتورة الرقمية وسداد المتبقي</strong> ← <strong>(5) الضمان والتقييم وفض الشكاوى</strong>.
+  </div>
+
+  <!-- Page 1 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">1. الصفحة الرئيسية واستعراض الخدمات (Landing & Catalog)</span>
+      <div class="page-meta">
+        <span class="page-route">Route: / or /Home/Index</span>
+        <span class="page-stitch">Stitch: _1</span>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلبات المغطاة:</span> <span class="en-tag">REQ-2.1, REQ-8.6</span> | <span class="label">الجهة:</span> العميل / الزائر
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>بانر رئيسي تفاعلي (Hero Banner) مع مربع بحث فوري عن الخدمات والمناطق السكنية.</li>
+          <li>شبكة كروت المهن الأساسية (سباكة، كهرباء، تكييف، نجارة) مع أيقونة كل مهنة وسعر الكشف الموحد الرسمي (<span class="en-tag">Standard Inspection Fee</span>).</li>
+          <li>شريط مميزات الثقة: فنيين موثقين ومعتمدين بهويات رسمية، ضمان معتمد 7 أيام، ودفع إلكتروني آمن.</li>
+          <li>كروت آراء وتقييمات حقيقية من عملاء سابقين، وإحصائيات سريعة عن عدد الخدمات المنفذة.</li>
+        </ul>
+      </div>
+      <div class="section-row">
+        <span class="label">قواعد العمل الحاكمة:</span>
+        <span class="br-tag">سعر الكشف موحد وإلزامي لكل تخصص يحدده الأدمن تلقائياً</span>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 2 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">2. البحث وتصفية الصنايعية (Search & Filter Technicians)</span>
+      <div class="page-meta">
+        <span class="page-route">Route: /Customer/Search</span>
+        <span class="page-stitch">Stitch: _9</span>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلبات المغطاة:</span> <span class="en-tag">REQ-2.1, REQ-2.2, REQ-8.1</span> | <span class="label">الفورم:</span> <span class="en-tag">method="get"</span>
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>شريط جانبي للفلاتر (Sidebar): التخصص المهني، المحافظة، الحي/المنطقة السكنية، سنوات الخبرة، الحد الأدنى للتقييم بالنجوم، والتوافر اليوم.</li>
+          <li>كروت نتائج البحث للفنيين: الاسم، صورة البروفايل، شارة التوثيق المعتمدة (<span class="en-tag">Verified Badge</span>)، متوسط التقييم التراكمي وعدد المراجعات، سنوات الخبرة، سعر الكشف الثابت، وزر "عرض البروفايل والحجز".</li>
+          <li>شريط ترقيم الصفحات (<span class="en-tag">Pagination</span>) مع الحفاظ على معايير الفلترة في الرابط.</li>
+        </ul>
+      </div>
+      <div class="section-row">
+        <span class="label">قواعد العمل الحاكمة:</span>
+        <span class="br-tag">استبعاد الفنيين المعلقين Pending أو الموقوفين Suspended تلقائياً من نتائج البحث</span>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 3 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">3. الملف الشخصي العام للصنايعي (Technician Public Profile)</span>
+      <div class="page-meta">
+        <span class="page-route">Route: /Customer/TechnicianProfile/{id}</span>
+        <span class="page-stitch">Stitch: _2</span>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلبات المغطاة:</span> <span class="en-tag">REQ-1.4, REQ-2.2, REQ-6.3</span> | <span class="label">الخصوصية:</span> بيانات عامة فقط
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>الرأس التعريفي: الصورة الشخصية المعتمدة، الاسم بالكامل، التخصص، سنوات الخبرة، وشارة الاعتماد الرسمي.</li>
+          <li>النبذة المهنية (Bio)، وقائمة المناطق والأحياء التي يغطيها الفني داخل محافظته (<span class="en-tag">Service Areas</span>).</li>
+          <li>كارت التسعير الشفاف: سعر الكشف والمعاينة الموحد المحدد من الإدارة، وتوضيح سياسة الضمان المعتمد.</li>
+          <li>تبويب التقييمات وآراء العملاء السابقة مع التقييم بالنجوم والتعليقات وتاريخ الخدمة.</li>
+          <li>زر إجرائي عائم وبارز: <strong>"احجز موعد كشف الآن"</strong> ينقل مباشرة لفورم الحجز.</li>
+        </ul>
+      </div>
+      <div class="section-row">
+        <span class="label">قواعد العمل الحاكمة:</span>
+        <span class="br-tag">فصل البيانات: حظر إظهار الرقم القومي أو المستندات الرسمية للعملاء نهائياً (Private Data)</span>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 4 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">4. نموذج طلب الحجز وتحديد الميعاد (Booking Request Form)</span>
+      <div class="page-meta">
+        <span class="page-route">Route: /Customer/Book/{technicianId}</span>
+        <span class="page-stitch">Stitch: _3</span>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلبات المغطاة:</span> <span class="en-tag">REQ-3.1, REQ-3.5, REQ-9.1</span> | <span class="label">النوع:</span> طلب جديد
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>تفاصيل العنوان الجغرافي للزيارة: المحافظة، الحي، اسم الشارع، رقم العمارة، والدور والشقة.</li>
+          <li>وصف تفصيلي دقيق للعطل أو المشكلة المنزلية المطلوب إصلاحها.</li>
+          <li>رفع مرفقات توضيحية اختيارية (صور أو فيديو للعطل) مع دعم التحليل الذكي لاقتراح التخصص.</li>
+          <li>اختيار اليوم المفضل للزيارة وتحديد الفترة الزمنية من الفترات الـ 3 المعتمدة:
+            <strong>صباحية (10 ص – 1 م)</strong>، <strong>بعد الظهر (2 م – 5 م)</strong>، أو <strong>مسائية (6 م – 9 م)</strong>.
+          </li>
+          <li>ملخص مالي مبدئي يوضح قيمة مبلغ جدية الحجز (سعر الكشف) وتنبيه القفل المؤقت 10 دقائق.</li>
+        </ul>
+      </div>
+      <div class="section-row">
+        <span class="label">قواعد العمل الحاكمة:</span>
+        <span class="br-tag">منع الحجز المزدوج: تفعيل آلية القفل المؤقت (Soft Lock) للموعد بمجرد الانتقال لشاشة الدفع</span>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- Page 5 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">5. سداد جدية الحجز والقفل المؤقت (Deposit & Soft-Lock Checkout)</span>
+      <div class="page-meta">
+        <span class="page-route">Route: /Customer/Checkout/{bookingId}</span>
+        <span class="page-stitch">Stitch: _4</span>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلبات المغطاة:</span> <span class="en-tag">REQ-3.5, REQ-5.1, REQ-5.2, REQ-5.3</span> | <span class="label">المدة:</span> 10 دقائق
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li><strong>عداد تنازلي بارز (Countdown Timer):</strong> يوضح مهلة الـ 10 دقائق المتبقية قبل تحرير قفل الموعد.</li>
+          <li>كارت تفاصيل العملية: اسم الفني، التخصص، موعد وفترة الزيارة، ومبلغ تأكيد الحجز المطلوب سداده.</li>
+          <li>واجهة الدفع الإلكتروني الآمن (محاكاة بطاقة بنكية): الاسم على البطاقة، رقم الكارت، تاريخ الانتهاء، ورمز CVC.</li>
+          <li>تنويه سياسة الاسترداد: يُسترد كامل المبلغ في حال إلغاء الطلب قبل الموعد بـ 24 ساعة.</li>
+          <li>زر <strong>"تأكيد وسداد مبلغ جدية الحجز"</strong> مع مؤشر تحميل آمن.</li>
+        </ul>
+      </div>
+      <div class="section-row">
+        <span class="label">قواعد العمل الحاكمة:</span>
+        <span class="br-tag">لا يُرسل طلب الحجز لصندوق الفني إلا بعد نجاح سداد العربون بالكامل (Online Payment Only)</span>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 6 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">6. متابعة حالة الحجز والتنفيذ الحي (Live Booking Tracking)</span>
+      <div class="page-meta">
+        <span class="page-route">Route: /Customer/BookingDetails/{id}</span>
+        <span class="page-stitch">Stitch: _5</span>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلبات المغطاة:</span> <span class="en-tag">REQ-3.3, REQ-3.4, REQ-5.8, REQ-5.9</span> | <span class="label">الحالة:</span> حية ومتغيرة
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>شريط مسار دورة حياة الحجز المرئي (Stepper):
+            <span class="en-tag">Pending</span> ← <span class="en-tag">Accepted</span> ← <span class="en-tag">Confirmed</span> ← <span class="en-tag">InProgress</span> ← <span class="en-tag">Completed</span>.
+          </li>
+          <li>بيانات الصنايعي للتواصل الهاتفي: الاسم، رقم المحمول، وصورة الفني للتحقق عند وصوله للمنزل.</li>
+          <li>تفاصيل الموعد النهائي المؤكد بعد الاتصال الهاتفي، مع إظهار أي اقتراح لتغيير الموعد من الفني.</li>
+          <li>زر <strong>"إلغاء الحجز"</strong> مع نافذة تحذيرية تعرض بوضوح المبلغ المسترد والمخصوم بحسب توقيت الـ 24 ساعة.</li>
+        </ul>
+      </div>
+      <div class="section-row">
+        <span class="label">قواعد العمل الحاكمة:</span>
+        <span class="br-tag">الإلغاء قبل 24 ساعة = استرداد 100% | الإلغاء بأقل من 24 ساعة = خصم 50% كغرامة إلغاء متأخر</span>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 7 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">7. اعتماد التكلفة الإضافية المستجدة (Approve Extra Cost)</span>
+      <div class="page-meta">
+        <span class="page-route">Route: /Customer/ExtraCost/{bookingId}</span>
+        <span class="page-stitch">Stitch: _26</span>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلبات المغطاة:</span> <span class="en-tag">REQ-4.5, REQ-4.6</span> | <span class="label">التنفيذ:</span> أثناء المعاينة في الموقع
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>تنبيه عاجل للعميل: الفني طلب موافقتك على تكلفة عطل إضافي تم اكتشافه أثناء المعاينة.</li>
+          <li>بيانات الطلب: التوصيف الفني للعطل الجديد، وصورة فوتوغرافية واضحة للمشكلة التقطها الفني بالموقع.</li>
+          <li>قيمة المبلغ الإضافي المطلوب سداده بالمصري.</li>
+          <li>أزرار القرار: <strong>"موافقة وسداد فوري إلكترونياً"</strong> (للبدء في الإصلاح) أو <strong>"رفض الطلب"</strong> (للاكتفاء بالكشف والإصلاح المتفق عليه مسبقاً دون أي مصاريف إضافية).</li>
+        </ul>
+      </div>
+      <div class="section-row">
+        <span class="label">قواعد العمل الحاكمة:</span>
+        <span class="br-tag">لا يبدأ الفني في العمل الإضافي إلا بعد موافقة العميل وسداده الفوري إلكترونياً</span>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 8 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">8. الفاتورة الرقمية وسداد المتبقي (Digital Invoice & Settlement)</span>
+      <div class="page-meta">
+        <span class="page-route">Route: /Customer/Invoice/{bookingId}</span>
+        <span class="page-stitch">Stitch: _6</span>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلبات المغطاة:</span> <span class="en-tag">REQ-4.1, REQ-4.2, REQ-4.3, REQ-4.4</span> | <span class="label">الدفع:</span> تسوية نهائية
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>جدول الفاتورة الإلكترونية المفصلة:
+            رسوم الكشف الموحدة، مصنعية الإصلاح، بنود قطع الغيار المشتراة بأسعارها، والتكاليف الإضافية إن وُجدت.
+          </li>
+          <li>ملخص التسوية المحاسبية:
+            <strong>إجمالي الفاتورة</strong> مطروحاً منه <strong>العربون المسدد مسبقاً</strong> = <strong>المبلغ المتبقي المطلوب دفعه</strong>.
+          </li>
+          <li>ملاحظات الفني والتقرير التقني للعمل المنجز.</li>
+          <li>زر سداد المبلغ المتبقي عبر بوابة الدفع الإلكتروني، وتنويه ببدء سريان الضمان فور إتمام العملية.</li>
+        </ul>
+      </div>
+      <div class="section-row">
+        <span class="label">قواعد العمل الحاكمة:</span>
+        <span class="br-tag">لا يتحول الحجز إلى Completed ولا يبدأ الضمان إلا بعد نجاح سداد المتبقي إلكترونياً</span>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- Page 9 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">9. تقييم الصنايعي وإبداء الرأي (Rate & Review Technician)</span>
+      <div class="page-meta">
+        <span class="page-route">Route: /Customer/RateBooking/{bookingId}</span>
+        <span class="page-stitch">Stitch: Post-Service</span>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلبات المغطاة:</span> <span class="en-tag">REQ-6.3</span> | <span class="label">الشرط:</span> بعد اكتمال الخدمة والسداد
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>محدد التقييم بالنجوم التفاعلي (Star Rating من 1 إلى 5 نجوم).</li>
+          <li>حقل نصي لكتابة تقييم ورأي العميل بالتفصيل عن جودة الصيانة، التزام الفني بالموعد، ونظافة المكان بعد العمل.</li>
+          <li>مؤشرات سريعة بنقرة واحدة (أخلاق عالية، دقة في الميعاد، مصنعية ممتازة، سعر عادل).</li>
+          <li>زر إرسال التقييم ليتم حسابه تلقائياً في متوسط تقييم الفني ونشره على بروفايله العام.</li>
+        </ul>
+      </div>
+      <div class="section-row">
+        <span class="label">قواعد العمل الحاكمة:</span>
+        <span class="br-tag">التقييم متاح فقط للحجوزات المكتملة Completed لمنع التقييمات المزيفة أو الكيدية</span>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 10 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">10. تقديم طلب ضمان مجاني (Warranty Request)</span>
+      <div class="page-meta">
+        <span class="page-route">Route: /Customer/WarrantyRequest/{invoiceItemId}</span>
+        <span class="page-stitch">Stitch: _24</span>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلبات المغطاة:</span> <span class="en-tag">REQ-6.1, REQ-6.2</span> | <span class="label">المدة:</span> 7 أيام من الاكتمال
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>عرض بيانات الحجز الأصلي ورقم الفاتورة والبند المحدد المطلوب تطبيق الضمان عليه.</li>
+          <li>عداد الأيام المتبقية في مدة الضمان القانونية (7 أيام من تاريخ تحول الحجز لـ Completed).</li>
+          <li>حقل كتابة تفاصيل المشكلة التي تكررت في نفس البند، وإمكانية رفع صور/فيديو للمعاينة.</li>
+          <li>رقم هاتف العميل للتنسيق وتحديد موعد إعادة الزيارة المجانية.</li>
+          <li>زر <strong>"إرسال طلب الصيانة بالضمان"</strong> دون أي تكاليف جديدة على العميل.</li>
+        </ul>
+      </div>
+      <div class="section-row">
+        <span class="label">قواعد العمل الحاكمة:</span>
+        <span class="br-tag">الضمان يرتبط ببند محدد في الفاتورة، وأي عطل مختلف يعتبر طلباً جديداً بتكلفة مستقلة</span>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 11 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">11. تقديم شكوى رسمية ونزاع (Submit Complaint & Dispute)</span>
+      <div class="page-meta">
+        <span class="page-route">Route: /Customer/FileComplaint/{bookingId}</span>
+        <span class="page-stitch">Stitch: _10</span>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلبات المغطاة:</span> <span class="en-tag">REQ-6.4, REQ-8.5</span> | <span class="label">الجهة الحاكمة:</span> إدارة المنصة
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>قائمة اختيار تصنيف الشكوى: (سوء مصنعية، عدم التزام بالموعد، سوء سلوك، خلاف في الأسعار، تلفيات).</li>
+          <li>مربع كتابة الوقائع وتفاصيل النزاع بالتفصيل مع رقم تليفون للمتابعة.</li>
+          <li>رفع المستندات والإثباتات (صور أو مقطع فيديو يوثق المشكلة).</li>
+          <li>إشعار توضيحي صريح: الشكوى تُرفع مباشرة لإدارة المنصة، والقرار يعود للمسؤول منفرداً.</li>
+          <li>زر إرسال الشكوى وتوليد رقم تتبع رسمي للنزاع.</li>
+        </ul>
+      </div>
+      <div class="section-row">
+        <span class="label">قواعد العمل الحاكمة:</span>
+        <span class="br-tag">حذف اقتراح الحلول من العميل؛ القرار النهائي في الشكاوى يعود للأدمن وحده</span>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 12 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">12. سجل حجوزاتي وطلبات الصيانة (My Bookings Archive)</span>
+      <div class="page-meta">
+        <span class="page-route">Route: /Customer/MyBookings</span>
+        <span class="page-stitch">Stitch: _11</span>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلبات المغطاة:</span> <span class="en-tag">REQ-3.4, REQ-4.2, REQ-6.1</span> | <span class="label">النوع:</span> أرشيف شخصي
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>تبويبات سريعة للتصنيف: <strong>الطلبات النشطة الحالية</strong>، <strong>الطلبات المكتملة السابقة</strong>، و<strong>الملغاة</strong>.</li>
+          <li>كارت مختصر لكل حجز: رقم الطلب (#ORD)، اسم الفني والتخصص، تاريخ الحجز، الإجمالي، وشارة الحالة الملونة.</li>
+          <li>أزرار تفاعلية سريعة حسب حالة الطلب: (متابعة الطلب، عرض الفاتورة، تقديم طلب ضمان، تقييم الفني، أو تقديم شكوى).</li>
+        </ul>
+      </div>
+      <div class="section-row">
+        <span class="label">قواعد العمل الحاكمة:</span>
+        <span class="br-tag">الاحتفاظ بسجل دائم وكامل لكافة الحجوزات والفواتير السابقة لأغراض التدقيق المحاسبي</span>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 13 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">13. الحساب الشخصي والعناوين (Profile & Saved Addresses)</span>
+      <div class="page-meta">
+        <span class="page-route">Route: /Customer/Profile</span>
+        <span class="page-stitch">Stitch: _12</span>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلبات المغطاة:</span> <span class="en-tag">REQ-1.1, REQ-1.5, REQ-6.4</span> | <span class="label">البيانات:</span> سكنية وشخصية
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>البيانات الشخصية الأساسية: الاسم بالكامل، رقم الهاتف المحمول، والبريد الإلكتروني الموثق بـ OTP.</li>
+          <li>إدارة العناوين السكنية المحفوظة: إضافة عنوان جديد أو تعديل العنوان الحالي (المحافظة، الحي، الشارع، تفاصيل الشقة).</li>
+          <li>تفضيلات الحساب: لغة واجهة الاستخدام (العربية / الإنجليزية)، وتاريخ الموافقة على الشروط والأحكام.</li>
+          <li>زر حفظ التعديلات مع تطبيق الحماية من الـ Over-Posting.</li>
+        </ul>
+      </div>
+      <div class="section-row">
+        <span class="label">قواعد العمل الحاكمة:</span>
+        <span class="br-tag">البريد الإلكتروني إجباري وموثق برمز OTP، وتأكيد الموافقة على الشروط قبل أول حجز</span>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 14 -->
+  <div class="page-card">
+    <div class="page-card-header">
+      <span class="page-title">14. المساعد الذكي وتشخيص الأعطال بالصور (AI Support & Vision)</span>
+      <div class="page-meta">
+        <span class="page-route">Route: /Customer/Assistant or Widget</span>
+        <span class="page-stitch">Stitch: chatbot_widget_1 & 2</span>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="section-row">
+        <span class="label">المتطلبات المغطاة:</span> <span class="en-tag">REQ-9.1, REQ-9.2</span> | <span class="label">التقنية:</span> External Vision & LLM APIs
+      </div>
+      <div class="section-row">
+        <span class="label">عناصر الشاشة والمحتوى:</span>
+        <ul>
+          <li>نافذة محادثة آلية تفاعلية (Chatbot Widget) تجيب فورياً على استفسارات العملاء وتوجههم في خطوات الحجز.</li>
+          <li>أداة فحص الصور الذكية: العميل يرفع صورة لعطل غير مفهوم (مثل تسريب مياه أو مشكلة كهرباء)، ويحللها الذكاء الاصطناعي ليقترح التخصص المهني المناسب فوراً.</li>
+          <li>إمكانية الانتقال المباشر بضغطة زر من اقتراح الذكاء الاصطناعي إلى قائمة الفنيين المتخصصين في هذا العطل.</li>
+        </ul>
+      </div>
+      <div class="section-row">
+        <span class="label">قواعد العمل الحاكمة:</span>
+        <span class="br-tag">الاعتماد على واجهات برمجة خارجية (APIs)، واقتراح التخصص اختياري مع حرية التعديل للعميل</span>
+      </div>
+      <div class="team-assign-box">
+        <span class="team-assign-label">مسؤول التطوير (Developer Assigned):</span>
+        <span class="team-assign-input">............................................................</span>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

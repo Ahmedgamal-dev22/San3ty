@@ -267,4 +267,20 @@
   <data name="Msg_AreaDeleted" xml:space="preserve"><value>تم حذف منطقة التغطية.</value></data>
   <data name="Msg_TechRegistered" xml:space="preserve"><value>تم تسجيل الفني &apos;{0}&apos; بنجاح وحفظه في قاعدة البيانات والتبديل إليه!</value></data>
   <data name="Msg_TechRegisterFailed" xml:space="preserve"><value>تعذر تسجيل الفني، تأكد من التخصص.</value></data>
+  <data name="AdminPortal" xml:space="preserve"><value>بوابة الإدارة المركزية</value></data>
+  <data name="AdminDashboard" xml:space="preserve"><value>لوحة التحكم المركزية</value></data>
+  <data name="TechnicianVerification" xml:space="preserve"><value>فحص واعتماد الفنيين</value></data>
+  <data name="ComplaintsDisputes" xml:space="preserve"><value>إدارة الشكاوى والنزاعات</value></data>
+  <data name="FinancialsWithdrawals" xml:space="preserve"><value>الماليات وطلبات السحب</value></data>
+  <data name="UsersManagement" xml:space="preserve"><value>إدارة الحسابات والمستخدمين</value></data>
+  <data name="PlatformSettings" xml:space="preserve"><value>إعدادات المنصة والخدمات</value></data>
+  <data name="Msg_TechVerified" xml:space="preserve"><value>تم اعتماد وتوثيق الفني بنجاح، وأصبح حسابه متاحاً للعملاء.</value></data>
+  <data name="Msg_TechRejected" xml:space="preserve"><value>تم رفض طلب الفني وإشعاره بضرورة إعادة رفع المستندات.</value></data>
+  <data name="Msg_ComplaintResolved" xml:space="preserve"><value>تم فض الشكوى واعتماد القرار الإداري بنجاح.</value></data>
+  <data name="Msg_WithdrawalApproved" xml:space="preserve"><value>تمت الموافقة على طلب السحب وصرف المبلغ للفني وتوليد المعاملة المالية.</value></data>
+  <data name="Msg_WithdrawalRejected" xml:space="preserve"><value>تم رفض طلب السحب وإخطار الفني بالسبب.</value></data>
+  <data name="Msg_UserStatusChanged" xml:space="preserve"><value>تم تعديل حالة الحساب الإدارية بنجاح.</value></data>
+  <data name="Msg_ServiceFeeUpdated" xml:space="preserve"><value>تم تعديل سعر المعاينة القياسي الموحد للخدمة بنجاح.</value></data>
+  <data name="Msg_ServiceCreated" xml:space="preserve"><value>تم إضافة الخدمة والتخصص الجديد بنجاح.</value></data>
+  <data name="Msg_CommissionUpdated" xml:space="preserve"><value>تم تحديث نسبة عمولة المنصة بنجاح وتفعيلها من الآن.</value></data>
 </root>

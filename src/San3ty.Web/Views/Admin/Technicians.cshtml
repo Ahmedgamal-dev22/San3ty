@@ -1,0 +1,166 @@
+@model San3ty.Application.ViewModels.Admin.AdminTechnicianListVm
+@using San3ty.Domain.Enums
+@{
+    ViewData["Title"] = "فحص واعتماد الفنيين";
+    var selectedStatus = Model.SelectedStatus;
+}
+
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900">فحص واعتماد الفنيين (Technician Verification)</h1>
+            <p class="text-slate-500 text-xs sm:text-sm font-semibold mt-1">مراجعة ملفات الصنايعية الجدد والتحقق من الهوية والفيش الجنائي قبل إتاحتهم للعملاء في البحث.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">إجمالي الفنيين في القائمة:</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-900 text-xs font-black">@Model.Technicians.Count</span>
+        </div>
+    </div>
+
+    <!-- Status Filter Tabs -->
+    <div class="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1">
+        <a asp-action="Technicians" asp-route-status="" 
+           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(!selectedStatus.HasValue ? "bg-slate-900 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-300")">
+            <span>كافة الفنيين</span>
+        </a>
+
+        <a asp-action="Technicians" asp-route-status="@VerificationStatus.Pending" 
+           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == VerificationStatus.Pending ? "bg-amber-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-amber-50 border border-slate-300")">
+            <span>قيد المراجعة</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == VerificationStatus.Pending ? "bg-amber-800 text-amber-100" : "bg-amber-100 text-amber-900")">@Model.PendingCount</span>
+        </a>
+
+        <a asp-action="Technicians" asp-route-status="@VerificationStatus.Verified" 
+           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == VerificationStatus.Verified ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-emerald-50 border border-slate-300")">
+            <span>معتمد وموثق</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == VerificationStatus.Verified ? "bg-emerald-800 text-emerald-100" : "bg-emerald-100 text-emerald-900")">@Model.VerifiedCount</span>
+        </a>
+
+        <a asp-action="Technicians" asp-route-status="@VerificationStatus.Rejected" 
+           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == VerificationStatus.Rejected ? "bg-red-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-red-50 border border-slate-300")">
+            <span>مرفوض</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == VerificationStatus.Rejected ? "bg-red-800 text-red-100" : "bg-red-100 text-red-900")">@Model.RejectedCount</span>
+        </a>
+    </div>
+
+    <!-- Technicians Table -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        @if (Model.Technicians.Any())
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full text-right text-xs sm:text-sm">
+                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-black text-xs uppercase tracking-wider">
+                        <tr>
+                            <th class="py-3.5 px-4">الفني والمهنة</th>
+                            <th class="py-3.5 px-4">بيانات التواصل</th>
+                            <th class="py-3.5 px-4">الخبرة</th>
+                            <th class="py-3.5 px-4">المستندات</th>
+                            <th class="py-3.5 px-4">حالة التوثيق</th>
+                            <th class="py-3.5 px-4">تاريخ التسجيل</th>
+                            <th class="py-3.5 px-4 text-center">الإجراء الإداري</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-semibold text-slate-800">
+                        @foreach (var tech in Model.Technicians)
+                        {
+                            var statusBadge = tech.VerificationStatus switch
+                            {
+                                VerificationStatus.Verified => "bg-emerald-100 text-emerald-900 border-emerald-300",
+                                VerificationStatus.Rejected => "bg-red-100 text-red-900 border-red-300",
+                                _ => "bg-amber-100 text-amber-900 border-amber-300 animate-pulse"
+                            };
+
+                            var statusText = tech.VerificationStatus switch
+                            {
+                                VerificationStatus.Verified => "معتمد نشط",
+                                VerificationStatus.Rejected => "مرفوض",
+                                _ => "بانتظار الفحص"
+                            };
+
+                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center font-black text-sm shrink-0 border border-orange-200">
+                                            @tech.FullName.FirstOrDefault()
+                                        </div>
+                                        <div>
+                                            <a asp-action="TechnicianDetails" asp-route-id="@tech.TechnicianId" class="font-black text-slate-900 hover:text-orange-600 transition-colors">
+                                                @tech.FullName
+                                            </a>
+                                            <span class="block text-xs font-bold text-orange-600 mt-0.5">@tech.ServiceName</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="text-xs">
+                                        <div class="font-bold text-slate-900">@tech.PhoneNumber</div>
+                                        <div class="text-slate-400 font-normal">@tech.Email</div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="font-black text-slate-900">@tech.YearsOfExperience</span> سنوات
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
+                                        <span class="material-symbols-outlined text-sm">attach_file</span>
+                                        <span>@tech.DocumentsCount ملفات</span>
+                                    </span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="inline-block px-3 py-1 rounded-full text-xs font-black border @statusBadge">
+                                        @statusText
+                                    </span>
+                                </td>
+                                <td class="py-4 px-4 text-xs text-slate-500 font-normal">
+                                    @tech.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd")
+                                </td>
+                                <td class="py-4 px-4 text-center">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <a asp-action="TechnicianDetails" asp-route-id="@tech.TechnicianId" 
+                                           class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors"
+                                           title="فحص المستندات بالتفصيل">
+                                            فحص
+                                        </a>
+
+                                        @if (tech.VerificationStatus == VerificationStatus.Pending)
+                                        {
+                                            <form asp-action="VerifyTechnician" method="post" class="inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="TechnicianId" value="@tech.TechnicianId" />
+                                                <input type="hidden" name="Decision" value="Approve" />
+                                                <input type="hidden" name="ReviewNote" value="تم فحص المستندات والاعتماد المباشر" />
+                                                <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition-colors" title="اعتماد فوري">
+                                                    اعتماد
+                                                </button>
+                                            </form>
+
+                                            <form asp-action="VerifyTechnician" method="post" class="inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="TechnicianId" value="@tech.TechnicianId" />
+                                                <input type="hidden" name="Decision" value="Reject" />
+                                                <input type="hidden" name="ReviewNote" value="المستندات غير واضحة يرجى إعادة الرفع" />
+                                                <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-900 border border-red-300 text-xs font-black transition-colors" title="رفض الطلب">
+                                                    رفض
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="p-12 text-center">
+                <span class="material-symbols-outlined text-5xl text-slate-300 mb-2">person_off</span>
+                <h3 class="text-base font-black text-slate-700">لا يوجد فنيين مطابقين لهذا الفلتر</h3>
+                <p class="text-xs text-slate-400 font-semibold mt-1">اختر تبويباً آخر أو راجع حالة الفنيين لاحقاً.</p>
+            </div>
+        }
+    </div>
+</div>
+
