@@ -1,11 +1,16 @@
 using System.Globalization;
+using FluentValidation;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using San3ty.Application.Interfaces;
 using San3ty.Application.Interfaces.Admin;
+using San3ty.Application.Interfaces.Customer;
+using San3ty.Application.Interfaces.Repositories;
 using San3ty.Application.Interfaces.Technicians;
 using San3ty.Application.Mapping;
+using San3ty.Application.Validators.Technician;
 using San3ty.Infrastructure.Data;
+using San3ty.Infrastructure.Repositories;
 using San3ty.Infrastructure.Services;
 using San3ty.Web.Resources;
 
@@ -27,7 +32,7 @@ builder.Services.AddControllersWithViews()
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
-    if (!string.IsNullOrEmpty(connectionString))
+    if (!args.Contains("--inmemory") && !string.IsNullOrEmpty(connectionString))
     {
         options.UseSqlServer(connectionString, sql =>
             sql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName));
@@ -40,6 +45,15 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // AutoMapper
 builder.Services.AddAutoMapper(typeof(TechnicianMappingProfile).Assembly);
+
+// FluentValidation (Validators registration)
+builder.Services.AddValidatorsFromAssemblyContaining<CreateTechnicianValidator>();
+
+// Repositories (Repository Pattern - PDF Chapter 3)
+builder.Services.AddScoped<ITechnicianRepository, TechnicianRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IBookingRepository, BookingRepository>();
+builder.Services.AddScoped<IInvoiceRepository, InvoiceRepository>();
 
 // Application Services (Segregated Interfaces - ISP)
 builder.Services.AddScoped<ITechnicianDashboardService, TechnicianService>();
@@ -59,6 +73,14 @@ builder.Services.AddScoped<IAdminComplaintService, AdminService>();
 builder.Services.AddScoped<IAdminFinancialService, AdminService>();
 builder.Services.AddScoped<IAdminUserService, AdminService>();
 builder.Services.AddScoped<IAdminSettingsService, AdminService>();
+
+// Customer Services (Segregated Interfaces - ISP)
+builder.Services.AddScoped<ICustomerCatalogService, CustomerService>();
+builder.Services.AddScoped<ICustomerBookingService, CustomerService>();
+builder.Services.AddScoped<ICustomerInvoiceService, CustomerService>();
+builder.Services.AddScoped<ICustomerSupportService, CustomerService>();
+builder.Services.AddScoped<ICustomerProfileService, CustomerService>();
+builder.Services.AddScoped<ICustomerMockService, CustomerService>();
 
 builder.Services.AddHttpContextAccessor();
 
@@ -99,6 +121,13 @@ using (var scope = app.Services.CreateScope())
             logger.LogError(innerEx, "Failed to initialize database.");
         }
     }
+}
+
+// Optional Command-line Test Execution for End-to-End Verification
+if (args.Contains("--test-workflow"))
+{
+    await San3ty.Web.TestWorkflowRunner.RunAsync(app.Services);
+    return;
 }
 
 // Configure the HTTP request pipeline.

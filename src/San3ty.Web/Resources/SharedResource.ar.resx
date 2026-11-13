@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:element name="root" msdata:IsDataSet="true">
@@ -267,4 +267,240 @@
   <data name="Msg_AreaDeleted" xml:space="preserve"><value>تم حذف منطقة التغطية.</value></data>
   <data name="Msg_TechRegistered" xml:space="preserve"><value>تم تسجيل الفني &apos;{0}&apos; بنجاح وحفظه في قاعدة البيانات والتبديل إليه!</value></data>
   <data name="Msg_TechRegisterFailed" xml:space="preserve"><value>تعذر تسجيل الفني، تأكد من التخصص.</value></data>
+  <data name="DemoCustomer" xml:space="preserve"><value>العميل التجريبي:</value></data>
+  <data name="TechnicianPortal" xml:space="preserve"><value>بوابة الفني</value></data>
+  <data name="AdminPortal" xml:space="preserve"><value>بوابة الأدمن</value></data>
+  <data name="GoToTechnicianPortal" xml:space="preserve"><value>الانتقال إلى بوابة الفنيين</value></data>
+  <data name="GoToAdminPortal" xml:space="preserve"><value>الانتقال إلى بوابة الإدارة المركزية</value></data>
+  <data name="AIAssistantAction" xml:space="preserve"><value>تشخيص العطل بالذكاء الاصطناعي</value></data>
+  <data name="MyBookingsShort" xml:space="preserve"><value>حجوزاتي</value></data>
+  <data name="MyAccountShort" xml:space="preserve"><value>حسابي</value></data>
+  <data name="HomeNav" xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="FindTechnicianNav" xml:space="preserve"><value>البحث عن فني</value></data>
+  <data name="MyBookingsNav" xml:space="preserve"><value>طلباتي وحجوزاتي</value></data>
+  <data name="AIAssistantNav" xml:space="preserve"><value>المساعد الذكي (AI)</value></data>
+  <data name="ProfileNav" xml:space="preserve"><value>حسابي والعناوين</value></data>
+  <data name="CustomerHomeTitle" xml:space="preserve"><value>صنعتي | خدمات الصيانة المنزلية الموثوقة</value></data>
+  <data name="HeroBadge" xml:space="preserve"><value>منصة الصيانة المنزلية الأولى المعتمدة بضمان 7 أيام</value></data>
+  <data name="HeroHeading" xml:space="preserve"><value>أشطر الصنايعية في مصر،</value></data>
+  <data name="HeroHeadingSub" xml:space="preserve"><value>على بعد ضغطة واحدة من باب بيتك</value></data>
+  <data name="HeroDesc" xml:space="preserve"><value>فحص أمني معتمد للفنيين، كشف بتسعيرة واضحة بدون مبالغة، وضمان شامل 7 أيام على جميع قطع الغيار وأعمال الصيانة.</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>ما هي المشكلة أو الخدمة التي تبحث عنها؟ (مثال: سباكة، تسريب، صيانة تكييف...)</value></data>
+  <data name="SearchNowBtn" xml:space="preserve"><value>ابحث الآن</value></data>
+  <data name="Feature_VerifiedTechs" xml:space="preserve"><value>فنيين معتمدين ومفحوصين</value></data>
+  <data name="Feature_Warranty7Days" xml:space="preserve"><value>ضمان 7 أيام معتمد</value></data>
+  <data name="Feature_FairPricing" xml:space="preserve"><value>تسعير عادل ومحدد مسبقاً</value></data>
+  <data name="Feature_Support247" xml:space="preserve"><value>دعم فني ووساطة إدارة 24/7</value></data>
+  <data name="AiBannerExclusive" xml:space="preserve"><value>ميزة ذكية وحصرية</value></data>
+  <data name="AiBannerHeading" xml:space="preserve"><value>مش عارف تحدد سبب العطل؟ صور وسيب الباقي للذكاء الاصطناعي!</value></data>
+  <data name="AiBannerDesc" xml:space="preserve"><value>ارفع صورة العطل أو التسريب وسيقوم المساعد الذكي بتشخيص المشكلة واقتراح الخدمة المناسبة وفنيين متخصصين.</value></data>
+  <data name="TryAiBtn" xml:space="preserve"><value>جرب المساعد الذكي الآن</value></data>
+  <data name="BrowseCategoriesTitle" xml:space="preserve"><value>تصفح الخدمات حسب التخصص</value></data>
+  <data name="BrowseCategoriesSub" xml:space="preserve"><value>اختر التخصص المطلوب لاستعراض الفنيين المتاحين بالقرب منك</value></data>
+  <data name="ViewAllServices" xml:space="preserve"><value>عرض كل الخدمات</value></data>
+  <data name="AvailableTechsCount" xml:space="preserve"><value>فني متاحين الآن</value></data>
+  <data name="StartsFromFee" xml:space="preserve"><value>تبدأ من</value></data>
+  <data name="TopRatedTechsTitle" xml:space="preserve"><value>أعلى الفنيين تقييماً هذا الأسبوع</value></data>
+  <data name="TopRatedTechsSub" xml:space="preserve"><value>فنيين معتمدين حاصلين على أعلى تقييمات من عملاء حقيقيين</value></data>
+  <data name="YearsExperience" xml:space="preserve"><value>سنوات خبرة</value></data>
+  <data name="InspectionDepositFee" xml:space="preserve"><value>عربون الكشف المعتمد:</value></data>
+  <data name="ViewProfileBtn" xml:space="preserve"><value>الملف الشخصي</value></data>
+  <data name="BookNowBtn" xml:space="preserve"><value>احجز الآن</value></data>
+  <data name="HowItWorksTag" xml:space="preserve"><value>خطوات بسيطة ومضمونة</value></data>
+  <data name="HowItWorksTitle" xml:space="preserve"><value>كيف تطلب خدمتك مع صنعتي؟</value></data>
+  <data name="Step1Title" xml:space="preserve"><value>اختر الفني أو الموعد</value></data>
+  <data name="Step1Desc" xml:space="preserve"><value>ابحث عن الفني الأنسب لتخصصك ومنطقتك، أو ارفع صورة المشكلة للذكاء الاصطناعي.</value></data>
+  <data name="Step2Title" xml:space="preserve"><value>سداد عربون الكشف</value></data>
+  <data name="Step2Desc" xml:space="preserve"><value>ادفع عربون الكشف عبر البطاقة أو فوري لتأكيد حجز الموعد وتثبيته فوراً في جدول الفني.</value></data>
+  <data name="Step3Title" xml:space="preserve"><value>الكشف والإصلاح</value></data>
+  <data name="Step3Desc" xml:space="preserve"><value>يصل الفني في موعده، يفحص العطل ويحدد التكلفة بدقة. لا يتم أي عمل إضافي إلا بموافقتك.</value></data>
+  <data name="Step4Title" xml:space="preserve"><value>ضمان 7 أيام وسداد الفاتورة</value></data>
+  <data name="Step4Desc" xml:space="preserve"><value>تسدد باقي الحساب إلكترونياً وتستلم فاتورة معتمدة بضمان 7 أيام كاملة لأي تكرار للعطل.</value></data>
+  <data name="SearchDirectoryTitle" xml:space="preserve"><value>دليل الفنيين المعتمدين</value></data>
+  <data name="SearchDirectorySub" xml:space="preserve"><value>تصفح الفنيين المتاحين طبقاً لمنطقتك وتخصص الصيانة المطلوب مع تقييمات موثقة</value></data>
+  <data name="MatchingTechsCount" xml:space="preserve"><value>فني مطابق لبحثك</value></data>
+  <data name="SearchKeywordLabel" xml:space="preserve"><value>كلمة البحث</value></data>
+  <data name="SearchKeywordPlaceholder" xml:space="preserve"><value>اسم الفني أو التخصص...</value></data>
+  <data name="SpecialtyLabel" xml:space="preserve"><value>التخصص</value></data>
+  <data name="AllSpecialties" xml:space="preserve"><value>جميع التخصصات</value></data>
+  <data name="MinRatingLabel" xml:space="preserve"><value>الحد الأدنى للتقييم</value></data>
+  <data name="AnyRating" xml:space="preserve"><value>أي تقييم</value></data>
+  <data name="StarsAndAbove" xml:space="preserve"><value>نجوم وأعلى</value></data>
+  <data name="AvailableTodayOnly" xml:space="preserve"><value>المتاحين اليوم فقط</value></data>
+  <data name="FilterResultsBtn" xml:space="preserve"><value>تطبيق التصفية</value></data>
+  <data name="ClearFiltersBtn" xml:space="preserve"><value>إعادة ضبط</value></data>
+  <data name="NoTechniciansFound" xml:space="preserve"><value>لم نجد فنيين مطابقين لمعايير بحثك</value></data>
+  <data name="NoTechniciansSub" xml:space="preserve"><value>جرّب تغيير المنطقة أو التخصص للوصول إلى فنيين متاحين</value></data>
+  <data name="TechProfileTitle" xml:space="preserve"><value>الملف التعريفي للفني</value></data>
+  <data name="VerifiedBadge" xml:space="preserve"><value>فني معتمد ومفحوص أمنياً</value></data>
+  <data name="JobsCompleted" xml:space="preserve"><value>عملية صيانة مكتملة</value></data>
+  <data name="CustomerReviews" xml:space="preserve"><value>تقييم عملاء</value></data>
+  <data name="CoverageAreas" xml:space="preserve"><value>المناطق المشمولة بالخدمة</value></data>
+  <data name="BioAndExperience" xml:space="preserve"><value>نبذة وسنوات الخبرة</value></data>
+  <data name="InspectionFeeNotice" xml:space="preserve"><value>رسوم المعاينة والكشف القياسية:</value></data>
+  <data name="InspectionFeeDisclaimer" xml:space="preserve"><value>تُخصم لاحقاً من إجمالي الفاتورة النهائية حال الاتفاق على الإصلاح.</value></data>
+  <data name="DirectBookPrompt" xml:space="preserve"><value>حجز موعد زيارة منزلية</value></data>
+  <data name="BookAppointmentTitle" xml:space="preserve"><value>حجز زيارة صيانة منزلية</value></data>
+  <data name="StepSelectDateTime" xml:space="preserve"><value>١. اختيار موعد الزيارة</value></data>
+  <data name="StepAddress" xml:space="preserve"><value>٢. عنوان الزيارة وموقع الإصلاح</value></data>
+  <data name="StepProblemDetails" xml:space="preserve"><value>٣. تفاصيل العطل والصور</value></data>
+  <data name="TimeSlot" xml:space="preserve"><value>الفترة الزمنية المناسبة</value></data>
+  <data name="SelectGovernorate" xml:space="preserve"><value>المحافظة</value></data>
+  <data name="SelectDistrict" xml:space="preserve"><value>الحي أو المنطقة</value></data>
+  <data name="StreetAddress" xml:space="preserve"><value>العنوان بالتفصيل ورقم المبنى والشقة</value></data>
+  <data name="ProblemPlaceholder" xml:space="preserve"><value>اشرح ما تلاحظه (صوت غريب، تسريب مياه، انقطاع كهرباء...)</value></data>
+  <data name="UploadFaultPhoto" xml:space="preserve"><value>إرفاق صورة العطل (اختياري)</value></data>
+  <data name="ProceedToCheckout" xml:space="preserve"><value>المتابعة لسداد عربون الكشف</value></data>
+  <data name="DepositGuaranteeNotice" xml:space="preserve"><value>عربون الكشف مضمون بالكامل ويُخصم من إجمالي الفاتورة</value></data>
+  <data name="CheckoutTitle" xml:space="preserve"><value>تأكيد الحجز وسداد عربون الكشف</value></data>
+  <data name="BookingSummary" xml:space="preserve"><value>ملخص تفاصيل الحجز</value></data>
+  <data name="TechnicianName" xml:space="preserve"><value>الفني المسؤول</value></data>
+  <data name="ScheduledTime" xml:space="preserve"><value>الموعد المحدد</value></data>
+  <data name="DepositAmountDue" xml:space="preserve"><value>قيمة عربون الكشف المطلوب:</value></data>
+  <data name="PaymentMethod" xml:space="preserve"><value>اختر وسيلة الدفع</value></data>
+  <data name="VodafoneCash" xml:space="preserve"><value>فودافون كاش ومحافظ المحمول</value></data>
+  <data name="CreditDebitCard" xml:space="preserve"><value>بطاقة بنكية (فيزا / ماستركارد / ميزة)</value></data>
+  <data name="FawryPay" xml:space="preserve"><value>فوري والدفع النقدي بمنافذ الدفع</value></data>
+  <data name="PayAndConfirmBtn" xml:space="preserve"><value>تأكيد الحجز والدفع الفوري</value></data>
+  <data name="PaymentSecureNotice" xml:space="preserve"><value>عمليات الدفع مشفرة ومؤمنة بالكامل 100%</value></data>
+  <data name="MyBookingsTitle" xml:space="preserve"><value>طلباتي وحجوزاتي</value></data>
+  <data name="AllBookings" xml:space="preserve"><value>جميع الطلبات</value></data>
+  <data name="ActiveBookings" xml:space="preserve"><value>الطلبات الجارية</value></data>
+  <data name="CompletedBookings" xml:space="preserve"><value>المكتملة</value></data>
+  <data name="CancelledBookings" xml:space="preserve"><value>الملغاة</value></data>
+  <data name="BookingStatus" xml:space="preserve"><value>حالة الطلب</value></data>
+  <data name="ViewDetailsBtn" xml:space="preserve"><value>عرض التفاصيل والمتابعة</value></data>
+  <data name="BookFirstService" xml:space="preserve"><value>احجز أول خدمة صيانة منزلية الآن</value></data>
+  <data name="LiveTrackingTitle" xml:space="preserve"><value>خطوات تنفيذ الطلب المباشرة</value></data>
+  <data name="StepPending" xml:space="preserve"><value>تم استلام الطلب وتأكيد العربون</value></data>
+  <data name="StepConfirmed" xml:space="preserve"><value>تم قبول الطلب وتأكيد الزيارة من الفني</value></data>
+  <data name="StepOnTheWay" xml:space="preserve"><value>الفني في الطريق إليك الآن</value></data>
+  <data name="StepInspection" xml:space="preserve"><value>الفني وصل وبدء الكشف والمعاينة</value></data>
+  <data name="StepInService" xml:space="preserve"><value>جاري تنفيذ أعمال الصيانة والإصلاح</value></data>
+  <data name="StepCompleted" xml:space="preserve"><value>تم إنجاز الصيانة وإصدار الفاتورة</value></data>
+  <data name="CancelBookingBtn" xml:space="preserve"><value>إلغاء الطلب</value></data>
+  <data name="ViewInvoiceBtn" xml:space="preserve"><value>عرض الفاتورة والضمان</value></data>
+  <data name="ExtraCostNotice" xml:space="preserve"><value>يوجد طلب تكاليف إضافية بانتظار موافقتك</value></data>
+  <data name="ReviewExtraCostBtn" xml:space="preserve"><value>مراجعة واعتماد التكلفة الإضافية</value></data>
+  <data name="FileComplaintBtn" xml:space="preserve"><value>تقديم شكوى للإدارة</value></data>
+  <data name="RateTechnicianBtn" xml:space="preserve"><value>تقييم تجربة الخدمة</value></data>
+  <data name="CustomerInvoiceTitle" xml:space="preserve"><value>فاتورة الصيانة الرسمية والضمان</value></data>
+  <data name="InvoiceNumber" xml:space="preserve"><value>رقم الفاتورة</value></data>
+  <data name="InvoiceDate" xml:space="preserve"><value>تاريخ الإصدار</value></data>
+  <data name="ItemDescription" xml:space="preserve"><value>بيان البند أو قطعة الغيار</value></data>
+  <data name="ItemAmount" xml:space="preserve"><value>القيمة</value></data>
+  <data name="PaidDeposit" xml:space="preserve"><value>عربون الكشف المسدد مسبقاً</value></data>
+  <data name="TotalRemainingPaid" xml:space="preserve"><value>المبلغ المتبقي المسدد</value></data>
+  <data name="WarrantyStatusTitle" xml:space="preserve"><value>حالة الضمان المعتمد</value></data>
+  <data name="WarrantyUntil" xml:space="preserve"><value>ساري حتى</value></data>
+  <data name="RequestWarrantyBtn" xml:space="preserve"><value>طلب إصلاح ضمن الضمان</value></data>
+  <data name="DownloadPdfInvoice" xml:space="preserve"><value>تحميل الفاتورة PDF</value></data>
+  <data name="ExtraCostTitle" xml:space="preserve"><value>مراجعة طلب تكلفة إضافية</value></data>
+  <data name="ExtraCostReason" xml:space="preserve"><value>سبب التكلفة الإضافية (قطع غيار أو أعطال مكتشفة)</value></data>
+  <data name="ExtraCostAmount" xml:space="preserve"><value>المبلغ الإضافي المطلوب</value></data>
+  <data name="ApproveAndPayBtn" xml:space="preserve"><value>موافقة وسداد المبلغ</value></data>
+  <data name="RejectExtraCostBtn" xml:space="preserve"><value>رفض التكلفة الإضافية</value></data>
+  <data name="WarrantyRequestTitle" xml:space="preserve"><value>طلب صيانة ضمن الضمان المعتمد</value></data>
+  <data name="WarrantyNotice" xml:space="preserve"><value>الضمان يغطي إعادة الفحص والإصلاح مجاناً لأي عطل متكرر خلال 7 أيام</value></data>
+  <data name="DescribeRecurringIssue" xml:space="preserve"><value>اوصف العطل المتكرر أو المشكلة الحالية</value></data>
+  <data name="SubmitWarrantyBtn" xml:space="preserve"><value>إرسال طلب الضمان</value></data>
+  <data name="ComplaintTitle" xml:space="preserve"><value>تقديم شكوى أو نزاع على الطلب</value></data>
+  <data name="ComplaintSub" xml:space="preserve"><value>فريق جودة صنعتي يتدخل فوراً للتحقيق وحل أي مشكلة وضمان حقوقك</value></data>
+  <data name="ComplaintReason" xml:space="preserve"><value>موضوع الشكوى</value></data>
+  <data name="ComplaintDetails" xml:space="preserve"><value>تفاصيل الشكوى</value></data>
+  <data name="SubmitComplaintBtn" xml:space="preserve"><value>إرسال الشكوى للإدارة</value></data>
+  <data name="RateBookingTitle" xml:space="preserve"><value>تقييم أداء الفني وجودة الخدمة</value></data>
+  <data name="RatingPrompt" xml:space="preserve"><value>كيف كانت تجربتك مع الفني وجودة الإصلاح؟</value></data>
+  <data name="FeedbackComments" xml:space="preserve"><value>ملاحظات إضافية (اختياري)</value></data>
+  <data name="SubmitRatingBtn" xml:space="preserve"><value>إرسال التقييم</value></data>
+  <data name="PersonalDetails" xml:space="preserve"><value>البيانات الشخصية</value></data>
+  <data name="CustomerFullName" xml:space="preserve"><value>الاسم بالكامل</value></data>
+  <data name="PhoneNumber" xml:space="preserve"><value>رقم الهاتف</value></data>
+  <data name="EmailAddress" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="SavedAddresses" xml:space="preserve"><value>عناويني المسجلة</value></data>
+  <data name="AddNewAddress" xml:space="preserve"><value>إضافة عنوان جديد</value></data>
+  <data name="SaveProfileBtn" xml:space="preserve"><value>حفظ التعديلات</value></data>
+  <data name="AssistantTitle" xml:space="preserve"><value>المساعد الذكي لتشخيص الأعطال</value></data>
+  <data name="AssistantSub" xml:space="preserve"><value>اسأل أو ارفع صورة لمشكلتك، وسيقوم الذكاء الاصطناعي بتحديد العطل وتوجيهك</value></data>
+  <data name="ChatPlaceholder" xml:space="preserve"><value>اكتب مشكلتك هنا بالتفصيل...</value></data>
+  <data name="SendBtn" xml:space="preserve"><value>إرسال</value></data>
+  <data name="UploadPhotoBtn" xml:space="preserve"><value>إرفاق صورة</value></data>
+  <data name="UpcomingSlots" xml:space="preserve"><value>مواعيد قادمة</value></data>
+  <data name="GeneralCoverage" xml:space="preserve"><value>تغطية عامة لجميع أحياء المحافظة</value></data>
+  <data name="QuantityLabel" xml:space="preserve"><value>الكمية</value></data>
+  <data name="UnitPriceLabel" xml:space="preserve"><value>سعر الوحدة</value></data>
+  <data name="ExtraCostPhotoLabel" xml:space="preserve"><value>صورة القطعة التالفة / فاتورة الشراء:</value></data>
+  <data name="ExtraCostImageAlt" xml:space="preserve"><value>صورة التكلفة الإضافية</value></data>
+  <data name="TransparencyPolicyTitle" xml:space="preserve"><value>سياسة الشفافية في صنعتي (REQ-4.2):</value></data>
+  <data name="TransparencyPolicyDesc" xml:space="preserve"><value>لا يحق للفني فرض أي مصاريف أو شراء قطع غيار دون موافقتك المسبقة. في حال رفضك، سيقتصر الحساب على كشف ومعاينة العطل فقط ولن يتم احتساب هذا المبلغ.</value></data>
+  <data name="ConfirmRejectExtraCost" xml:space="preserve"><value>هل أنت متأكد من رفض التكلفة الإضافية؟</value></data>
+  <data name="ConfirmApproveExtraCost" xml:space="preserve"><value>تأكيد الموافقة وسداد التكلفة الإضافية؟</value></data>
+  <data name="ExtraCostAlreadyResponded" xml:space="preserve"><value>تم الرد على هذا الطلب مسبقاً</value></data>
+  <data name="WarrantyRequestHeader" xml:space="preserve"><value>طلب معاينة وإصلاح مجاني بموجب الضمان</value></data>
+  <data name="WarrantyBadge7Days" xml:space="preserve"><value>ضمان 7 أيام معتمد (REQ-5.6)</value></data>
+  <data name="WarrantyGuaranteeDesc" xml:space="preserve"><value>في حال عودة نفس العطل خلال فترة الضمان (7 أيام)، تتكفل منصة صنعتي بإلزام الفني بالحضور مجاناً وإصلاح العطل.</value></data>
+  <data name="CoveredItem" xml:space="preserve"><value>البند المشمول بالضمان</value></data>
+  <data name="AssignedTechnician" xml:space="preserve"><value>الفني المنفذ</value></data>
+  <data name="RemainingWarrantyPeriod" xml:space="preserve"><value>المدة المتبقية لصلاحية الضمان</value></data>
+  <data name="DaysRemaining" xml:space="preserve"><value>أيام متبقية</value></data>
+  <data name="RecurringIssueLabel" xml:space="preserve"><value>وصف المشكلة التي تكررت بالتفصيل</value></data>
+  <data name="RecurringIssuePlaceholder" xml:space="preserve"><value>مثال: بعد مغادرة الفني بيومين عاد تسريب المياه من نفس المحبس الذي تم تغييره...</value></data>
+  <data name="PhotoProofLabel" xml:space="preserve"><value>رابط صورة المشكلة الحالية (اختياري)</value></data>
+  <data name="PhotoProofPlaceholder" xml:space="preserve"><value>رابط صورة لتوضيح العطل الحالي...</value></data>
+  <data name="SubmitWarrantyClaimBtn" xml:space="preserve"><value>تأكيد إرسال طلب تفعيل الضمان</value></data>
+  <data name="CustomerRightsProtectionBadge" xml:space="preserve"><value>حماية حقوق العميل (REQ-6.1)</value></data>
+  <data name="FileComplaintHeader" xml:space="preserve"><value>تقديم شكوى أو نزاع لإدارة صنعتي</value></data>
+  <data name="FileComplaintSubDesc" xml:space="preserve"><value>تأخذ إدارة صنعتي شكاوى العملاء بمنتهى الجدية وتوفر تدخلاً فورياً لحماية حقوقك وتعويضك إن لزم.</value></data>
+  <data name="BookingInfoLabel" xml:space="preserve"><value>بيانات الحجز</value></data>
+  <data name="ComplaintAgainstTech" xml:space="preserve"><value>الفني المشكو في حقه</value></data>
+  <data name="ComplaintCategoryLabel" xml:space="preserve"><value>نوع أو تصنيف الشكوى</value></data>
+  <data name="ComplaintTypeDelay" xml:space="preserve"><value>تأخير غير مبرر وعدم الالتزام بالموعد</value></data>
+  <data name="ComplaintTypeOvercharge" xml:space="preserve"><value>مغالاة أو فرض تكاليف غير متفق عليها</value></data>
+  <data name="ComplaintTypeBehavior" xml:space="preserve"><value>سوء سلوك أو تعامل غير لائق</value></data>
+  <data name="ComplaintTypePoorQuality" xml:space="preserve"><value>جودة إصلاح رديئة أو تلف أجزاء أخرى</value></data>
+  <data name="ComplaintTypeNoShow" xml:space="preserve"><value>عدم حضور الفني نهائياً (No-Show)</value></data>
+  <data name="ContactPhoneLabel" xml:space="preserve"><value>رقم هاتف للتواصل من فريق الدعم الفني والإدارة</value></data>
+  <data name="ComplaintDetailsLabel" xml:space="preserve"><value>تفاصيل ما حدث بالضبط</value></data>
+  <data name="ComplaintDetailsPlaceholder" xml:space="preserve"><value>يرجى كتابة تفاصيل الواقعة بدقة لمساعدة فريق التحقيق...</value></data>
+  <data name="ProofAttachmentsLabel" xml:space="preserve"><value>روابط صور أو مستندات داعمة (اختياري)</value></data>
+  <data name="ProofAttachmentsPlaceholder" xml:space="preserve"><value>روابط صور إثبات...</value></data>
+  <data name="EscalateComplaintBtn" xml:space="preserve"><value>تصعيد الشكوى لإدارة المنصة للتحقيق الفوري</value></data>
+  <data name="RateExperienceHeader" xml:space="preserve"><value>كيف كانت تجربتك مع {0}؟</value></data>
+  <data name="RateExperienceSub" xml:space="preserve"><value>تقييمك الصادق يساهم في مساعدة مجتمع صنعتي وتكريم الفنيين الملتزمين.</value></data>
+  <data name="SelectOverallRating" xml:space="preserve"><value>اختر التقييم العام:</value></data>
+  <data name="RateDetailedComment" xml:space="preserve"><value>اكتب رأيك بالتفصيل عن جودة العمل وسرعة الإنجاز (اختياري)</value></data>
+  <data name="RateCommentPlaceholder" xml:space="preserve"><value>مثال: فني محترم جداً، ملتزم بمواعيده، قام بتصليح العطل بدقة وبدون أي هدر في قطع الغيار...</value></data>
+  <data name="SubmitRatingAndPublishBtn" xml:space="preserve"><value>إرسال التقييم ونشره</value></data>
+  <data name="ProfileHeaderDesc" xml:space="preserve"><value>تعديل بياناتك الشخصية وحفظ عناوينك لتسريع عملية حجز الصيانة</value></data>
+  <data name="PrimaryPhone" xml:space="preserve"><value>رقم الهاتف الأساسي</value></data>
+  <data name="StreetAndBuilding" xml:space="preserve"><value>تفاصيل الشارع ورقم العمارة</value></data>
+  <data name="SavedAddressBook" xml:space="preserve"><value>دفتر العناوين المحفوظة</value></data>
+  <data name="NoSavedAddresses" xml:space="preserve"><value>لا توجد عناوين إضافية مسجلة.</value></data>
+  <data name="DefaultBadge" xml:space="preserve"><value>الرئيسي</value></data>
+  <data name="ConfirmDeleteAddress" xml:space="preserve"><value>حذف هذا العنوان؟</value></data>
+  <data name="AddressTitlePlaceholder" xml:space="preserve"><value>تسمية العنوان (المنزل، العمل، شقة الوالدة...)</value></data>
+  <data name="DistrictPlaceholder" xml:space="preserve"><value>الحي...</value></data>
+  <data name="StreetDetailsPlaceholder" xml:space="preserve"><value>الشارع ورقم العمارة...</value></data>
+  <data name="AddToAddressBookBtn" xml:space="preserve"><value>إضافة للدفتر</value></data>
+  <data name="AiComputerVisionBadge" xml:space="preserve"><value>فحص ذكي للرؤية الحاسوبية (Computer Vision AI)</value></data>
+  <data name="AssistantBannerTitle" xml:space="preserve"><value>المساعد الذكي لتشخيص الأعطال المنزلية</value></data>
+  <data name="AssistantBannerDesc" xml:space="preserve"><value>مش متأكد إيه سبب العطل أو مين الصنايعي اللي تحتاجه؟ صور مكان المشكلة وسيب الذكاء الاصطناعي يحللها، يحدد التخصص، يقدّر التكلفة، ويديك نصائح أمان عاجلة.</value></data>
+  <data name="InspectionDataTitle" xml:space="preserve"><value>بيانات الفحص والتشخيص</value></data>
+  <data name="ImageUrlOrSampleLabel" xml:space="preserve"><value>رابط صورة العطل أو اختر من الحالات الشائعة:</value></data>
+  <data name="ImageUrlPlaceholder" xml:space="preserve"><value>رابط صورة مكان العطل...</value></data>
+  <data name="QuickSamples" xml:space="preserve"><value>حالات تجريبية سريعة:</value></data>
+  <data name="SampleLeak" xml:space="preserve"><value>💧 تسريب مياه بالحمام</value></data>
+  <data name="SampleBreaker" xml:space="preserve"><value>⚡ شورت سيركت بقاطع الكهرباء</value></data>
+  <data name="SampleAc" xml:space="preserve"><value>❄️ عطل تبريد تكييف</value></data>
+  <data name="DescWhatYouSeeLabel" xml:space="preserve"><value>وصف ما تراه أو تسمعه (أصوات، روائح، تسريب):</value></data>
+  <data name="DescWhatYouSeePlaceholder" xml:space="preserve"><value>اشرح المشكلة باختصار...</value></data>
+  <data name="StartDiagnosisBtn" xml:space="preserve"><value>بدء الفحص والتشخيص الذكي فوراً</value></data>
+  <data name="SmartDiagnosisResult" xml:space="preserve"><value>نتيجة الفحص الذكي</value></data>
+  <data name="DiagnosisAccuracy" xml:space="preserve"><value>دقة التشخيص: 96%</value></data>
+  <data name="AiAnalysisTitle" xml:space="preserve"><value>تحليل الذكاء الاصطناعي للمشكلة:</value></data>
+  <data name="RecommendedSpecialty" xml:space="preserve"><value>التخصص الفني المناسب:</value></data>
+  <data name="ExpectedCostEstimate" xml:space="preserve"><value>تقدير التكلفة المتوقعة (إصلاح + قطع):</value></data>
+  <data name="UrgentSafetyTips" xml:space="preserve"><value>إجراءات أمان عاجلة يجب اتباعها الآن لحين وصول الفني:</value></data>
+  <data name="ReadyToBookPrompt" xml:space="preserve"><value>جاهز لحجز فني متخصص لحل هذه المشكلة؟</value></data>
+  <data name="BrowseTechsForSpecialty" xml:space="preserve"><value>استعراض الفنيين المتاحين لـ</value></data>
 </root>

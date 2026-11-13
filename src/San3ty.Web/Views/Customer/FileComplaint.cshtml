@@ -1,0 +1,81 @@
+﻿@model San3ty.Application.ViewModels.Customer.SubmitComplaintViewModel
+@{
+    ViewData["Title"] = $"{Loc["ComplaintTitle"]} | #{Model.OrderNumber}";
+}
+
+<div class="max-w-xl mx-auto space-y-8 pb-20">
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+        <a asp-controller="Customer" asp-action="Index" class="hover:text-emerald-700">@Loc["HomeNav"]</a>
+        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+        <a asp-controller="Customer" asp-action="BookingDetails" asp-route-id="@Model.BookingId" class="hover:text-emerald-700">#@Model.OrderNumber</a>
+        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+        <span class="text-slate-900">@Loc["ComplaintTitle"]</span>
+    </div>
+
+    <!-- Main Card -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">
+        <div class="space-y-1">
+            <span class="text-xs font-black text-rose-700 bg-rose-50 px-3 py-1 rounded-full border border-rose-200 inline-block">
+                @Loc["CustomerRightsProtectionBadge"]
+            </span>
+            <h1 class="text-2xl font-black text-slate-900">@Loc["FileComplaintHeader"]</h1>
+            <p class="text-xs text-slate-500 font-bold">
+                @Loc["FileComplaintSubDesc"]
+            </p>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs font-bold text-slate-700 space-y-1">
+            <span class="text-slate-400 block text-[11px]">@Loc["BookingInfoLabel"]:</span>
+            <span class="text-slate-900 font-black block">@Loc["OrderNumber"] #@Model.OrderNumber</span>
+            <span class="text-slate-600 block">@Loc["ComplaintAgainstTech"]: @Model.TechnicianName</span>
+        </div>
+
+        <!-- Form -->
+        <form asp-controller="Customer" asp-action="FileComplaint" method="post" class="space-y-5">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="BookingId" />
+            <input type="hidden" asp-for="OrderNumber" />
+            <input type="hidden" asp-for="TechnicianName" />
+
+            <div asp-validation-summary="ModelOnly" class="text-rose-600 text-xs font-bold bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
+
+            <div class="space-y-1">
+                <label asp-for="ComplaintType" class="text-xs font-black text-slate-700 block">@Loc["ComplaintCategoryLabel"]</label>
+                <select asp-for="ComplaintType" class="w-full px-3.5 py-2.5 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none">
+                    <option value="تأخير غير مبرر وعدم الالتزام بالموعد">@Loc["ComplaintTypeDelay"]</option>
+                    <option value="مغالاة أو فرض تكاليف غير متفق عليها">@Loc["ComplaintTypeOvercharge"]</option>
+                    <option value="سوء سلوك أو تعامل غير لائق">@Loc["ComplaintTypeBehavior"]</option>
+                    <option value="جودة إصلاح رديئة أو تلف أجزاء أخرى">@Loc["ComplaintTypePoorQuality"]</option>
+                    <option value="عدم حضور الفني نهائياً (No-Show)">@Loc["ComplaintTypeNoShow"]</option>
+                </select>
+                <span asp-validation-for="ComplaintType" class="text-rose-600 text-[10px] font-bold"></span>
+            </div>
+
+            <div class="space-y-1">
+                <label asp-for="ContactPhone" class="text-xs font-black text-slate-700 block">@Loc["ContactPhoneLabel"]</label>
+                <input asp-for="ContactPhone" placeholder="01xxxxxxxxx" 
+                       class="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none" />
+                <span asp-validation-for="ContactPhone" class="text-rose-600 text-[10px] font-bold"></span>
+            </div>
+
+            <div class="space-y-1">
+                <label asp-for="Details" class="text-xs font-black text-slate-700 block">@Loc["ComplaintDetailsLabel"]</label>
+                <textarea asp-for="Details" rows="4" placeholder="@Loc["ComplaintDetailsPlaceholder"]" 
+                          class="w-full px-3.5 py-2.5 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none"></textarea>
+                <span asp-validation-for="Details" class="text-rose-600 text-[10px] font-bold"></span>
+            </div>
+
+            <div class="space-y-1">
+                <label asp-for="AttachmentUrls" class="text-xs font-black text-slate-700 block">@Loc["ProofAttachmentsLabel"]</label>
+                <input asp-for="AttachmentUrls" placeholder="@Loc["ProofAttachmentsPlaceholder"]" 
+                       class="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none" />
+            </div>
+
+            <button type="submit" class="w-full py-3.5 bg-rose-600 hover:bg-rose-700 text-white font-black text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-base">flag</span>
+                <span>@Loc["EscalateComplaintBtn"]</span>
+            </button>
+        </form>
+    </div>
+</div>

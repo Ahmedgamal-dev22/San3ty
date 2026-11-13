@@ -1,4 +1,4 @@
-@model San3ty.Application.ViewModels.Admin.AdminUserListVm
+﻿@model San3ty.Application.ViewModels.Admin.AdminUserListViewModel
 @using San3ty.Domain.Enums
 @{
     ViewData["Title"] = "إدارة الحسابات وتجميد المستخدمين";
@@ -27,6 +27,9 @@
     <!-- Search & Filter Bar -->
     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs">
         <form asp-action="Users" method="get" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <input type="hidden" name="sortBy" value="@Model.SortBy" />
+            <input type="hidden" name="isAscending" value="@(Model.IsAscending.ToString().ToLower())" />
+
             <div class="sm:col-span-5 relative">
                 <span class="material-symbols-outlined absolute right-3 top-2.5 text-slate-400 text-lg">search</span>
                 <input type="text" name="search" value="@Model.SearchQuery" class="w-full pr-10 pl-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500" placeholder="بحث بالاسم، أو رقم الهاتف، أو البريد الإلكتروني..." />
@@ -69,12 +72,86 @@
                 <table class="w-full text-right text-xs sm:text-sm">
                     <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-black text-xs uppercase tracking-wider">
                         <tr>
-                            <th class="py-3.5 px-4">المستخدم</th>
-                            <th class="py-3.5 px-4">الدور في المنصة</th>
-                            <th class="py-3.5 px-4">بيانات الاتصال</th>
+                            <th class="py-3.5 px-4">
+                                <a asp-action="Users" 
+                                   asp-route-search="@Model.SearchQuery" 
+                                   asp-route-role="@Model.SelectedRole" 
+                                   asp-route-status="@Model.SelectedStatus" 
+                                   asp-route-sortBy="name" 
+                                   asp-route-isAscending="@(Model.SortBy == "name" ? (!Model.IsAscending).ToString().ToLower() : "true")" 
+                                   class="flex items-center gap-1 hover:text-orange-600 transition-colors">
+                                    <span>المستخدم</span>
+                                    @if (Model.SortBy == "name")
+                                    {
+                                        <span class="material-symbols-outlined text-sm font-black text-orange-600">@(Model.IsAscending ? "arrow_upward" : "arrow_downward")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="material-symbols-outlined text-sm opacity-30">unfold_more</span>
+                                    }
+                                </a>
+                            </th>
+                            <th class="py-3.5 px-4">
+                                <span>الدور في المنصة</span>
+                            </th>
+                            <th class="py-3.5 px-4">
+                                <a asp-action="Users" 
+                                   asp-route-search="@Model.SearchQuery" 
+                                   asp-route-role="@Model.SelectedRole" 
+                                   asp-route-status="@Model.SelectedStatus" 
+                                   asp-route-sortBy="email" 
+                                   asp-route-isAscending="@(Model.SortBy == "email" ? (!Model.IsAscending).ToString().ToLower() : "true")" 
+                                   class="flex items-center gap-1 hover:text-orange-600 transition-colors">
+                                    <span>بيانات الاتصال</span>
+                                    @if (Model.SortBy == "email")
+                                    {
+                                        <span class="material-symbols-outlined text-sm font-black text-orange-600">@(Model.IsAscending ? "arrow_upward" : "arrow_downward")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="material-symbols-outlined text-sm opacity-30">unfold_more</span>
+                                    }
+                                </a>
+                            </th>
                             <th class="py-3.5 px-4">المخالفات / النشاط</th>
-                            <th class="py-3.5 px-4">حالة الحساب</th>
-                            <th class="py-3.5 px-4">تاريخ الانضمام</th>
+                            <th class="py-3.5 px-4">
+                                <a asp-action="Users" 
+                                   asp-route-search="@Model.SearchQuery" 
+                                   asp-route-role="@Model.SelectedRole" 
+                                   asp-route-status="@Model.SelectedStatus" 
+                                   asp-route-sortBy="status" 
+                                   asp-route-isAscending="@(Model.SortBy == "status" ? (!Model.IsAscending).ToString().ToLower() : "true")" 
+                                   class="flex items-center gap-1 hover:text-orange-600 transition-colors">
+                                    <span>حالة الحساب</span>
+                                    @if (Model.SortBy == "status")
+                                    {
+                                        <span class="material-symbols-outlined text-sm font-black text-orange-600">@(Model.IsAscending ? "arrow_upward" : "arrow_downward")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="material-symbols-outlined text-sm opacity-30">unfold_more</span>
+                                    }
+                                </a>
+                            </th>
+                            <th class="py-3.5 px-4">
+                                <a asp-action="Users" 
+                                   asp-route-search="@Model.SearchQuery" 
+                                   asp-route-role="@Model.SelectedRole" 
+                                   asp-route-status="@Model.SelectedStatus" 
+                                   asp-route-sortBy="date" 
+                                   asp-route-isAscending="@(Model.SortBy == "date" ? (!Model.IsAscending).ToString().ToLower() : "false")" 
+                                   class="flex items-center gap-1 hover:text-orange-600 transition-colors">
+                                    <span>تاريخ الانضمام</span>
+                                    @if (Model.SortBy == "date")
+                                    {
+                                        <span class="material-symbols-outlined text-sm font-black text-orange-600">@(Model.IsAscending ? "arrow_upward" : "arrow_downward")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="material-symbols-outlined text-sm opacity-30">unfold_more</span>
+                                    }
+                                </a>
+                            </th>
                             <th class="py-3.5 px-4 text-center">الإجراء الإداري</th>
                         </tr>
                     </thead>

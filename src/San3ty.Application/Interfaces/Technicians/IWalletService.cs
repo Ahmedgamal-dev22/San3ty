@@ -4,7 +4,7 @@ namespace San3ty.Application.Interfaces.Technicians;
 
 public interface IWalletService
 {
-    Task<TechnicianWalletVm> GetWalletAsync(int technicianId);
+    Task<TechnicianWalletViewModel> GetWalletAsync(int technicianId);
     Task<bool> RequestWithdrawalAsync(int technicianId, decimal amount);
 }
 

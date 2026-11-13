@@ -1,8 +1,8 @@
-using San3ty.Domain.Enums;
+﻿using San3ty.Domain.Enums;
 
 namespace San3ty.Application.ViewModels.Technician;
 
-public class AvailabilitySlotVm
+public class AvailabilitySlotViewModel
 {
     public int Id { get; set; }
     public DateTime StartTime { get; set; }

@@ -5,7 +5,7 @@ namespace San3ty.Application.Interfaces.Technicians;
 
 public interface ITechnicianRegistrationService
 {
-    Task<int> CreateTechnicianAsync(CreateTechnicianVm model);
+    Task<int> CreateTechnicianAsync(CreateTechnicianViewModel model);
     Task<List<Service>> GetAllServicesAsync();
 }
 

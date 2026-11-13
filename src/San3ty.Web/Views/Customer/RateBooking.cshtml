@@ -1,0 +1,66 @@
+﻿@model San3ty.Application.ViewModels.Customer.SubmitReviewViewModel
+@{
+    ViewData["Title"] = $"{Loc["RateBookingTitle"]} | {Model.TechnicianName}";
+}
+
+<div class="max-w-xl mx-auto space-y-8 pb-20">
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+        <a asp-controller="Customer" asp-action="Index" class="hover:text-emerald-700">@Loc["HomeNav"]</a>
+        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+        <a asp-controller="Customer" asp-action="BookingDetails" asp-route-id="@Model.BookingId" class="hover:text-emerald-700">@Loc["BookingDetailsTitle"]</a>
+        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+        <span class="text-slate-900">@Loc["RateBookingTitle"]</span>
+    </div>
+
+    <!-- Rating Card -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs text-center">
+        <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-500 border border-amber-200 mx-auto flex items-center justify-center">
+            <span class="material-symbols-outlined text-3xl">star</span>
+        </div>
+
+        <div class="space-y-1">
+            <h1 class="text-2xl font-black text-slate-900">@string.Format(Loc["RateExperienceHeader"].Value, Model.TechnicianName)</h1>
+            <p class="text-xs text-slate-500 font-bold">
+                @Loc["RateExperienceSub"]
+            </p>
+        </div>
+
+        <form asp-controller="Customer" asp-action="RateBooking" method="post" class="space-y-6 pt-2">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="BookingId" />
+            <input type="hidden" asp-for="TechnicianName" />
+
+            <div asp-validation-summary="ModelOnly" class="text-rose-600 text-xs font-bold bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
+
+            <!-- Star Rating Selection -->
+            <div class="space-y-2">
+                <label class="text-xs font-black text-slate-700 block">@Loc["SelectOverallRating"]</label>
+                <div class="flex items-center justify-center gap-2 text-3xl text-amber-400">
+                    @for (int i = 5; i >= 1; i--)
+                    {
+                        <label class="cursor-pointer hover:scale-125 transition-transform">
+                            <input type="radio" asp-for="Rating" value="@i" class="sr-only peer" />
+                            <span class="material-symbols-outlined text-3xl peer-checked:text-amber-500 peer-checked:fill-1 text-slate-300">star</span>
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="Rating" class="text-rose-600 text-[10px] font-bold"></span>
+            </div>
+
+            <!-- Comments Area -->
+            <div class="space-y-1 rtl:text-right ltr:text-left">
+                <label asp-for="Comment" class="text-xs font-black text-slate-700 block">@Loc["RateDetailedComment"]</label>
+                <textarea asp-for="Comment" rows="4" placeholder="@Loc["RateCommentPlaceholder"]" 
+                          class="w-full px-3.5 py-2.5 text-xs font-bold rounded-2xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none"></textarea>
+                <span asp-validation-for="Comment" class="text-rose-600 text-[10px] font-bold"></span>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-base">send</span>
+                <span>@Loc["SubmitRatingAndPublishBtn"]</span>
+            </button>
+        </form>
+    </div>
+</div>

@@ -1,4 +1,3 @@
-using San3ty.Domain.Entities.BL;
 using San3ty.Domain.Enums;
 
 namespace San3ty.Domain.Entities.Models;
@@ -19,7 +18,7 @@ public abstract class User
     public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
     public ICollection<OtpVerification> OtpVerifications { get; set; } = new List<OtpVerification>();
 
-    public bool IsActive() => UserBL.IsAccountActive(this);
+    public bool IsActive() => AccountStatus == AccountStatus.Active;
 }
 
 public class Customer : User
@@ -53,7 +52,9 @@ public class Technician : User
     public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
     public ICollection<Review> Reviews { get; set; } = new List<Review>();
 
-    public bool IsEligibleForBooking() => TechnicianBL.IsEligibleForBooking(this);
+    public bool IsEligibleForBooking() =>
+        AccountStatus == AccountStatus.Active &&
+        VerificationStatus == VerificationStatus.Verified;
 }
 
 public class Admin : User

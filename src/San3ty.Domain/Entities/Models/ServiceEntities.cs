@@ -1,4 +1,3 @@
-using San3ty.Domain.Entities.BL;
 using San3ty.Domain.Enums;
 
 namespace San3ty.Domain.Entities.Models;
@@ -25,7 +24,8 @@ public class ServiceArea
     public string District { get; set; } = string.Empty;
 
     public bool Covers(string governorate, string district) =>
-        ServiceAreaBL.Covers(this, governorate, district);
+        Governorate.Equals(governorate, StringComparison.OrdinalIgnoreCase) &&
+        District.Equals(district, StringComparison.OrdinalIgnoreCase);
 }
 
 public class AvailabilitySlot
@@ -41,8 +41,11 @@ public class AvailabilitySlot
     public int? LockedByCustomerId { get; set; }
     public DateTime? LockExpiresAt { get; set; }
 
-    public bool IsLockExpired(DateTime now) => AvailabilitySlotBL.IsLockExpired(this, now);
-    public bool IsBookable() => AvailabilitySlotBL.IsBookable(this);
+    public bool IsLockExpired(DateTime now) =>
+        IsLocked && LockExpiresAt.HasValue && now > LockExpiresAt.Value;
+
+    public bool IsBookable() =>
+        SlotType == SlotType.Available && (!IsLocked || IsLockExpired(DateTime.UtcNow));
 }
 
 public class TechnicianDocument

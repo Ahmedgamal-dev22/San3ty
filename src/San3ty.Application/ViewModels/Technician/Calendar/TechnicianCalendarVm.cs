@@ -1,8 +1,8 @@
-namespace San3ty.Application.ViewModels.Technician;
+﻿namespace San3ty.Application.ViewModels.Technician;
 
-public class TechnicianCalendarVm
+public class TechnicianCalendarViewModel
 {
     public int TechnicianId { get; set; }
-    public List<AvailabilitySlotVm> Slots { get; set; } = [];
-    public AddSlotInputVm NewSlot { get; set; } = new();
+    public List<AvailabilitySlotViewModel> Slots { get; set; } = [];
+    public AddSlotInputViewModel NewSlot { get; set; } = new();
 }

@@ -1,0 +1,160 @@
+﻿@model San3ty.Application.ViewModels.Customer.CustomerProfileViewModel
+@{
+    ViewData["Title"] = $"{Loc["ProfileTitle"]} | {Loc["CustomerPortal"]}";
+}
+
+<div class="max-w-4xl mx-auto space-y-8 pb-20">
+    <!-- Header -->
+    <div class="flex items-center justify-between bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900">@Loc["ProfileTitle"]</h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-bold mt-1">@Loc["ProfileHeaderDesc"]</p>
+        </div>
+        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-xl">
+            @(string.IsNullOrEmpty(Model.FullName) ? "U" : Model.FullName.Substring(0, 1))
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main: Personal Details Form -->
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">
+            <div class="flex items-center gap-2 text-slate-900 font-black text-base border-b border-slate-100 pb-3">
+                <span class="material-symbols-outlined text-emerald-600">person</span>
+                <span>@Loc["PersonalDetails"]</span>
+            </div>
+
+            <form asp-controller="Customer" asp-action="Profile" method="post" class="space-y-4">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="CustomerId" />
+
+                <div asp-validation-summary="ModelOnly" class="text-rose-600 text-xs font-bold bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
+
+                <div class="space-y-1">
+                    <label asp-for="FullName" class="text-xs font-black text-slate-700 block">@Loc["CustomerFullName"]</label>
+                    <input asp-for="FullName" class="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none" />
+                    <span asp-validation-for="FullName" class="text-rose-600 text-[10px] font-bold"></span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label asp-for="PhoneNumber" class="text-xs font-black text-slate-700 block">@Loc["PrimaryPhone"]</label>
+                        <input asp-for="PhoneNumber" dir="ltr" class="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none" />
+                        <span asp-validation-for="PhoneNumber" class="text-rose-600 text-[10px] font-bold"></span>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label asp-for="Email" class="text-xs font-black text-slate-700 block">@Loc["EmailAddress"]</label>
+                        <input asp-for="Email" dir="ltr" class="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none" />
+                        <span asp-validation-for="Email" class="text-rose-600 text-[10px] font-bold"></span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                    <div class="space-y-1">
+                        <label asp-for="Governorate" class="text-xs font-black text-slate-700 block">@Loc["Governorate"]</label>
+                        <select asp-for="Governorate" class="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none">
+                            <option value="القاهرة">القاهرة</option>
+                            <option value="الجيزة">الجيزة</option>
+                            <option value="الإسكندرية">الإسكندرية</option>
+                            <option value="القليوبية">القليوبية</option>
+                        </select>
+                        <span asp-validation-for="Governorate" class="text-rose-600 text-[10px] font-bold"></span>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label asp-for="District" class="text-xs font-black text-slate-700 block">@Loc["District"]</label>
+                        <input asp-for="District" class="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none" />
+                        <span asp-validation-for="District" class="text-rose-600 text-[10px] font-bold"></span>
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label asp-for="AddressDetails" class="text-xs font-black text-slate-700 block">@Loc["StreetAndBuilding"]</label>
+                    <input asp-for="AddressDetails" class="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none" />
+                    <span asp-validation-for="AddressDetails" class="text-rose-600 text-[10px] font-bold"></span>
+                </div>
+
+                <div class="pt-4 flex justify-end">
+                    <button type="submit" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-sm">save</span>
+                        <span>@Loc["SaveProfileBtn"]</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Sidebar: Address Book -->
+        <div class="space-y-6">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-xs">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2 text-slate-900 font-black text-sm">
+                        <span class="material-symbols-outlined text-emerald-600">book</span>
+                        <span>@Loc["SavedAddressBook"]</span>
+                    </div>
+                </div>
+
+                @if (!Model.SavedAddresses.Any())
+                {
+                    <p class="text-xs text-slate-400 font-bold py-2">@Loc["NoSavedAddresses"]</p>
+                }
+                else
+                {
+                    <div class="space-y-3">
+                        @foreach (var addr in Model.SavedAddresses)
+                        {
+                            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-1 relative group">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-xs font-black text-slate-900">@addr.Title</span>
+                                        @if (addr.IsDefault)
+                                        {
+                                            <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-100 text-emerald-800">@Loc["DefaultBadge"]</span>
+                                        }
+                                    </div>
+
+                                    <form asp-controller="Customer" asp-action="DeleteAddress" method="post" onsubmit="return confirm('@Loc["ConfirmDeleteAddress"]');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="addressTitle" value="@addr.Title" />
+                                        <button type="submit" class="text-slate-400 hover:text-rose-600 transition-colors" title="@Loc["Delete"]">
+                                            <span class="material-symbols-outlined text-sm">delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                                <p class="text-[11px] text-slate-600 font-bold">@addr.Governorate، @addr.District</p>
+                                <p class="text-[10px] text-slate-400 font-medium truncate">@addr.StreetDetails</p>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <!-- Add Address Form -->
+                <div class="pt-4 border-t border-slate-100 space-y-3">
+                    <span class="text-xs font-black text-slate-800 block">@Loc["AddNewAddress"]:</span>
+                    <form asp-controller="Customer" asp-action="AddAddress" method="post" class="space-y-2.5">
+                        @Html.AntiForgeryToken()
+                        <input type="text" name="Title" placeholder="@Loc["AddressTitlePlaceholder"]" required 
+                               class="w-full px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-300 outline-none focus:border-emerald-600" />
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <select name="Governorate" class="w-full px-2 py-1.5 text-xs font-bold rounded-xl border border-slate-300 outline-none">
+                                <option value="القاهرة">القاهرة</option>
+                                <option value="الجيزة">الجيزة</option>
+                                <option value="الإسكندرية">الإسكندرية</option>
+                            </select>
+                            <input type="text" name="District" placeholder="@Loc["DistrictPlaceholder"]" required 
+                                   class="w-full px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-300 outline-none focus:border-emerald-600" />
+                        </div>
+
+                        <input type="text" name="StreetDetails" placeholder="@Loc["StreetDetailsPlaceholder"]" required 
+                               class="w-full px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-300 outline-none focus:border-emerald-600" />
+
+                        <button type="submit" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs rounded-xl transition-colors flex items-center justify-center gap-1">
+                            <span class="material-symbols-outlined text-sm">add</span>
+                            <span>@Loc["AddToAddressBookBtn"]</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

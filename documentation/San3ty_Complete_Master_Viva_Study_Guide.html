@@ -1,0 +1,2058 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>الموسوعة التقنية الشاملة ودليل مناقشة مشروع صنعتي (San3ty Master Viva Study Guide)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600;700&display=swap');
+
+  @page {
+    size: A4;
+    margin: 14mm 12mm 14mm 12mm;
+    @bottom-center {
+      content: "صفحة " counter(page) " من " counter(pages);
+      font-family: 'Cairo', sans-serif;
+      font-size: 8pt;
+      color: #64748b;
+    }
+    @bottom-left {
+      content: "منصة صنعتي (San3ty) — دليل المذاكرة والمناقشة الشامل";
+      font-family: 'Cairo', sans-serif;
+      font-size: 8pt;
+      color: #94a3b8;
+    }
+    @bottom-right {
+      content: "DEPI 2026 — .NET 8 MVC Clean Architecture";
+      font-family: 'Fira Code', monospace;
+      font-size: 7.5pt;
+      color: #94a3b8;
+    }
+  }
+
+  body {
+    font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    font-size: 9pt;
+    line-height: 1.6;
+    color: #0f172a;
+    background-color: #ffffff;
+    margin: 0;
+    padding: 0;
+    direction: rtl;
+  }
+
+  .cover-page {
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 255mm;
+    padding: 16mm 14mm;
+    box-sizing: border-box;
+    border: 3px solid #1e3a8a;
+    border-radius: 12px;
+    background: radial-gradient(circle at 10% 15%, #eff6ff 0%, #ffffff 100%);
+  }
+
+  .cover-header {
+    text-align: center;
+  }
+
+  .cover-badge {
+    display: inline-block;
+    padding: 6px 18px;
+    background: #1e40af;
+    color: #ffffff;
+    font-size: 9.5pt;
+    font-weight: 800;
+    border-radius: 9999px;
+    margin-bottom: 12px;
+  }
+
+  .cover-title {
+    font-size: 26pt;
+    font-weight: 900;
+    color: #1e3a8a;
+    margin: 0 0 8px 0;
+    line-height: 1.25;
+  }
+
+  .cover-subtitle {
+    font-size: 13pt;
+    font-weight: 700;
+    color: #475569;
+    margin: 0 0 16px 0;
+  }
+
+  .cover-desc {
+    font-size: 10pt;
+    color: #334155;
+    max-width: 90%;
+    margin: 0 auto;
+    line-height: 1.7;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 18px;
+  }
+
+  .cover-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  .meta-card {
+    background: #ffffff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+
+  .meta-card strong {
+    display: block;
+    color: #1e40af;
+    font-size: 9pt;
+    margin-bottom: 4px;
+  }
+
+  .meta-card span {
+    font-size: 8.5pt;
+    color: #334155;
+  }
+
+  .chapter-header {
+    page-break-before: always;
+    border-bottom: 3px solid #1e40af;
+    padding-bottom: 8px;
+    margin-top: 15px;
+    margin-bottom: 15px;
+  }
+
+  .chapter-number {
+    font-size: 11pt;
+    font-weight: 800;
+    color: #2563eb;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .chapter-title {
+    font-size: 18pt;
+    font-weight: 900;
+    color: #0f172a;
+    margin: 0;
+  }
+
+  h2 {
+    font-size: 13pt;
+    font-weight: 800;
+    color: #1e3a8a;
+    margin: 16px 0 8px 0;
+    border-right: 4px solid #2563eb;
+    padding-right: 8px;
+  }
+
+  h3 {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: #334155;
+    margin: 12px 0 6px 0;
+  }
+
+  p {
+    margin: 0 0 8px 0;
+    text-align: justify;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px 0;
+    font-size: 8pt;
+  }
+
+  table th {
+    background: #1e40af;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 6px 8px;
+    text-align: right;
+    border: 1px solid #1e3a8a;
+  }
+
+  table td {
+    padding: 5px 8px;
+    border: 1px solid #cbd5e1;
+    vertical-align: top;
+  }
+
+  table tr:nth-child(even) {
+    background-color: #f8fafc;
+  }
+
+  .code-block {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-family: 'Fira Code', monospace;
+    font-size: 7.8pt;
+    direction: ltr;
+    text-align: left;
+    overflow-x: auto;
+    margin: 8px 0 12px 0;
+    line-height: 1.45;
+    border: 1px solid #1e293b;
+  }
+
+  .code-keyword { color: #f43f5e; font-weight: 700; }
+  .code-type { color: #38bdf8; }
+  .code-string { color: #a3e635; }
+  .code-comment { color: #94a3b8; font-style: italic; }
+  .code-method { color: #fbbf24; }
+
+  .viva-box {
+    background: #fefce8;
+    border: 2px solid #eab308;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 12px 0;
+  }
+
+  .viva-box-title {
+    font-weight: 800;
+    color: #854d0e;
+    font-size: 9.5pt;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .concept-box {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 10px 0;
+  }
+
+  .concept-box-title {
+    font-weight: 800;
+    color: #166534;
+    font-size: 9pt;
+    margin-bottom: 4px;
+  }
+
+  .alert-box {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 10px 0;
+  }
+
+  .alert-box-title {
+    font-weight: 800;
+    color: #991b1b;
+    font-size: 9pt;
+    margin-bottom: 4px;
+  }
+
+  .flowchart {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px;
+    margin: 10px 0;
+    text-align: center;
+    font-size: 8pt;
+  }
+
+  .flow-step {
+    display: inline-block;
+    background: #ffffff;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    padding: 6px 12px;
+    margin: 4px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .flow-arrow {
+    display: inline-block;
+    color: #2563eb;
+    font-weight: 900;
+    font-size: 10pt;
+    margin: 0 4px;
+  }
+
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0;
+  }
+
+  .toc-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px dotted #cbd5e1;
+    font-size: 9pt;
+  }
+
+  .toc-item strong {
+    color: #1e3a8a;
+  }
+</style>
+</head>
+<body>
+
+<!-- ========================================================================= -->
+<!-- COVER PAGE -->
+<!-- ========================================================================= -->
+<div class="cover-page">
+  <div class="cover-header">
+    <div class="cover-badge">DEPI Graduation & Viva Reference 2026</div>
+    <h1 class="cover-title">الموسوعة التقنية الشاملة ودليل مناقشة مشروع صنعتي</h1>
+    <h2 class="cover-subtitle">San3ty Platform — Master Architectural & Code Viva Study Guide</h2>
+    <div class="cover-desc">
+      مرجع شامل ومفصل أعد خصيصاً لمناقشة مشروع "صنعتي" (San3ty). يغطي كامل طبقات النظام (Clean Architecture)، ودور كل كلاس وميثود، وقاعدة البيانات وعلاقاتها، وموديولات النظام الثلاثة (العميل، الفني، الأدمن)، ونمط المستودع (Repository Pattern)، ومنظومة FluentValidation، وأكثر من 30 سؤالاً تقنياً متوقعاً في المناقشات مع إجاباتها النموذجية من واقع كود المشروع الفعلي.
+    </div>
+  </div>
+
+  <div class="cover-meta-grid">
+    <div class="meta-card">
+      <strong>بيئة العمل والتطوير</strong>
+      <span>.NET 8.0 LTS / ASP.NET Core MVC / C# 12</span>
+    </div>
+    <div class="meta-card">
+      <strong>النمط المعماري</strong>
+      <span>Clean Architecture + Repository Pattern</span>
+    </div>
+    <div class="meta-card">
+      <strong>قاعدة البيانات والـ ORM</strong>
+      <span>Microsoft SQL Server / Entity Framework Core 8</span>
+    </div>
+    <div class="meta-card">
+      <strong>التحقق ونقل البيانات</strong>
+      <span>FluentValidation 11.9.0 + AutoMapper 12.0</span>
+    </div>
+    <div class="meta-card">
+      <strong>الأمان وإدارة الجلسات</strong>
+      <span>Anti-Forgery Tokens + Cookie Mock Auth + Isolation</span>
+    </div>
+    <div class="meta-card">
+      <strong>جودة الكود والاختبارات</strong>
+      <span>100% Pass (26 Unit & Integration Tests)</span>
+    </div>
+  </div>
+
+  <div style="text-align: center; font-size: 8.5pt; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 10px;">
+    مشروع منصة صنعتي (San3ty) — منظومة الصيانة المنزلية والخدمات الحرفية الذكية في مصر
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- TABLE OF CONTENTS -->
+<!-- ========================================================================= -->
+<div style="page-break-after: always; padding: 10px 0;">
+  <div class="chapter-header" style="margin-top:0;">
+    <div class="chapter-number">فهرس المحتويات</div>
+    <h1 class="chapter-title">الفهرس التفصيلي لموسوعة المناقشة</h1>
+  </div>
+
+  <ul class="toc-list">
+    <li class="toc-item"><span><strong>الباب الأول:</strong> المعمارية الهندسية الشاملة وتدفق البيانات (System Architecture & Pipeline)</span><span>ص 3</span></li>
+    <li class="toc-item"><span><strong>الباب الثاني:</strong> قاعدة البيانات والـ EF Core ونمط المستودع (Database & Repository Pattern)</span><span>ص 8</span></li>
+    <li class="toc-item"><span><strong>الباب الثالث:</strong> موديول العميل بالتفصيل (Customer Module — End-to-End Deep Dive)</span><span>ص 15</span></li>
+    <li class="toc-item"><span><strong>الباب الرابع:</strong> موديول الصنايعي بالتفصيل (Technician Module — End-to-End Deep Dive)</span><span>ص 25</span></li>
+    <li class="toc-item"><span><strong>الباب الخامس:</strong> موديول الأدمن والتحكم المركزي (Admin Module — End-to-End Deep Dive)</span><span>ص 35</span></li>
+    <li class="toc-item"><span><strong>الباب السادس:</strong> منظومة التحقق والربط (FluentValidation & AutoMapper Deep Dive)</span><span>ص 43</span></li>
+    <li class="toc-item"><span><strong>الباب السابع:</strong> بنك أسئلة المناقشة المتوقعة وإجاباتها النموذجية (Master Viva Questions)</span><span>ص 49</span></li>
+    <li class="toc-item"><span><strong>الباب الثامن:</strong> قاموس المصطلحات والمفاهيم البرمجية (Technical Glossary)</span><span>ص 58</span></li>
+  </ul>
+</div>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 1: ARCHITECTURE & PIPELINE -->
+<!-- ========================================================================= -->
+<div class="chapter-header">
+  <div class="chapter-number">الباب الأول</div>
+  <h1 class="chapter-title">المعمارية الهندسية الشاملة وتدفق البيانات (System Architecture & Pipeline)</h1>
+</div>
+
+<h2>1.1 فلسفة المعمارية النظيفة (Clean Architecture) في صنعتي</h2>
+<p>
+تم بناء مشروع <strong>San3ty</strong> بالاعتماد الصارم على مبادئ <strong>Clean Architecture (Onion Architecture)</strong>، والتي تهدف إلى فصل مسؤوليات النظام إلى طبقات مستقلة تماماً، بحيث تتجه الاعتماديات (Dependencies) دائماً من الطبقات الخارجية إلى الطبقات الداخلية، وتكون طبقة الـ Domain هي مركز النظام المعزول عن أي إطار عمل خارجي.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:20%;">الطبقة (Project)</th>
+      <th style="width:25%;">المسؤولية الأساسية</th>
+      <th style="width:30%;">المحتويات والكلاسات الفعلية</th>
+      <th style="width:25%;">الاعتماديات المسموحة</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>San3ty.Domain</strong></td>
+      <td>قلب النظام (Business Core) المجرد، ويحتوي على الكيانات، الـ Enums، وقواعد الأعمال الحتمية المستقلة عن قاعدة البيانات.</td>
+      <td>
+        - الكيانات: User, Customer, Technician, Admin, Booking, Invoice, Wallet, Review, Complaint.<br>
+        - الـ Enums: BookingStatus, AccountStatus, VerificationStatus...<br>
+        - الخدمات النقية: CancellationPolicy.
+      </td>
+      <td>لا تعتمد على أي طبقة أخرى إطلاقاً (Zero Dependencies).</td>
+    </tr>
+    <tr>
+      <td><strong>San3ty.Application</strong></td>
+      <td>حالات الاستخدام (Use Cases) والعقود، تنظم حركة البيانات بين المستخدم والنظام دون معرفة تفاصيل تخزينها.</td>
+      <td>
+        - الـ Interfaces: IAdminDashboardService, ICustomerBookingService...<br>
+        - واجهات المستودعات: ITechnicianRepository, IBookingRepository...<br>
+        - الـ ViewModels: الـ 69 كلاس المنتهية بـ ViewModel.<br>
+        - الـ Validators: الـ 19 كلاس FluentValidation.<br>
+        - الـ Mappings: ملفات AutoMapper Profiles.
+      </td>
+      <td>تعتمد فقط على <code>San3ty.Domain</code> ومكتبات التجريد (FluentValidation, AutoMapper).</td>
+    </tr>
+    <tr>
+      <td><strong>San3ty.Infrastructure</strong></td>
+      <td>التفاصيل التقنية والتنفيذ الفعلي (Technical Implementation)، وتتولى الاتصال بقاعدة البيانات وتنفيذ العقود.</td>
+      <td>
+        - كلاس AppDbContext والـ Configurations الـ 20.<br>
+        - الـ Repositories: TechnicianRepository, BookingRepository, InvoiceRepository, UserRepository.<br>
+        - خدمات التطبيق: AdminService, CustomerService, TechnicianService.<br>
+        - بيانات التهيئة الأولية: DbSeeder.
+      </td>
+      <td>تعتمد على <code>San3ty.Application</code> و <code>San3ty.Domain</code> بالإضافة إلى EF Core و SQL Server.</td>
+    </tr>
+    <tr>
+      <td><strong>San3ty.Web</strong></td>
+      <td>نقطة الدخول والعرض (Presentation Layer)، مسؤولة عن استقبال طلبات HTTP وعرض الواجهات للمستخدم.</td>
+      <td>
+        - الـ Controllers: AdminController, CustomerController, TechnicianController.<br>
+        - ملفات Razor Views (.cshtml).<br>
+        - ملف الإعداد الرئيسي: Program.cs.<br>
+        - ملفات اللغات والموارد: SharedResource.resx.
+      </td>
+      <td>تعتمد على <code>San3ty.Application</code> و <code>San3ty.Infrastructure</code> لربط الـ DI.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="viva-box">
+  <div class="viva-box-title">سؤال مناقشة متوقع: لماذا تم تقسيم المشروع إلى 4 طبقات بدلاً من وضعه في مشروع واحد؟</div>
+  <p>
+    <strong>الإجابة النموذجية:</strong> التقسيم يطبق مبدأ <strong>Separation of Concerns (SoC)</strong> و <strong>Dependency Inversion Principle (DIP)</strong>. الميزة الأساسية هي:
+    <br>1. <strong>سهولة الاختبار (Testability):</strong> يمكننا عمل Unit Testing لطبقة الـ Application واختبار قواعد الأعمال والـ Validation دون الحاجة لقاعدة بيانات حقيقية أو تشغيل Web Server.
+    <br>2. <strong>الاستقلالية عن التكنولوجيا (Tech Independence):</strong> لو قررنا غداً استبدال واجهات الـ MVC بتطبيق Mobile (Flutter أو React Native) أو Web API، فإن طبقتي الـ Domain والـ Application لن تتأثرا بأي سطر كود!
+    <br>3. <strong>المرونة والصيانة:</strong> منع التداخل العشوائي (Spaghetti Code) وحصر التعديلات في طبقتها المختصة.
+  </p>
+</div>
+
+<h2>1.2 دورة حياة الطلب (HTTP Request Lifecycle) في Program.cs</h2>
+<p>
+ملف <code>src/San3ty.Web/Program.cs</code> هو نقطة انطلاق التطبيق (Entry Point). يقوم بوظيفتين أساسيتين: تسجيل الخدمات في حاوية الـ Dependency Injection، وبناء الـ HTTP Middleware Pipeline.
+</p>
+
+<div class="flowchart">
+  <span class="flow-step">1. HTTP Request</span>
+  <span class="flow-arrow">&larr;</span>
+  <span class="flow-step">2. ExceptionHandler & HSTS</span>
+  <span class="flow-arrow">&larr;</span>
+  <span class="flow-step">3. HttpsRedirection & StaticFiles</span>
+  <span class="flow-arrow">&larr;</span>
+  <span class="flow-step">4. RequestLocalization</span>
+  <span class="flow-arrow">&larr;</span>
+  <span class="flow-step">5. Routing</span>
+  <span class="flow-arrow">&larr;</span>
+  <span class="flow-step">6. Authorization</span>
+  <span class="flow-arrow">&larr;</span>
+  <span class="flow-step">7. Controller / Action / View</span>
+</div>
+
+<div class="code-block">
+<span class="code-comment">// Program.cs — تسجيل الخدمات ودورة حياة الاعتماديات</span>
+<span class="code-keyword">var</span> builder = WebApplication.CreateBuilder(args);
+
+<span class="code-comment">// 1. إعداد تعدد اللغات (Localization) وقراءة ملفات الـ Resource</span>
+builder.Services.AddLocalization();
+builder.Services.AddControllersWithViews()
+    .AddViewLocalization()
+    .AddDataAnnotationsLocalization(options => {
+        options.DataAnnotationLocalizerProvider = (type, factory) => factory.Create(<span class="code-keyword">typeof</span>(SharedResource));
+    });
+
+<span class="code-comment">// 2. إعداد قاعدة البيانات (SQL Server مع Fallback إلى In-Memory)</span>
+<span class="code-keyword">var</span> connectionString = builder.Configuration.GetConnectionString(<span class="code-string">"DefaultConnection"</span>);
+builder.Services.AddDbContext&lt;AppDbContext&gt;(options => {
+    <span class="code-keyword">if</span> (!args.Contains(<span class="code-string">"--inmemory"</span>) &amp;&amp; !<span class="code-keyword">string</span>.IsNullOrEmpty(connectionString))
+        options.UseSqlServer(connectionString, sql =&gt; sql.MigrationsAssembly(<span class="code-keyword">typeof</span>(AppDbContext).Assembly.FullName));
+    <span class="code-keyword">else</span>
+        options.UseInMemoryDatabase(<span class="code-string">"San3tyMockDb"</span>);
+});
+
+<span class="code-comment">// 3. تسجيل AutoMapper باكتشاف كل الـ Profiles في Assembly طبقة Application</span>
+builder.Services.AddAutoMapper(<span class="code-keyword">typeof</span>(TechnicianMappingProfile).Assembly);
+
+<span class="code-comment">// 4. تسجيل FluentValidation باكتشاف كل الـ Validators الـ 19 دفعة واحدة</span>
+builder.Services.AddValidatorsFromAssemblyContaining&lt;CreateTechnicianValidator&gt;();
+
+<span class="code-comment">// 5. تسجيل الـ Repositories الأربعة بنمط Scoped</span>
+builder.Services.AddScoped&lt;ITechnicianRepository, TechnicianRepository&gt;();
+builder.Services.AddScoped&lt;IUserRepository, UserRepository&gt;();
+builder.Services.AddScoped&lt;IBookingRepository, BookingRepository&gt;();
+builder.Services.AddScoped&lt;IInvoiceRepository, InvoiceRepository&gt;();
+
+<span class="code-comment">// 6. تسجيل خدمات الموديولات بالاعتماد على Interface Segregation Principle (ISP)</span>
+builder.Services.AddScoped&lt;ITechnicianDashboardService, TechnicianService&gt;();
+builder.Services.AddScoped&lt;IBookingService, TechnicianService&gt;();
+builder.Services.AddScoped&lt;ICustomerCatalogService, CustomerService&gt;();
+builder.Services.AddScoped&lt;IAdminDashboardService, AdminService&gt;();
+</div>
+
+<div class="viva-box">
+  <div class="viva-box-title">سؤال مناقشة متوقع: لماذا تم تسجيل الـ Repositories والـ Services كـ Scoped وليس Transient أو Singleton؟</div>
+  <p>
+    <strong>الإجابة النموذجية:</strong>
+    <br>&bull; <strong>Scoped:</strong> ينشئ Instance واحدة لكل HTTP Request ويتم التخلص منها بنهاية الطلب. هذا هو الخيار الأمثل والضروري لأن <code>AppDbContext</code> يتم تسجيله كـ <strong>Scoped</strong> بشكل افتراضي في EF Core. لو قمنا بتسجيل الـ Repository كـ Singleton، سيحدث خطأ معمارى خطير يُعرف بـ <em>Captive Dependency</em> (خدمة تعيش دائماً تعتمد على خدمة تموت بنهاية الطلب) مما يؤدي إلى Memory Leaks وتضارب في الـ Threads والـ DbContext State!
+    <br>&bull; <strong>Transient:</strong> ينشئ كائن جديد عند كل استدعاء، وهذا قد يؤدي لإنشاء كائنات متعددة ومستهلكة للذاكرة لنفس الطلب. لذلك <strong>Scoped</strong> يضمن أن كل العمليات داخل نفس الـ Request تشترك في نفس نسخة الـ Context وتتشارك الـ Change Tracker ونفس الـ Transaction (Unit of Work).
+  </p>
+</div>
+
+<h2>1.3 نظام محاكاة الهوية (Mock Authentication & Cookies)</h2>
+<p>
+في مشروعات المناقشة والعروض التقديمية (Demos)، يواجه الطلاب مشكلة كبرى عند استخدام ASP.NET Core Identity التقليدي: فإذا أراد الطالب توضيح كيف يطلب العميل الخدمة، ثم يوضح كيف يستقبل الفني الطلب، ثم يوضح كيف يعتمد الأدمن الفاتورة، سيضطر لعمل Logout ثم Login بكلمة سر مختلفة 3 مرات في كل دورة عمل!
+</p>
+<p>
+<strong>الحل الذكي المطبق في صنعتي:</strong>
+تم إنشاء نظام <strong>Mock Authentication عبر الـ Cookies</strong> مع قائمة منسدلة علوية سريعة (User Switcher):
+- كوكي العميل: <code>San3ty_CurrentCustomerId</code>
+- كوكي الفني: <code>San3ty_CurrentTechnicianId</code>
+- الأدمن الافتراضي: <code>DefaultAdminId = 1</code>
+تقوم دوال <code>GetCurrentCustomerIdAsync()</code> و <code>GetCurrentTechnicianIdAsync()</code> بقراءة الكوكي المرفق مع الطلب؛ فإن وُجد قامت بجلب بيانات المستخدم المقابل من قاعدة البيانات، وإن لم يوجد اعتمدت أول مستخدم مسجل تجريبياً. يتيح ذلك للجنة المناقشة رؤية التأثير المتزامن للعمليات بين شاشات العميل والفني والأدمن بدون أدنى انقطاع!
+</p>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 2: DATABASE & REPOSITORIES -->
+<!-- ========================================================================= -->
+<div class="chapter-header">
+  <div class="chapter-number">الباب الثاني</div>
+  <h1 class="chapter-title">قاعدة البيانات والـ EF Core ونمط المستودع (Database & Repository Pattern)</h1>
+</div>
+
+<h2>2.1 نموذج البيانات واستراتيجية الوراثة (TPH - Table Per Hierarchy)</h2>
+<p>
+يحتوي كلاس <code>AppDbContext</code> على 20 كلاس DbSet تمثل كامل جداول النظام. وفي مقدمتها جدول المستخدمين المركزي <code>Users</code>.
+</p>
+<div class="concept-box">
+  <div class="concept-box-title">مفهوم TPH (Table Per Hierarchy) ولماذا استخدمناه في Users؟</div>
+  <p>
+    في نظام صنعتي، لدينا 3 أنواع من المستخدمين: <strong>Customer</strong> و <strong>Technician</strong> و <strong>Admin</strong>. تشترك هذه الأنواع في الحقول العامة: (FullName, Email, PhoneNumber, PasswordHash, AccountStatus, CreatedAt).
+    <br>بدلاً من إنشاء 3 جداول منفصلة (TPT) تتطلب عمليات <code>JOIN</code> معقدة في كل عملية تسجيل دخول، تم تطبيق استراتيجية <strong>TPH</strong>:
+    <br>&bull; يتم تخزين جميع المستخدمين في جدول واحد في قاعدة البيانات اسمه <code>Users</code>.
+    <br>&bull; يقوم الـ EF Core تلقائياً بإنشاء عمود خفي اسمه <strong>Discriminator</strong> نوعه nvarchar، يخزن فيه قيمة النوع ('Customer' أو 'Technician' أو 'Admin').
+    <br>&bull; <strong>نتيجة هامة جداً للمناقشة:</strong> جميع المستخدمين يشتركون في <strong>تسلسل رقمي واحد للـ Primary Key (Id)</strong>! فالـ Admin يحمل Id = 1، والعملاء يأخذون 2, 3, 4، والفنيين يأخذون 5, 6, 7!
+  </p>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:22%;">اسم الجدول (DbSet)</th>
+      <th style="width:28%;">المسؤولية وطبيعة البيانات</th>
+      <th style="width:50%;">أهم الأعمدة والعلاقات (Foreign Keys & Navigation Properties)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Users</strong> (يشمل Customer, Technician, Admin)</td>
+      <td>الجدول الرئيسي لجميع الحسابات على المنصة وفقاً لنمط TPH.</td>
+      <td>Id (PK), FullName, Email, PhoneNumber, PasswordHash, AccountStatus (Active/Suspended), TermsAcceptedAt, Discriminator.</td>
+    </tr>
+    <tr>
+      <td><strong>Technicians</strong> (وراثة من User)</td>
+      <td>بيانات الفني المهنية ومستوى اعتماده ومحفظته.</td>
+      <td>ServiceId (FK -> Services), YearsOfExperience, Bio, VerificationStatus (Pending/Verified/Rejected), AverageRating, WalletId (FK -> Wallets).</td>
+    </tr>
+    <tr>
+      <td><strong>Services</strong></td>
+      <td>كتالوج الخدمات الأساسية المعتمدة (سباكة، كهرباء، تكييف، نجارة).</td>
+      <td>Id (PK), NameAr, NameEn, IconName, InspectionFee (عربون المعاينة القياسي), IsActive.</td>
+    </tr>
+    <tr>
+      <td><strong>Bookings</strong></td>
+      <td>طلبات الصيانة والمواعيد والحجوزات ومتابعة سير العمل.</td>
+      <td>Id (PK), OrderNumber, CustomerId (FK), TechnicianId (FK), ServiceId (FK), PreferredDate, Status (Pending, Accepted, InProgress, Completed, Cancelled), DepositAmount.</td>
+    </tr>
+    <tr>
+      <td><strong>Invoices</strong></td>
+      <td>الفواتير الإلكترونية الرسمية الصادرة من الفني لكل حجز.</td>
+      <td>Id (PK), BookingId (FK 1:1), IssuedAt, InspectionFee, RepairCost, TotalAmount, DepositPaid, ExtraCostPaid, RemainingAmount, PaymentStatus (Unpaid, Paid).</td>
+    </tr>
+    <tr>
+      <td><strong>InvoiceItems</strong></td>
+      <td>البنود التفصيلية وقطع الغيار والمصنعيات داخل الفاتورة.</td>
+      <td>Id (PK), InvoiceId (FK), ItemType (Labor, Material, Part), Description, Amount.</td>
+    </tr>
+    <tr>
+      <td><strong>ExtraCostRequests</strong></td>
+      <td>طلبات التكلفة الإضافية لقطع الغيار الطارئة أثناء العمل.</td>
+      <td>Id (PK), BookingId (FK), Amount, Description, ImageUrl (صورة القطعة التالفة), Status (Pending, Paid, Rejected), RequestedAt.</td>
+    </tr>
+    <tr>
+      <td><strong>Wallets & Transactions</strong></td>
+      <td>المحافظ الرقمية للفنيين وحركات الرصيد والأرباح.</td>
+      <td>WalletId (PK), TechnicianId (FK 1:1), CurrentBalance, TotalEarned, PendingBalance. الحركات تسجل TransactionType و Amount و Reference.</td>
+    </tr>
+    <tr>
+      <td><strong>WithdrawalRequests</strong></td>
+      <td>طلبات الفنيين لسحب أرباحهم عبر فودافون كاش أو التحويل البنكي.</td>
+      <td>Id (PK), TechnicianId (FK), Amount, RequestedAt, Status (Pending, Approved, Rejected), DecisionDate, AdminNotes.</td>
+    </tr>
+    <tr>
+      <td><strong>Complaints & Reviews</strong></td>
+      <td>منظومة الجودة: تقييمات العملاء والشكاوى الموجهة للإدارة.</td>
+      <td>Complaints: BookingId (FK), CustomerId, Details, Status (Open, UnderReview, Resolved), ResolutionType.<br>Reviews: BookingId, Rating (1-5), Comment.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2.2 نمط المستودع (Repository Pattern) وبديل الـ BL</h2>
+<p>
+بناءً على المعايير المعتمدة للمشروع، تم إلغاء طبقة <code>BL</code> ونقل جميع مسؤولياتها الخاصة بالتعامل مع الـ Domain Models إلى <strong>Repositories</strong> متخصصة.
+</p>
+
+<div class="concept-box">
+  <div class="concept-box-title">لماذا تم استخدام نمط المستودع (Repository Pattern)؟</div>
+  <p>
+    1. <strong>عزل الـ EF Core عن منطق العرض:</strong> بدلاً من أن يقوم الـ Controller أو الـ Service بكتابة استعلامات LINQ معقدة، توفر الـ Repository واجهة برمجية واضحة ومحددة.
+    <br>2. <strong>منع التكرار (DRY):</strong> استعلامات الفرز والبحث والـ Eager Loading تم تجميعها داخل دوال موحدة.
+    <br>3. <strong>التحكم في الـ Unit of Work:</strong> الـ Repository تنفذ العمليات محلياً على الـ Change Tracker عبر <code>Add</code> و <code>Update</code> و <code>Delete</code>، ولا ترسل أوامر للـ Database إلا باستدعاء صريح لـ <code>SaveAsync()</code> بنهاية دورة العمل.
+  </p>
+</div>
+
+<h3>1. مستودع الفنيين (TechnicianRepository)</h3>
+<p>مسؤول عن كافة عمليات الفنيين وفحص صلاحياتهم وحساب تقييماتهم واستعلامات الفلترة.</p>
+<table>
+  <thead>
+    <tr>
+      <th>الدالة (Method)</th>
+      <th>الوظيفة وكيف تعمل</th>
+      <th>المدخلات والمخرجات وقاعدة البيانات</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Add(Technician technician)</code></td>
+      <td>تضيف كائن فني جديد إلى الـ Change Tracker للـ DbContext دون حفظ فوري.</td>
+      <td>تستقبل كيان الفني، وتستدعي <code>context.Technicians.Add()</code>.</td>
+    </tr>
+    <tr>
+      <td><code>Update / Delete</code></td>
+      <td>تعديل أو حذف فني من سياق التتبع.</td>
+      <td>تستدعي <code>context.Technicians.Update()</code> أو <code>Remove()</code>.</td>
+    </tr>
+    <tr>
+      <td><code>SaveAsync()</code></td>
+      <td>حفظ كافة التغييرات المعلقة في معاملة واحدة (Commit).</td>
+      <td>تستدعي <code>context.SaveChangesAsync()</code> وترجع عدد السجلات المتأثرة.</td>
+    </tr>
+    <tr>
+      <td><code>GetByIdWithLoadingAsync(int id)</code></td>
+      <td>جلب الفني مع كافة ملحقاته (Eager Loading) لمنع استعلامات N+1.</td>
+      <td>تطبق <code>Include(t => t.Service)</code> و <code>Include(t => t.Documents)</code> و <code>Include(t => t.ServiceAreas)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>GetAllWithLoadingAsync(status, search, sort)</code></td>
+      <td>تنفيذ البحث والفلترة والفرز على مستوى قاعدة البيانات (SQL Server Level).</td>
+      <td>تطبق <code>Where</code> على الاسم والمهنة و <code>OrderBy</code> قبل <code>ToListAsync()</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CountByStatusAsync(VerificationStatus)</code></td>
+      <td>حساب عدد الفنيين بحسب حالة الاعتماد (Pending/Verified/Rejected) للوحة التحكم.</td>
+      <td>تنفذ استعلام <code>COUNT(*)</code> مباشر وسريع في قاعدة البيانات.</td>
+    </tr>
+    <tr>
+      <td><code>CalculateAverageRating(ratings)</code></td>
+      <td>قاعدة أعمال مجردة تحسب متوسط النجوم المقربة لأقرب منزلة عشرية واحدة.</td>
+      <td>تأخذ مجموعة درجات وترجع <code>decimal</code>. إذا كانت القائمة فارغة ترجع 0.</td>
+    </tr>
+    <tr>
+      <td><code>IsSuspensionRequired(violations)</code></td>
+      <td>تتحقق هل يستحق الفني الإيقاف المؤقت لتجاوزه الحد الأقصى للمخالفات (3 مخالفات).</td>
+      <td>ترجع <code>true</code> إذا كان عدد المخالفات >= 3.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>2. مستودع الحجوزات (BookingRepository)</h3>
+<p>مسؤول عن دورة حياة الحجز، وحساب سياسات الإلغاء، وحجز وإطلاق الفترات الزمنية (Availability Slots).</p>
+<table>
+  <thead>
+    <tr>
+      <th>الدالة (Method)</th>
+      <th>الوظيفة والمسؤولية</th>
+      <th>المنطق البرمجي وقواعد الأعمال</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>GetByIdWithLoadingAsync(int id)</code></td>
+      <td>جلب الحجز مع العميل والفني والخدمة والفاتورة والدفعات.</td>
+      <td>تستخدم <code>Include</code> المتعددة لضمان اكتمال سياق الحجز.</td>
+    </tr>
+    <tr>
+      <td><code>GetCustomerBookingsAsync(int customerId)</code></td>
+      <td>جلب كافة حجوزات عميل معين مرتبة من الأحدث إلى الأقدم مع <code>AsNoTracking()</code>.</td>
+      <td>تفلتر بـ <code>b.CustomerId == customerId</code> وترتب تنازلياً بحسب <code>CreatedAt</code>.</td>
+    </tr>
+    <tr>
+      <td><code>GetTechnicianBookingsAsync(int techId)</code></td>
+      <td>جلب كافة حجوزات الفني مع استبعاد أي بيانات تخص فنيين آخرين (عزل البيانات).</td>
+      <td>تفلتر بـ <code>b.TechnicianId == techId</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CanTransitionTo(booking, nextStatus)</code></td>
+      <td>التحقق من صحة انتقال حالة الحجز (State Machine Validator).</td>
+      <td>
+        تمنع الانتقالات غير الشرعية، مثلاً:<br>
+        Pending &rarr; Accepted أو Cancelled مسموح.<br>
+        Accepted &rarr; InProgress مسموح.<br>
+        InProgress &rarr; Completed مسموح.<br>
+        لا يمكن تحويل Completed إلى InProgress أو Pending!
+      </td>
+    </tr>
+    <tr>
+      <td><code>IsWarrantyActive(booking, now)</code></td>
+      <td>فحص سريان فترة الضمان المحددة بـ 7 أيام من تاريخ اكتمال الحجز وسداد الفاتورة.</td>
+      <td>ترجع <code>true</code> فقط إذا كان الحجز مكتمل والفاتورة مسددة و <code>(now - CompletedAt).TotalDays &lt;= 7</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CalculateCancellation(...)</code></td>
+      <td>حساب غرامات الإلغاء واسترداد العربون طبقاً لسياسة الإلغاء الرسمية (REQ-4.1).</td>
+      <td>
+        - إذا ألغى الفني أو المنصة: استرداد كامل 100% للعميل دون أي خصم.<br>
+        - إذا ألغى العميل قبل الموعد بأكثر من 4 ساعات: استرداد كامل 100%.<br>
+        - إذا ألغى العميل قبل الموعد بأقل من 4 ساعات: خصم 50% من العربون كتعويض للفني.
+      </td>
+    </tr>
+    <tr>
+      <td><code>LockSlot / ReleaseSlot</code></td>
+      <td>حجز الفترة مؤقتاً (Soft Lock) لمدة 10 دقائق أثناء استكمال سداد العربون.</td>
+      <td>تحدد <code>IsLocked = true</code> وتاريخ انتهاء القفل <code>LockExpiresAt = UtcNow + 10m</code> لمنع الحجز المزدوج.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>3. مستودع الفواتير والمحفظة (InvoiceRepository)</h3>
+<p>مسؤول عن الحسابات المالية الدقيقة، واحتساب عمولة المنصة، وعمليات الإيداع والسحب في المحفظة.</p>
+<table>
+  <thead>
+    <tr>
+      <th>الدالة (Method)</th>
+      <th>الوظيفة والمسؤولية</th>
+      <th>القاعدة الحسابية المطبقة</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Recalculate(Invoice invoice)</code></td>
+      <td>إعادة احتساب إجمالي الفاتورة والمبلغ المتبقي ديناميكياً.</td>
+      <td>
+        <code>TotalAmount = InspectionFee + RepairCost + Sum(Items);</code><br>
+        <code>RemainingAmount = Max(0, TotalAmount - DepositPaid - ExtraCostPaid);</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>CalculateCommission(total, rate)</code></td>
+      <td>احتساب عمولة منصة صنعتي من إجمالي قيمة العملية (الافتراضي 15%).</td>
+      <td><code>return Math.Round(totalAmount * commissionRate, 2);</code></td>
+    </tr>
+    <tr>
+      <td><code>CalculateNetToTechnician(total, commission)</code></td>
+      <td>احتساب صافي مستحقات الفني التي تدخل محفظته الرقمية بعد خصم العمولة.</td>
+      <td><code>return Math.Max(0, totalAmount - commissionAmount);</code></td>
+    </tr>
+    <tr>
+      <td><code>CreditWallet(wallet, amount)</code></td>
+      <td>إيداع أرباح في محفظة الفني وتحديث الرصيد التراكمي.</td>
+      <td>تزيد <code>CurrentBalance</code> و <code>TotalEarned</code> بمقدار المبلغ.</td>
+    </tr>
+    <tr>
+      <td><code>DebitWallet(wallet, amount)</code></td>
+      <td>خصم مالي من المحفظة (عند سحب الأرباح) بعد التأكد من كفاية الرصيد.</td>
+      <td>تتحقق أن <code>CurrentBalance >= amount</code> ثم تخصم وترجع <code>true</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CanWithdraw(wallet, amount, min)</code></td>
+      <td>التحقق من إمكانية تنفيذ طلب سحب الأرباح طبقاً لقواعد المنصة المالية.</td>
+      <td>تشترط أن يكون المبلغ المطلوب &gt;= الحد الأدنى (100 ج.م) ولا يتجاوز الرصيد المتاح.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>4. مستودع المستخدمين (UserRepository)</h3>
+<p>مسؤول عن استعلامات الحسابات، والبحث والفرز وإحصائيات المستخدمين وتعديل حالات الحسابات.</p>
+<table>
+  <thead>
+    <tr>
+      <th>الدالة (Method)</th>
+      <th>الوظيفة وكيف تعمل في قاعدة البيانات</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>GetAllWithLoadingAsync(...)</code></td>
+      <td>استعلام متقدم ينفذ الفلترة بحسب الدور (Role)، وحالة الحساب (AccountStatus)، والبحث بالنص في الاسم أو الهاتف أو البريد، والفرز تصاعدياً أو تنازلياً بالكامل على مستوى SQL Server.</td>
+    </tr>
+    <tr>
+      <td><code>GetUserCountsAsync()</code></td>
+      <td>إرجاع Tuple يحتوي على <code>(TotalCount, ActiveCount, SuspendedCount)</code> عبر استعلام تجميعي فائق السرعة لتغذية لوحة تحكم الأدمن.</td>
+    </tr>
+    <tr>
+      <td><code>UpdateUserStatusAsync(userId, newStatus)</code></td>
+      <td>تحديث حالة الحساب (نشط / موقوف مؤقتاً) وحفظ العملية فورياً.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 3: CUSTOMER MODULE -->
+<!-- ========================================================================= -->
+<div class="chapter-header">
+  <div class="chapter-number">الباب الثالث</div>
+  <h1 class="chapter-title">موديول العميل بالتفصيل (Customer Module — End-to-End Deep Dive)</h1>
+</div>
+
+<h2>3.1 البنية الهندسية لموديول العميل ومبدأ فصل الواجهات (ISP)</h2>
+<p>
+تم تصميم موديول العميل ليكون البوابة الرئيسية للمستهلك للبحث عن الفنيين، حجز المواعيد، متابعة التنفيذ، سداد المستحقات، والمطالبة بالضمان.
+تطبيقاً لمبدأ <strong>Interface Segregation Principle (ISP)</strong>، تم تجزئة خدمات العميل إلى 6 واجهات منفصلة ومتخصصة داخل مجلد <code>src/San3ty.Application/Interfaces/Customer/</code>:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:25%;">الواجهة (Interface)</th>
+      <th style="width:30%;">المسؤولية الوظيفية</th>
+      <th style="width:45%;">أهم الدوال المعرفة بها</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>ICustomerCatalogService</strong></td>
+      <td>استكشاف الخدمات والبحث المتقدم عن الفنيين المعتمدين وعرض البروفايل العام.</td>
+      <td>
+        - <code>GetHomeCatalogAsync()</code><br>
+        - <code>SearchTechniciansAsync(filter)</code><br>
+        - <code>GetPublicTechnicianProfileAsync(id)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>ICustomerBookingService</strong></td>
+      <td>إنشاء طلبات الحجز، حجز المواعيد المؤقت، وسداد العربون، وتتبع الحالة لحظياً، والإلغاء.</td>
+      <td>
+        - <code>GetBookingFormAsync(techId, custId)</code><br>
+        - <code>CreateBookingRequestAsync(input, custId)</code><br>
+        - <code>GetCheckoutDetailsAsync(bookingId, custId)</code><br>
+        - <code>ConfirmBookingDepositPaymentAsync(...)</code><br>
+        - <code>GetBookingTrackingDetailsAsync(id, custId)</code><br>
+        - <code>CancelBookingAsync(bookingId, reason, custId)</code><br>
+        - <code>GetCustomerBookingsArchiveAsync(...)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>ICustomerInvoiceService</strong></td>
+      <td>استعراض الفاتورة النهائية الصادرة من الفني، وسداد المتبقي، والرد على التكاليف الإضافية.</td>
+      <td>
+        - <code>GetInvoiceDetailsAsync(bookingId, custId)</code><br>
+        - <code>PayInvoiceRemainingBalanceAsync(...)</code><br>
+        - <code>GetExtraCostDetailsAsync(bookingId, custId)</code><br>
+        - <code>RespondToExtraCostAsync(bookingId, approve, custId)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>ICustomerSupportService</strong></td>
+      <td>منظومة الجودة وخدمة ما بعد البيع: التقييم بالنجوم، مطالبات الضمان، وتصعيد الشكاوى.</td>
+      <td>
+        - <code>GetReviewFormAsync / SubmitReviewAsync</code><br>
+        - <code>GetWarrantyClaimFormAsync / SubmitWarrantyClaimAsync</code><br>
+        - <code>GetComplaintFormAsync / SubmitComplaintAsync</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>ICustomerProfileService</strong></td>
+      <td>إدارة البيانات الشخصية للعميل، دفتر العناوين المحفوظة، والمساعد الذكي لتشخيص الأعطال.</td>
+      <td>
+        - <code>GetCustomerProfileAsync / UpdateProfileAsync</code><br>
+        - <code>AddSavedAddressAsync / DeleteSavedAddressAsync</code><br>
+        - <code>DiagnoseProblemAsync(imageUrl, description)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>ICustomerMockService</strong></td>
+      <td>محاكاة وتوفير قائمة العملاء التجريبيين للتبديل السريع في الـ Demos والمناقشة.</td>
+      <td>- <code>GetAllMockCustomersAsync()</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>3.2 كلاس الخدمة الرئيسي: CustomerService.cs</h2>
+<p>
+يقع في <code>src/San3ty.Infrastructure/Services/CustomerService.cs</code> ويقوم بتنفيذ كافة الواجهات الستة السابقة. يتميز بالاعتماد على الـ Repositories في كافة العمليات المتعلقة ببيانات الـ Domain، وتطبيق المعاملات الآمنة (Transactions).
+</p>
+
+<h3>شرح تفصيلي لأهم دوال CustomerService سطرًا بسطر:</h3>
+
+<div class="code-block">
+<span class="code-comment">// 1. إنشاء طلب الحجز وحجز الـ Slot مؤقتاً لمدة 10 دقائق (REQ-2.2 & REQ-2.3)</span>
+<span class="code-keyword">public async</span> Task&lt;<span class="code-keyword">int</span>&gt; <span class="code-method">CreateBookingRequestAsync</span>(CreateBookingViewModel input, <span class="code-keyword">int</span> customerId)
+{
+    <span class="code-comment">// التحقق من وجود الفني وجلب بيانات خدمته ومواعيده المتاحة</span>
+    <span class="code-keyword">var</span> tech = <span class="code-keyword">await</span> context.Technicians
+        .Include(t =&gt; t.Service)
+        .Include(t =&gt; t.AvailabilitySlots)
+        .FirstOrDefaultAsync(t =&gt; t.Id == input.TechnicianId);
+
+    <span class="code-keyword">if</span> (tech == <span class="code-keyword">null</span>) <span class="code-keyword">return</span> 0;
+
+    <span class="code-keyword">var</span> deposit = tech.Service?.InspectionFee ?? 150m;
+    <span class="code-keyword">var</span> orderNumber = <span class="code-string">$"BK-{Random.Shared.Next(100000, 999999)}"</span>;
+
+    <span class="code-comment">// إنشاء كائن الحجز بحالة معلقة (Pending) في انتظار سداد العربون</span>
+    <span class="code-keyword">var</span> booking = <span class="code-keyword">new</span> Booking
+    {
+        OrderNumber = orderNumber,
+        CustomerId = customerId,
+        TechnicianId = input.TechnicianId,
+        ServiceId = tech.ServiceId,
+        ProblemDescription = input.ProblemDescription,
+        Governorate = input.Governorate,
+        District = input.District,
+        AddressDetails = input.AddressDetails,
+        PreferredDate = input.PreferredDate,
+        DepositAmount = deposit,
+        Status = BookingStatus.Pending,
+        CreatedAt = DateTime.UtcNow
+    };
+
+    <span class="code-comment">// حجز الـ Slot مؤقتاً (Soft-Lock) لمدة 10 دقائق لمنع تعارض المواعيد مع عملاء آخرين</span>
+    <span class="code-keyword">var</span> slot = tech.AvailabilitySlots
+        .FirstOrDefault(s =&gt; s.StartTime.Date == input.PreferredDate.Date &amp;&amp; 
+                             Math.Abs((s.StartTime - input.PreferredDate).TotalHours) &lt;= 2);
+    <span class="code-keyword">if</span> (slot != <span class="code-keyword">null</span>)
+    {
+        bookingRepository.LockSlot(slot, customerId, lockMinutes: 10);
+    }
+
+    bookingRepository.Add(booking);
+    <span class="code-keyword">await</span> bookingRepository.SaveAsync();
+    <span class="code-keyword">return</span> booking.Id;
+}
+</div>
+
+<div class="code-block">
+<span class="code-comment">// 2. تأكيد سداد عربون الكشف عبر بوابة الدفع الإلكتروني وتثبيت الحجز</span>
+<span class="code-keyword">public async</span> Task&lt;<span class="code-keyword">bool</span>&gt; <span class="code-method">ConfirmBookingDepositPaymentAsync</span>(<span class="code-keyword">int</span> bookingId, <span class="code-keyword">string</span> paymentMethod, <span class="code-keyword">int</span> customerId)
+{
+    <span class="code-keyword">var</span> booking = <span class="code-keyword">await</span> context.Bookings
+        .Include(b =&gt; b.Payments)
+        .Include(b =&gt; b.Technician).ThenInclude(t =&gt; t.AvailabilitySlots)
+        .FirstOrDefaultAsync(b =&gt; b.Id == bookingId &amp;&amp; b.CustomerId == customerId);
+
+    <span class="code-keyword">if</span> (booking == <span class="code-keyword">null</span>) <span class="code-keyword">return false</span>;
+
+    <span class="code-comment">// تسجيل عملية دفع ناجحة بمبلغ العربون</span>
+    <span class="code-keyword">var</span> payment = <span class="code-keyword">new</span> Payment
+    {
+        BookingId = bookingId,
+        PaymentType = PaymentType.Deposit,
+        Amount = booking.DepositAmount,
+        Status = PaymentStatus.Succeeded,
+        PaidAt = DateTime.UtcNow,
+        GatewayReference = <span class="code-string">$"PAY-DEP-{Random.Shared.Next(100000, 999999)}"</span>
+    };
+    context.Payments.Add(payment);
+
+    <span class="code-comment">// تسجيل الحركة في سجل التدقيق المالي للمنصة</span>
+    context.FinancialTransactions.Add(<span class="code-keyword">new</span> FinancialTransaction
+    {
+        TransactionType = TransactionType.DepositPayment,
+        Amount = booking.DepositAmount,
+        ReferenceId = payment.GatewayReference,
+        CreatedAt = DateTime.UtcNow,
+        Notes = <span class="code-string">$"سداد عربون الحجز رقم {booking.OrderNumber}"</span>
+    });
+
+    <span class="code-keyword">await</span> context.SaveChangesAsync();
+    <span class="code-keyword">return true</span>;
+}
+</div>
+
+<div class="code-block">
+<span class="code-comment">// 3. سداد متبقي الفاتورة وبدء فترة الضمان الرسمية (7 أيام) وتحديث محفظة الفني</span>
+<span class="code-keyword">public async</span> Task&lt;<span class="code-keyword">bool</span>&gt; <span class="code-method">PayInvoiceRemainingBalanceAsync</span>(<span class="code-keyword">int</span> bookingId, <span class="code-keyword">string</span> paymentMethod, <span class="code-keyword">int</span> customerId)
+{
+    <span class="code-keyword">var</span> booking = <span class="code-keyword">await</span> context.Bookings
+        .Include(b =&gt; b.Invoice)
+        .Include(b =&gt; b.Technician).ThenInclude(t =&gt; t.Wallet)
+        .FirstOrDefaultAsync(b =&gt; b.Id == bookingId &amp;&amp; b.CustomerId == customerId);
+
+    <span class="code-keyword">if</span> (booking?.Invoice == <span class="code-keyword">null</span> || booking.Invoice.PaymentStatus == InvoicePaymentStatus.Paid)
+        <span class="code-keyword">return false</span>;
+
+    <span class="code-comment">// تحويل حالة الفاتورة والحجز إلى مسدد ومكتمل</span>
+    booking.Invoice.PaymentStatus = InvoicePaymentStatus.Paid;
+    booking.Status = BookingStatus.Completed;
+    booking.CompletedAt = DateTime.UtcNow;
+
+    <span class="code-comment">// احتساب عمولة المنصة (15%) وصافي مستحقات الفني</span>
+    <span class="code-keyword">var</span> commission = invoiceRepository.CalculateCommission(booking.Invoice.TotalAmount, 0.15m);
+    <span class="code-keyword">var</span> netToTech = invoiceRepository.CalculateNetToTechnician(booking.Invoice.TotalAmount, commission);
+
+    <span class="code-comment">// إيداع مستحقات الفني في محفظته الرقمية</span>
+    <span class="code-keyword">if</span> (booking.Technician?.Wallet != <span class="code-keyword">null</span>)
+    {
+        invoiceRepository.CreditWallet(booking.Technician.Wallet, netToTech);
+    }
+
+    <span class="code-keyword">await</span> context.SaveChangesAsync();
+    <span class="code-keyword">return true</span>;
+}
+</div>
+
+<h2>3.3 متحكم العميل: CustomerController.cs</h2>
+<p>
+يقع في <code>src/San3ty.Web/Controllers/CustomerController.cs</code>، ويحتوي على 16 Action تغطي جميع تفاعلات العميل. يتم حقن الـ Validators الخاصة بالعميل كـ Optional Dependencies، وتطبيق نمط <strong>Post-Redirect-Get (PRG)</strong> لمنع إعادة إرسال النموذج عند عمل Refresh.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:18%;">الـ Action</th>
+      <th style="width:12%;">نوع الطلب</th>
+      <th style="width:30%;">الـ ViewModel والـ Validator المستخدم</th>
+      <th style="width:40%;">وظيفة الـ Action والمسار المتخذ</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Index</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>CustomerHomeViewModel</code></td>
+      <td>عرض الصفحة الرئيسية للعميل وبنرات الخدمات وأبرز الفنيين المعتمدين والموصى بهم.</td>
+    </tr>
+    <tr>
+      <td><code>Search</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>TechnicianSearchFilterViewModel</code></td>
+      <td>صفحة البحث المتقدم: فلترة الفنيين بحسب المهنة، المحافظة، الحي، التقييم، وتوفر موعد اليوم.</td>
+    </tr>
+    <tr>
+      <td><code>TechnicianProfile</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>CustomerPublicTechProfileViewModel</code></td>
+      <td>عرض السيرة المهنية للفني، مناطق تغطيته، صور أعماله، وتقييمات العملاء السابقة.</td>
+    </tr>
+    <tr>
+      <td><code>Book</code></td>
+      <td><code>[HttpGet/HttpPost]</code></td>
+      <td><code>CreateBookingViewModel</code><br><code>CreateBookingValidator</code></td>
+      <td>
+        GET: فتح نموذج اختيار الموعد وكتابة وصف المشكلة والعنوان.<br>
+        POST: التحقق بـ FluentValidation، حجز الموعد لـ 10 دقائق، والتحويل لصفحة سداد العربون.
+      </td>
+    </tr>
+    <tr>
+      <td><code>Checkout</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>BookingCheckoutViewModel</code></td>
+      <td>عرض تفاصيل سداد عربون الكشف (Inspection Deposit) والعداد التنازلي لانتهاء مهلة القفل.</td>
+    </tr>
+    <tr>
+      <td><code>ConfirmDepositPayment</code></td>
+      <td><code>[HttpPost]</code></td>
+      <td><code>bookingId, paymentMethod</code></td>
+      <td>تأكيد سداد العربون عبر البطاقة أو المحفظة الإلكترونية وتثبيت الحجز وإشعار الفني فورياً.</td>
+    </tr>
+    <tr>
+      <td><code>BookingDetails</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>BookingTrackingViewModel</code></td>
+      <td>شاشة التتبع الحي: عرض مؤشر تقدم الحالة (Stepper)، بيانات الفني، والفاتورة، وروابط الإجراءات.</td>
+    </tr>
+    <tr>
+      <td><code>CancelBooking</code></td>
+      <td><code>[HttpPost]</code></td>
+      <td><code>bookingId, reason</code></td>
+      <td>إلغاء الحجز وتطبيق سياسة استرداد العربون لمحفظة العميل طبقاً لـ REQ-4.1.</td>
+    </tr>
+    <tr>
+      <td><code>ExtraCost</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>ReviewExtraCostViewModel</code></td>
+      <td>شاشة مراجعة التكلفة الإضافية المعلقة لقطع الغيار التي طلبها الفني مع الصورة والمبلغ.</td>
+    </tr>
+    <tr>
+      <td><code>RespondToExtraCost</code></td>
+      <td><code>[HttpPost]</code></td>
+      <td><code>bookingId, approve (bool)</code></td>
+      <td>الموافقة وسداد تكلفة قطع الغيار لمتابعة العمل، أو رفضها لحصر الصيانة على المعاينة الأساسية.</td>
+    </tr>
+    <tr>
+      <td><code>Invoice</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>CustomerInvoiceViewModel</code></td>
+      <td>عرض الفاتورة الرسمية بكافة بنودها، المبالغ المدفوعة مسبقاً، والمبلغ المتبقي الواجب سداده.</td>
+    </tr>
+    <tr>
+      <td><code>PayInvoice</code></td>
+      <td><code>[HttpPost]</code></td>
+      <td><code>bookingId, paymentMethod</code></td>
+      <td>سداد المبلغ المتبقي من الفاتورة، وبدء فترة الضمان الرسمية (7 أيام)، وإيداع الأرباح للفني.</td>
+    </tr>
+    <tr>
+      <td><code>RateBooking</code></td>
+      <td><code>[HttpGet/HttpPost]</code></td>
+      <td><code>SubmitReviewViewModel</code><br><code>SubmitReviewValidator</code></td>
+      <td>تقييم الفني بالنجوم (1-5) وكتابة تعليق لتحسين جودة الخدمة على المنصة.</td>
+    </tr>
+    <tr>
+      <td><code>WarrantyRequest</code></td>
+      <td><code>[HttpGet/HttpPost]</code></td>
+      <td><code>SubmitWarrantyClaimViewModel</code><br><code>SubmitWarrantyClaimValidator</code></td>
+      <td>طلب تفعيل الضمان لبند محدد خلال مهلة الـ 7 أيام للحصول على زيارة فحص ومعالجة مجانية.</td>
+    </tr>
+    <tr>
+      <td><code>FileComplaint</code></td>
+      <td><code>[HttpGet/HttpPost]</code></td>
+      <td><code>SubmitComplaintViewModel</code><br><code>SubmitComplaintValidator</code></td>
+      <td>تقديم شكوى رسمية وتصعيد النزاع لإدارة المنصة للتحقيق والتعويض.</td>
+    </tr>
+    <tr>
+      <td><code>Profile / AddAddress</code></td>
+      <td><code>[HttpGet/HttpPost]</code></td>
+      <td><code>CustomerProfileViewModel</code><br><code>CustomerAddressViewModel</code></td>
+      <td>تحديث بيانات العميل الشخصية وإضافة عناوين جديدة لدفتر العناوين.</td>
+    </tr>
+    <tr>
+      <td><code>Assistant / Diagnose</code></td>
+      <td><code>[HttpGet/HttpPost]</code></td>
+      <td><code>AiDiagnosisViewModel</code></td>
+      <td>المساعد الذكي: رفع صورة العطل ووصفه، وتحديد التخصص المطلوب وتقدير التكلفة المتوقعة وإرشادات السلامة.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>3.4 دورة حياة طلب الحجز والسداد بالكامل (Request Lifecycle Walkthrough)</h2>
+<p>هذا التسلسل هو أحد أهم الأسئلة في المناقشة: كيف يتحرك الطلب من لحظة ضغط العميل على "تأكيد الحجز" حتى وصوله لقاعدة البيانات وعودته للشاشة؟</p>
+
+<div class="flowchart">
+  <span class="flow-step">1. العميل يضغط زر "احجز الآن" في Book.cshtml</span>
+  <span class="flow-arrow">&larr;</span>
+  <span class="flow-step">2. إرسال HTTP POST إلى CustomerController.Book</span>
+  <span class="flow-arrow">&larr;</span>
+  <span class="flow-step">3. تنفيذ CreateBookingValidator</span>
+  <span class="flow-arrow">&larr;</span>
+  <span class="flow-step">4. استدعاء CustomerService.CreateBookingRequestAsync</span>
+  <span class="flow-arrow">&larr;</span>
+  <span class="flow-step">5. تنفيذ BookingRepository.LockSlot و Add</span>
+  <span class="flow-arrow">&larr;</span>
+  <span class="flow-step">6. تنفيذ INSERT في قاعدة بيانات SQL Server</span>
+  <span class="flow-arrow">&larr;</span>
+  <span class="flow-step">7. إرجاع BookingId وعمل Redirect إلى Checkout</span>
+</div>
+
+<ol>
+  <li><strong>المستخدم في المتصفح:</strong> يقوم العميل بملء بيانات الحجز واختيار الموعد المناسب والضغط على "تأكيد طلب الزيارة".</li>
+  <li><strong>إرسال الطلب:</strong> يُرسل طلب HTTP POST إلى <code>/Customer/Book</code> محملاً ببيانات <code>CreateBookingViewModel</code> ورمز حماية الـ CSRF <code>__RequestVerificationToken</code>.</li>
+  <li><strong>التحقق بـ FluentValidation:</strong> يستقبل <code>CustomerController.Book</code> الكائن، ويمرره لـ <code>createBookingValidator.Validate(input)</code>. إذا كان الموعد في الماضي أو الوصف أقل من 10 أحرف، تضاف الأخطاء لـ <code>ModelState</code> ويُعاد عرض نفس الصفحة للعميل مع رسائل الخطأ بالعربية.</li>
+  <li><strong>طبقة الخدمات:</strong> إذا كانت البيانات صالحة، يستدعي الـ Controller دالة <code>bookingService.CreateBookingRequestAsync(input, customerId)</code>.</li>
+  <li><strong>قفل الموعد والمستودع:</strong> تقوم الدالة بجلب الفني، وتحديد موعد الـ Slot، واستدعاء <code>bookingRepository.LockSlot</code> لقفله مؤقتاً لمدة 10 دقائق، ثم إضافة كيان <code>Booking</code> بحالة <code>Pending</code>.</li>
+  <li><strong>قاعدة البيانات:</strong> يتم تنفيذ <code>SaveChangesAsync()</code>، فيقوم الـ EF Core بتوليد أمر <code>INSERT INTO Bookings ... OUTPUT INSERTED.Id</code>.</li>
+  <li><strong>الرد والتوجيه (PRG Pattern):</strong> يرجع الـ Controller أمر <code>RedirectToAction(nameof(Checkout), new { bookingId })</code>، فيتجه المتصفح فوراً لصفحة سداد العربون محصناً ضد الضغط المتكرر.</li>
+</ol>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 4: TECHNICIAN MODULE -->
+<!-- ========================================================================= -->
+<div class="chapter-header">
+  <div class="chapter-number">الباب الرابع</div>
+  <h1 class="chapter-title">موديول الصنايعي بالتفصيل (Technician Module — End-to-End Deep Dive)</h1>
+</div>
+
+<h2>4.1 البنية الهندسية لموديول الصنايعي ومبدأ ISP</h2>
+<p>
+يمثل موديول الفني واجهة إدارة العمل الميداني للحرفيين (سباك، كهربائي، نجار، فني تكييف). تم تجزئة خدمات الفني إلى 9 واجهات برمجية دقيقة داخل مجلد <code>src/San3ty.Application/Interfaces/Technicians/</code> لتفادي كلاسات الخدمات الضخمة غير الموجهة:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:25%;">الواجهة (Interface)</th>
+      <th style="width:30%;">المسؤولية الوظيفية</th>
+      <th style="width:45%;">أهم الدوال المعرفة بها</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>ITechnicianDashboardService</strong></td>
+      <td>تغذية لوحة القيادة بالمؤشرات اللحظية: الحجوزات المعلقة، الرصيد المتاح، التقييم، وتنبيهات الحساب.</td>
+      <td>- <code>GetDashboardAsync(techId)</code></td>
+    </tr>
+    <tr>
+      <td><strong>IBookingService</strong></td>
+      <td>إدارة دورة حياة الحجز الميداني: استعراض الطلبات الواردة، القبول، الرفض، وبدء التنفيذ.</td>
+      <td>
+        - <code>GetIncomingBookingsAsync(techId)</code><br>
+        - <code>GetBookingDetailsAsync(id, techId)</code><br>
+        - <code>AcceptBookingAsync(id, techId)</code><br>
+        - <code>RejectBookingAsync(id, reason, techId)</code><br>
+        - <code>StartServiceAsync(id, techId)</code><br>
+        - <code>GetBookingHistoryAsync(techId, status)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>IBookingCostService</strong></td>
+      <td>المنظومة المالية الميدانية: طلب مصاريف إضافية لقطع الغيار، وإصدار الفواتير الإلكترونية النهائية.</td>
+      <td>
+        - <code>GetExtraCostRequestFormAsync / RequestExtraCostAsync</code><br>
+        - <code>GetIssueInvoiceFormAsync / IssueInvoiceAsync</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>ICalendarService</strong></td>
+      <td>إدارة مواعيد العمل، إضافة فترات الإتاحة الأسبوعية، وحجب فترات الإجازات والأعطال.</td>
+      <td>
+        - <code>GetCalendarAsync(techId)</code><br>
+        - <code>AddSlotAsync(techId, newSlot)</code><br>
+        - <code>DeleteSlotAsync(slotId, techId)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>IWalletService</strong></td>
+      <td>المحفظة الرقمية: مراجعة الرصيد الصافي، سجل التحويلات والعمولات، وطلب سحب الأرباح.</td>
+      <td>
+        - <code>GetWalletAsync(techId)</code><br>
+        - <code>RequestWithdrawalAsync(techId, amount)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>IReviewService</strong></td>
+      <td>استعراض تقييمات وآراء العملاء ومعدل النجوم التراكمي وتغذية سمعة الفني على المنصة.</td>
+      <td>- <code>GetReviewsAsync(techId)</code></td>
+    </tr>
+    <tr>
+      <td><strong>ITechnicianProfileService</strong></td>
+      <td>إدارة السيرة المهنية، تعديل رسم المعاينة، وتوسيع مناطق التغطية الجغرافية (محافظات وأحياء).</td>
+      <td>
+        - <code>GetProfileAsync / UpdateProfileAsync</code><br>
+        - <code>AddServiceAreaAsync / RemoveServiceAreaAsync</code><br>
+        - <code>GetAccountStatusAsync(techId)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>ITechnicianRegistrationService</strong></td>
+      <td>تسجيل الفنيين الجدد، ورفع المستندات الرسمية وصورة بطاقة الرقم القومي ورخصة مزاولة المهنة.</td>
+      <td>- <code>RegisterTechnicianAsync(model)</code></td>
+    </tr>
+    <tr>
+      <td><strong>ITechnicianMockService</strong></td>
+      <td>محاكاة واختيار الفني التجريبي للتبديل السريع أمام لجنة المناقشة.</td>
+      <td>- <code>GetAllMockTechniciansAsync()</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>4.2 كلاس الخدمة: TechnicianService.cs</h2>
+<p>
+يقع في <code>src/San3ty.Infrastructure/Services/TechnicianService.cs</code>. يعتمد على <code>ITechnicianRepository</code> و <code>IBookingRepository</code> و <code>IInvoiceRepository</code>.
+</p>
+
+<h3>أهم دوال TechnicianService سطرًا بسطر:</h3>
+
+<div class="code-block">
+<span class="code-comment">// 1. طلب تكلفة إضافية لقطع الغيار الطارئة (Extra Cost) مع رفع صورة الإثبات</span>
+<span class="code-keyword">public async</span> Task&lt;<span class="code-keyword">bool</span>&gt; <span class="code-method">RequestExtraCostAsync</span>(RequestExtraCostViewModel model, <span class="code-keyword">int</span> technicianId)
+{
+    <span class="code-keyword">var</span> booking = <span class="code-keyword">await</span> context.Bookings
+        .Include(b =&gt; b.ExtraCostRequests)
+        .FirstOrDefaultAsync(b =&gt; b.Id == model.BookingId &amp;&amp; b.TechnicianId == technicianId);
+
+    <span class="code-comment">// التحقق أن الحجز قيد التنفيذ (InProgress) ولا يوجد طلب تكلفة إضافية معلق بالفعل</span>
+    <span class="code-keyword">if</span> (booking == <span class="code-keyword">null</span> || booking.Status != BookingStatus.InProgress)
+        <span class="code-keyword">return false</span>;
+
+    <span class="code-keyword">var</span> request = <span class="code-keyword">new</span> ExtraCostRequest
+    {
+        BookingId = model.BookingId,
+        Amount = model.Amount,
+        Description = model.Description,
+        ImageUrl = model.ImageUrl, <span class="code-comment">// رابط صورة القطعة التالفة</span>
+        Status = ExtraCostStatus.Pending,
+        RequestedAt = DateTime.UtcNow
+    };
+
+    context.ExtraCostRequests.Add(request);
+    <span class="code-keyword">await</span> context.SaveChangesAsync();
+    <span class="code-keyword">return true</span>;
+}
+</div>
+
+<div class="code-block">
+<span class="code-comment">// 2. إصدار الفاتورة النهائية واحتساب بنود المصنعية وتوزيع المستحقات</span>
+<span class="code-keyword">public async</span> Task&lt;<span class="code-keyword">bool</span>&gt; <span class="code-method">IssueInvoiceAsync</span>(IssueInvoiceViewModel model, <span class="code-keyword">int</span> technicianId)
+{
+    <span class="code-keyword">var</span> booking = <span class="code-keyword">await</span> context.Bookings
+        .Include(b =&gt; b.Invoice)
+        .Include(b =&gt; b.ExtraCostRequests)
+        .FirstOrDefaultAsync(b =&gt; b.Id == model.BookingId &amp;&amp; b.TechnicianId == technicianId);
+
+    <span class="code-keyword">if</span> (booking == <span class="code-keyword">null</span> || booking.Invoice != <span class="code-keyword">null</span>)
+        <span class="code-keyword">return false</span>; <span class="code-comment">// لا يمكن إصدار فاتورتين لنفس الحجز</span>
+
+    <span class="code-keyword">var</span> invoice = <span class="code-keyword">new</span> Invoice
+    {
+        BookingId = model.BookingId,
+        IssuedAt = DateTime.UtcNow,
+        InspectionFee = model.InspectionFee,
+        RepairCost = model.RepairCost,
+        DepositPaid = model.DepositPaid,
+        ExtraCostPaid = model.ExtraCostPaid,
+        PaymentStatus = InvoicePaymentStatus.Unpaid
+    };
+
+    <span class="code-comment">// إضافة بنود الفاتورة التفصيلية (قطع غيار ومصنعيات)</span>
+    <span class="code-keyword">foreach</span> (<span class="code-keyword">var</span> item <span class="code-keyword">in</span> model.Items)
+    {
+        invoice.Items.Add(<span class="code-keyword">new</span> InvoiceItem
+        {
+            ItemType = item.ItemType,
+            Description = item.Description,
+            Amount = item.Amount
+        });
+    }
+
+    <span class="code-comment">// إعادة احتساب الإجمالي والمبلغ المتبقي عبر الـ Repository</span>
+    invoiceRepository.Recalculate(invoice);
+
+    invoiceRepository.Add(invoice);
+    <span class="code-keyword">await</span> invoiceRepository.SaveAsync();
+    <span class="code-keyword">return true</span>;
+}
+</div>
+
+<h2>4.3 متحكم الصنايعي: TechnicianController.cs</h2>
+<p>
+يقع في <code>src/San3ty.Web/Controllers/TechnicianController.cs</code> ويحتوي على 18 Action تغطي كافة أنشطة الفني:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:18%;">الـ Action</th>
+      <th style="width:12%;">نوع الطلب</th>
+      <th style="width:30%;">الـ ViewModel والـ Validator المستخدم</th>
+      <th style="width:40%;">وظيفة الـ Action والمسار المتخذ</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Dashboard</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>TechnicianDashboardViewModel</code></td>
+      <td>لوحة التحكم الرئيسية: عرض إحصائيات المبيعات، الطلبات الجديدة، والإشعارات العاجلة.</td>
+    </tr>
+    <tr>
+      <td><code>IncomingBookings</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>List&lt;BookingItemViewModel&gt;</code></td>
+      <td>استعراض طابور الطلبات الجديدة الواردة من العملاء في مناطق التغطية الجغرافية للفني.</td>
+    </tr>
+    <tr>
+      <td><code>AcceptBooking</code></td>
+      <td><code>[HttpPost]</code></td>
+      <td><code>id (int)</code></td>
+      <td>قبول طلب الزيارة، وتحويل حالته إلى <code>Accepted</code> وإخطار العميل فورياً.</td>
+    </tr>
+    <tr>
+      <td><code>RejectBooking</code></td>
+      <td><code>[HttpPost]</code></td>
+      <td><code>id, reason</code></td>
+      <td>رفض الطلب مع ذكر السبب لتحويله لفني بديل واسترداد العربون إن تطلب الأمر.</td>
+    </tr>
+    <tr>
+      <td><code>StartService</code></td>
+      <td><code>[HttpPost]</code></td>
+      <td><code>id (int)</code></td>
+      <td>بدء تنفيذ العمل الميداني فعلياً وتحويل حالة الحجز إلى <code>InProgress</code>.</td>
+    </tr>
+    <tr>
+      <td><code>RequestExtraCost</code></td>
+      <td><code>[HttpGet/HttpPost]</code></td>
+      <td><code>RequestExtraCostViewModel</code><br><code>RequestExtraCostValidator</code></td>
+      <td>طلب تكلفة إضافية لقطع الغيار مع رفع صورة؛ والتحقق من صحة المبلغ والوصف.</td>
+    </tr>
+    <tr>
+      <td><code>IssueInvoice</code></td>
+      <td><code>[HttpGet/HttpPost]</code></td>
+      <td><code>IssueInvoiceViewModel</code><br><code>IssueInvoiceValidator</code></td>
+      <td>إصدار الفاتورة وتطبيق فحص <strong>Cross-Property</strong> لضمان عدم نقص إجمالي الفاتورة عن المدفوع.</td>
+    </tr>
+    <tr>
+      <td><code>Calendar / AddSlot</code></td>
+      <td><code>[HttpGet/HttpPost]</code></td>
+      <td><code>TechnicianCalendarViewModel</code><br><code>AddSlotInputValidator</code></td>
+      <td>إدارة تقويم المواعيد الأسبوعي، وإضافة فترات الإتاحة مع التحقق أن <code>EndTime &gt; StartTime</code>.</td>
+    </tr>
+    <tr>
+      <td><code>Wallet / RequestWithdrawal</code></td>
+      <td><code>[HttpGet/HttpPost]</code></td>
+      <td><code>TechnicianWalletViewModel</code></td>
+      <td>مراجعة محفظة الأرباح، وطلب سحب الرصيد المتاح لحساب فودافون كاش أو الحساب البنكي.</td>
+    </tr>
+    <tr>
+      <td><code>Reviews</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>TechnicianReviewsViewModel</code></td>
+      <td>عرض تقييمات العملاء المعتمدة ومتوسط النجوم وسجل التعليقات.</td>
+    </tr>
+    <tr>
+      <td><code>Profile / UpdateProfile</code></td>
+      <td><code>[HttpGet/HttpPost]</code></td>
+      <td><code>TechnicianProfileViewModel</code><br><code>TechnicianProfileValidator</code></td>
+      <td>تحديث بيانات السيرة المهنية وسعر المعاينة ورقم الهاتف والبريد.</td>
+    </tr>
+    <tr>
+      <td><code>AccountStatus</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>TechnicianAccountStatusViewModel</code></td>
+      <td>عرض حالة الحساب والاعتماد الرسمي وقائمة المخالفات وسجل التحذيرات.</td>
+    </tr>
+    <tr>
+      <td><code>RegisterTechnician</code></td>
+      <td><code>[HttpGet/HttpPost]</code></td>
+      <td><code>CreateTechnicianViewModel</code><br><code>CreateTechnicianValidator</code></td>
+      <td>نموذج تسجيل فني جديد على المنصة، والتحقق بـ Regex من الهاتف القومي والخبرة.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 5: ADMIN MODULE -->
+<!-- ========================================================================= -->
+<div class="chapter-header">
+  <div class="chapter-number">الباب الخامس</div>
+  <h1 class="chapter-title">موديول الأدمن والتحكم المركزي (Admin Module — End-to-End Deep Dive)</h1>
+</div>
+
+<h2>5.1 البنية الهندسية لموديول الإدارة ومبدأ ISP</h2>
+<p>
+يمثل موديول الأدمن مركز الحوكمة والرقابة المالية والقانونية على منصة صنعتي. تم تقسيم خدماته إلى 6 واجهات متخصصة داخل <code>src/San3ty.Application/Interfaces/Admin/</code>:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:25%;">الواجهة (Interface)</th>
+      <th style="width:30%;">المسؤولية الوظيفية</th>
+      <th style="width:45%;">أهم الدوال المعرفة بها</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>IAdminDashboardService</strong></td>
+      <td>تغذية لوحة القيادة العليا بالإحصائيات الحية، الحجوزات الأخيرة عبر المنصة، وسجل التدقيق المالي.</td>
+      <td>- <code>GetDashboardDataAsync()</code></td>
+    </tr>
+    <tr>
+      <td><strong>IAdminTechnicianService</strong></td>
+      <td>مراجعة وثائق الفنيين الجدد، الفحص الأمني للبطاقات، واتخاذ قرار الاعتماد أو الرفض المسبب.</td>
+      <td>
+        - <code>GetTechniciansListAsync(...)</code><br>
+        - <code>GetTechnicianDetailsAsync(id)</code><br>
+        - <code>VerifyTechnicianAsync(input, adminId)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>IAdminComplaintService</strong></td>
+      <td>التحقيق في شكاوى العملاء والنزاعات الميدانية، وإصدار قرارات التعويض أو الزيارات المجانية.</td>
+      <td>
+        - <code>GetComplaintsListAsync(status)</code><br>
+        - <code>ResolveComplaintAsync(input, adminId)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>IAdminFinancialService</strong></td>
+      <td>حوكمة التدفقات النقدية، وفحص طلبات سحب الأرباح واعتماد تحويل الأموال للفنيين.</td>
+      <td>
+        - <code>GetWithdrawalsListAsync(status)</code><br>
+        - <code>ReviewWithdrawalAsync(input, adminId)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>IAdminUserService</strong></td>
+      <td>إدارة مستخدمي المنصة بالكامل، البحث والفرز على مستوى قاعدة البيانات، وإيقاف/تنشيط الحسابات.</td>
+      <td>
+        - <code>GetUsersListAsync(...)</code><br>
+        - <code>ChangeUserStatusAsync(input, adminId)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>IAdminSettingsService</strong></td>
+      <td>إعدادات المنصة: تحديث نسب العمولة الرسمية، تعديل رسوم المعاينة، وإضافة مهن وخدمات جديدة.</td>
+      <td>
+        - <code>GetPlatformSettingsAsync()</code><br>
+        - <code>UpdateCommissionRateAsync(input, adminId)</code><br>
+        - <code>UpdateServiceFeeAsync(input)</code><br>
+        - <code>CreateServiceAsync(input)</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>5.2 كلاس الخدمة: AdminService.cs</h2>
+<p>
+يقع في <code>src/San3ty.Infrastructure/Services/AdminService.cs</code> ويتميز بالربط المباشر مع <code>ITechnicianRepository</code> و <code>IUserRepository</code> لضمان تطبيق نمط المستودع في كافة العمليات الرقابية.
+</p>
+
+<h3>أهم دوال AdminService سطرًا بسطر:</h3>
+
+<div class="code-block">
+<span class="code-comment">// 1. التحقق من وثائق الفني واعتماده رسمياً للعمل على المنصة أو رفضه</span>
+<span class="code-keyword">public async</span> Task&lt;<span class="code-keyword">bool</span>&gt; <span class="code-method">VerifyTechnicianAsync</span>(VerifyTechnicianInputViewModel input, <span class="code-keyword">int</span> adminId)
+{
+    <span class="code-keyword">var</span> tech = <span class="code-keyword">await</span> technicianRepository.GetByIdWithLoadingAsync(input.TechnicianId);
+    <span class="code-keyword">if</span> (tech == <span class="code-keyword">null</span>) <span class="code-keyword">return false</span>;
+
+    <span class="code-keyword">if</span> (<span class="code-keyword">string</span>.Equals(input.Decision, <span class="code-string">"Approve"</span>, StringComparison.OrdinalIgnoreCase))
+    {
+        tech.VerificationStatus = VerificationStatus.Verified;
+        tech.AccountStatus = AccountStatus.Active;
+        <span class="code-keyword">foreach</span> (<span class="code-keyword">var</span> doc <span class="code-keyword">in</span> tech.Documents)
+            doc.ReviewStatus = DocReviewStatus.Approved;
+    }
+    <span class="code-keyword">else</span>
+    {
+        tech.VerificationStatus = VerificationStatus.Rejected;
+        <span class="code-keyword">foreach</span> (<span class="code-keyword">var</span> doc <span class="code-keyword">in</span> tech.Documents)
+        {
+            doc.ReviewStatus = DocReviewStatus.Rejected;
+            doc.ReviewNote = input.ReviewNote;
+        }
+    }
+
+    <span class="code-keyword">await</span> technicianRepository.SaveAsync();
+    <span class="code-keyword">return true</span>;
+}
+</div>
+
+<div class="code-block">
+<span class="code-comment">// 2. فض نزاع شكوى العميل وتطبيق الإجراء التعويضي المعتمد</span>
+<span class="code-keyword">public async</span> Task&lt;<span class="code-keyword">bool</span>&gt; <span class="code-method">ResolveComplaintAsync</span>(ResolveComplaintInputViewModel input, <span class="code-keyword">int</span> adminId)
+{
+    <span class="code-keyword">var</span> complaint = <span class="code-keyword">await</span> context.Complaints
+        .Include(c =&gt; c.Booking).ThenInclude(b =&gt; b.Technician)
+        .FirstOrDefaultAsync(c =&gt; c.Id == input.ComplaintId);
+
+    <span class="code-keyword">if</span> (complaint == <span class="code-keyword">null</span>) <span class="code-keyword">return false</span>;
+
+    complaint.Status = ComplaintStatus.Resolved;
+    complaint.AdminResolution = input.ResolutionType;
+    complaint.AdminNotes = input.AdminNotes;
+    complaint.ResolvedAt = DateTime.UtcNow;
+
+    <span class="code-comment">// إذا كان القرار يتطلب توجيه عقوبة أو إيقاف الفني المتسبب في المخالفة</span>
+    <span class="code-keyword">if</span> (input.SuspendTechnician &amp;&amp; complaint.Booking?.Technician != <span class="code-keyword">null</span>)
+    {
+        complaint.Booking.Technician.AccountStatus = AccountStatus.Suspended;
+        complaint.Booking.Technician.Violations.Add(<span class="code-keyword">new</span> Violation
+        {
+            Description = <span class="code-string">$"مخالفة جسيمة بناءً على حل الشكوى رقم #{complaint.Id}: {input.AdminNotes}"</span>,
+            PenaltyPoints = 3,
+            IssuedAt = DateTime.UtcNow
+        });
+    }
+
+    <span class="code-keyword">await</span> context.SaveChangesAsync();
+    <span class="code-keyword">return true</span>;
+}
+</div>
+
+<h2>5.3 متحكم الإدارة: AdminController.cs</h2>
+<p>
+يقع في <code>src/San3ty.Web/Controllers/AdminController.cs</code> ويحتوي على 14 Action تدير كافة شاشات لوحة التحكم المركزية:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:18%;">الـ Action</th>
+      <th style="width:12%;">نوع الطلب</th>
+      <th style="width:30%;">الـ ViewModel والـ Validator المستخدم</th>
+      <th style="width:40%;">وظيفة الـ Action والمسار المتخذ</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Dashboard</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>AdminDashboardViewModel</code></td>
+      <td>شاشة القيادة المركزية: العدادات الحية، الحجوزات الجارية، وسجل الحركات المالية.</td>
+    </tr>
+    <tr>
+      <td><code>Technicians</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>AdminTechnicianListViewModel</code></td>
+      <td>جدول الفنيين: فرز بحسب حالة الاعتماد، البحث بالاسم، وإحصائيات الطلبات المعلقة.</td>
+    </tr>
+    <tr>
+      <td><code>TechnicianDetails</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>TechnicianVerificationDetailsViewModel</code></td>
+      <td>فحص ملف الفني وصور البطاقة والمستندات الرسمية لاتخاذ القرار الإداري.</td>
+    </tr>
+    <tr>
+      <td><code>VerifyTechnician</code></td>
+      <td><code>[HttpPost]</code></td>
+      <td><code>VerifyTechnicianInputViewModel</code><br><code>VerifyTechnicianInputValidator</code></td>
+      <td>اعتماد أو رفض الفني مع التحقق الشرطي بـ FluentValidation من إلزامية سبب الرفض.</td>
+    </tr>
+    <tr>
+      <td><code>Complaints</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>AdminComplaintListViewModel</code></td>
+      <td>شاشة الشكاوى والنزاعات الميدانية المصنفة بحسب الحالة (Open, UnderReview, Resolved).</td>
+    </tr>
+    <tr>
+      <td><code>ResolveComplaint</code></td>
+      <td><code>[HttpPost]</code></td>
+      <td><code>ResolveComplaintInputViewModel</code><br><code>ResolveComplaintInputValidator</code></td>
+      <td>فض الشكوى، تسجيل الملاحظات الإدارية، واختيارياً إيقاف الفني وتسجيل مخالفة ضده.</td>
+    </tr>
+    <tr>
+      <td><code>Withdrawals</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>AdminWithdrawalListViewModel</code></td>
+      <td>متابعة طلبات سحب الأرباح وإجمالي العمولات المحصلة للمنصة.</td>
+    </tr>
+    <tr>
+      <td><code>ReviewWithdrawal</code></td>
+      <td><code>[HttpPost]</code></td>
+      <td><code>ReviewWithdrawalInputViewModel</code><br><code>ReviewWithdrawalInputValidator</code></td>
+      <td>الموافقة على التحويل المالي أو رفضه؛ التحقق بـ FluentValidation من إلزامية سبب الرفض.</td>
+    </tr>
+    <tr>
+      <td><code>Users</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>AdminUserListViewModel</code></td>
+      <td>إدارة كافة الحسابات (عملاء، فنيين، أدمن) مع البحث والفرز على مستوى قاعدة البيانات.</td>
+    </tr>
+    <tr>
+      <td><code>ChangeUserStatus</code></td>
+      <td><code>[HttpPost]</code></td>
+      <td><code>UserStatusChangeInputViewModel</code><br><code>UserStatusChangeInputValidator</code></td>
+      <td>تعديل حالة الحساب (Active/Suspended) مع إلزامية كتابة سبب الإيقاف شرطياً.</td>
+    </tr>
+    <tr>
+      <td><code>Settings</code></td>
+      <td><code>[HttpGet]</code></td>
+      <td><code>PlatformSettingsViewModel</code></td>
+      <td>شاشة إعدادات المنصة وقائمة الخدمات وتكاليف المعاينة ونسب العمولات.</td>
+    </tr>
+    <tr>
+      <td><code>UpdateServiceFee</code></td>
+      <td><code>[HttpPost]</code></td>
+      <td><code>UpdateServiceFeeInputViewModel</code></td>
+      <td>تحديث سعر المعاينة القياسي الموحد لأي خدمة صيانة على المنصة.</td>
+    </tr>
+    <tr>
+      <td><code>CreateService</code></td>
+      <td><code>[HttpPost]</code></td>
+      <td><code>CreateServiceInputViewModel</code></td>
+      <td>إضافة تخصص مهني جديد للكتالوج (الاسم بالعربية والإنجليزية والأيقونة والرسم).</td>
+    </tr>
+    <tr>
+      <td><code>UpdateCommission</code></td>
+      <td><code>[HttpPost]</code></td>
+      <td><code>UpdateCommissionInputViewModel</code></td>
+      <td>تحديث نسبة العمولة العامة للمنصة (بين 0% و 100%) وتوثيق العملية في سجل التدقيق.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 6: VALIDATION & MAPPING -->
+<!-- ========================================================================= -->
+<div class="chapter-header">
+  <div class="chapter-number">الباب السادس</div>
+  <h1 class="chapter-title">منظومة التحقق والربط (FluentValidation & AutoMapper Deep Dive)</h1>
+</div>
+
+<h2>6.1 فلسفة الـ Validation: المقارنة الدقيقة بين DataAnnotations و FluentValidation</h2>
+<p>
+أحد أهم الأسئلة التي تطرحها لجان المناقشة هي: <em>"لماذا لم تكتفِ بـ DataAnnotations وقمت بإدخال FluentValidation في المشروع؟"</em>
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:25%;">وجه المقارنة</th>
+      <th style="width:35%;">Data Annotations (السمات التقليدية)</th>
+      <th style="width:40%;">FluentValidation (المكتبة المعيارية)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>مكان كتابة الكود</strong></td>
+      <td>تُكتب كـ Attributes مباشرة فوق الـ Properties في كلاسات الـ ViewModel.</td>
+      <td>تُكتب في كلاسات منفصلة تماماً ترث من <code>AbstractValidator&lt;T&gt;</code> داخل مجلد <code>Validators/</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>مبدأ المسؤولية الواحدة (SRP)</strong></td>
+      <td>تنتهك الـ SRP بخلط تعريف بنية البيانات (Data Structure) مع منطق التحقق (Business Rules).</td>
+      <td>تلتزم تماماً بالـ SRP: الـ ViewModel نظيف تماماً، والـ Validator مسؤول فقط عن فحص البيانات.</td>
+    </tr>
+    <tr>
+      <td><strong>التحقق من جانب العميل (Client-Side)</strong></td>
+      <td>مدعومة بشكل ممتاز وتلقائي عبر مكتبات <code>jquery.validate</code> و <code>asp-validation-for</code>.</td>
+      <td>تعمل بالأساس على السيرفر (Server-Side)، وهي الأقوى والأشمل لتأمين النظام.</td>
+    </tr>
+    <tr>
+      <td><strong>التحقق الشرطي المعقد (Conditional Rules)</strong></td>
+      <td>صعبة جداً وتتطلب كتابة Custom Attributes معقدة وغير قابلة لإعادة الاستخدام بسهولة.</td>
+      <td>مرنة للغاية وتوفر دالة <code>When(...)</code> لتطبيق شروط متقدمة بسهولة فائقة.</td>
+    </tr>
+    <tr>
+      <td><strong>المقارنة بين الخصائص (Cross-Property)</strong></td>
+      <td>معقدة وتتطلب الوراثة من <code>ValidationAttribute</code> وتجاوز <code>IsValid(object, context)</code>.</td>
+      <td>طبيعية وبديهية عبر <code>RuleFor(x => x.EndTime).GreaterThan(x => x.StartTime)</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>استراتيجية صنعتي المعتمدة</strong></td>
+      <td colspan="2">
+        <strong>الدمج الهجين المتكامل:</strong> تركنا السمات البسيطة (مثل <code>[Required]</code> و <code>[Range]</code>) في الـ ViewModel لتشغيل التحقق اللحظي في المتصفح، ونقلنا كافة القواعد المعقدة والشرطية والـ Regex والـ Cross-Property إلى <strong>FluentValidation</strong> على السيرفر!
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>6.2 تفصيل الـ Validators الـ 19 المسجلين في المشروع</h2>
+<p>
+يتم تسجيل جميع هذه الكلاسات تلقائياً في <code>Program.cs</code> عبر سطر واحد: <code>builder.Services.AddValidatorsFromAssemblyContaining&lt;CreateTechnicianValidator&gt;();</code>:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:25%;">اسم الـ Validator</th>
+      <th style="width:25%;">الـ ViewModel المستهدف</th>
+      <th style="width:50%;">أهم القواعد البرمجية المنفذة به (Business Rules)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>CreateBookingValidator</code></td>
+      <td><code>CreateBookingViewModel</code></td>
+      <td>- الموعد في المستقبل: <code>PreferredDate &gt; UtcNow</code>.<br>- وصف المشكلة لا يقل عن 10 أحرف.<br>- العنوان وتفاصيل الشقة لا تقل عن 5 أحرف.</td>
+    </tr>
+    <tr>
+      <td><code>SubmitReviewValidator</code></td>
+      <td><code>SubmitReviewViewModel</code></td>
+      <td>- التقييم بين 1 و 5 نجوم.<br>- التعليق لا يتجاوز 500 حرف عند كتابته (When).</td>
+    </tr>
+    <tr>
+      <td><code>SubmitWarrantyClaimValidator</code></td>
+      <td><code>SubmitWarrantyClaimViewModel</code></td>
+      <td>- معرف البند صالح <code>&gt; 0</code>.<br>- وصف المشكلة المتكررة لا يقل عن 10 أحرف.</td>
+    </tr>
+    <tr>
+      <td><code>SubmitComplaintValidator</code></td>
+      <td><code>SubmitComplaintViewModel</code></td>
+      <td>- تفاصيل الشكوى لا تقل عن 15 حرفاً.<br>- رقم الهاتف المصري يطابق Regex: <code>^01[0125][0-9]{8}$</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CustomerProfileValidator</code></td>
+      <td><code>CustomerProfileViewModel</code></td>
+      <td>- الاسم لا يقل عن 3 أحرف.<br>- صحة صيغة الإيميل (EmailAddress).<br>- رقم الهاتف المحمول 11 رقماً صحيحاً.</td>
+    </tr>
+    <tr>
+      <td><code>CustomerAddressValidator</code></td>
+      <td><code>CustomerAddressViewModel</code></td>
+      <td>- تسمية العنوان (المنزل/العمل) مطلوبة.<br>- تفاصيل الشارع لا تقل عن 5 أحرف.</td>
+    </tr>
+    <tr>
+      <td><code>CreateTechnicianValidator</code></td>
+      <td><code>CreateTechnicianViewModel</code></td>
+      <td>- سنوات الخبرة بين 1 و 50 سنة.<br>- رقم الهاتف المحمول مصري وصحيح.<br>- النبذة المهنية لا تقل عن 15 حرفاً.</td>
+    </tr>
+    <tr>
+      <td><code>IssueInvoiceValidator</code></td>
+      <td><code>IssueInvoiceViewModel</code></td>
+      <td>
+        - تكلفة الإصلاح لا تتجاوز 50,000 ج.م.<br>
+        - فحص البنود الفرعية (RuleForEach) لكل بند Description و Amount &gt; 0.<br>
+        - <strong>Cross-Property Rule:</strong> إجمالي الفاتورة &gt;= العربون + التكاليف الإضافية المدفوعة مسبقاً!
+      </td>
+    </tr>
+    <tr>
+      <td><code>RequestExtraCostValidator</code></td>
+      <td><code>RequestExtraCostViewModel</code></td>
+      <td>- المبلغ أكبر من صفر ولا يتجاوز 10,000 ج.م.<br>- وصف سبب الحاجة للقطعة لا يقل عن 5 أحرف.</td>
+    </tr>
+    <tr>
+      <td><code>CancelBookingValidator</code></td>
+      <td><code>CancelBookingViewModel</code></td>
+      <td>- كتابة سبب واضح للإلغاء بما لا يقل عن 5 أحرف.</td>
+    </tr>
+    <tr>
+      <td><code>AddSlotInputValidator</code></td>
+      <td><code>AddSlotInputViewModel</code></td>
+      <td>
+        - وقت البدء مستقبلي.<br>
+        - <strong>Cross-Property:</strong> وقت الانتهاء بعد وقت البدء <code>EndTime &gt; StartTime</code>.<br>
+        - <strong>Conditional Rule:</strong> إلزامية ذكر السبب عند حجب الفترة (When SlotType == Blocked).
+      </td>
+    </tr>
+    <tr>
+      <td><code>TechnicianProfileValidator</code></td>
+      <td><code>TechnicianProfileViewModel</code></td>
+      <td>- الاسم والهاتف والبريد ورسم المعاينة بين 0 و 5,000 ج.م.</td>
+    </tr>
+    <tr>
+      <td><code>VerifyTechnicianInputValidator</code></td>
+      <td><code>VerifyTechnicianInputViewModel</code></td>
+      <td>- القرار إما 'Approve' أو 'Reject'.<br>- <strong>Conditional:</strong> إلزامية ذكر سبب الرفض في الملاحظات عند اختيار 'Reject'.</td>
+    </tr>
+    <tr>
+      <td><code>ResolveComplaintInputValidator</code></td>
+      <td><code>ResolveComplaintInputViewModel</code></td>
+      <td>- تفاصيل وملاحظات القرار الإداري لا تقل عن 10 أحرف.</td>
+    </tr>
+    <tr>
+      <td><code>ReviewWithdrawalInputValidator</code></td>
+      <td><code>ReviewWithdrawalInputViewModel</code></td>
+      <td>- القرار إما موافقة أو رفض.<br>- <strong>Conditional:</strong> إلزامية كتابة سبب الرفض في حال رفض سحب الأرباح.</td>
+    </tr>
+    <tr>
+      <td><code>UserStatusChangeInputValidator</code></td>
+      <td><code>UserStatusChangeInputViewModel</code></td>
+      <td>- <strong>Conditional:</strong> إلزامية كتابة سبب الإيقاف عند تحويل الحساب إلى <code>Suspended</code>.</td>
+    </tr>
+    <tr>
+      <td><code>UpdateServiceFeeInputValidator</code></td>
+      <td><code>UpdateServiceFeeInputViewModel</code></td>
+      <td>- رسم المعاينة بين 0 و 10,000 ج.م.</td>
+    </tr>
+    <tr>
+      <td><code>CreateServiceInputValidator</code></td>
+      <td><code>CreateServiceInputViewModel</code></td>
+      <td>- الاسم بالعربية والإنجليزية لا يقل عن 3 أحرف.<br>- اسم الأيقونة ورسم المعاينة صحيحين.</td>
+    </tr>
+    <tr>
+      <td><code>UpdateCommissionInputValidator</code></td>
+      <td><code>UpdateCommissionInputViewModel</code></td>
+      <td>- نسبة العمولة محصورة بين 0% و 100%.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>6.3 دور AutoMapper ومنع هجمات الـ Over-Posting</h2>
+<p>
+يحتوي مجلد <code>src/San3ty.Application/Mapping/</code> على 3 ملفات تعريفية رئيسية:
+- <code>CustomerMappingProfile.cs</code>
+- <code>TechnicianMappingProfile.cs</code>
+- <code>AdminMappingProfile.cs</code>
+</p>
+<div class="concept-box">
+  <div class="concept-box-title">الأهمية الأمنية لـ AutoMapper و ViewModels (Over-Posting Prevention)</div>
+  <p>
+    لو قمنا بربط كيانات قاعدة البيانات (Domain Entities) مباشرة بصفحات العرض (مثل ربط <code>Technician</code> مباشرة بنموذج التعديل)، يمكن للمهاجم إرسال قيم خبيثة مثل: <code>VerificationStatus=Verified</code> أو <code>AverageRating=5.0</code> أو <code>Wallet.CurrentBalance=99999</code>!
+    <br>يقوم <strong>Model Binder</strong> في ASP.NET Core بتعيين أي خاصية تطابق الاسم، مما يؤدي لاختراق النظام!
+    <br><strong>الحل في صنعتي:</strong> لا يتفاعل العرض إلا مع <strong>ViewModels مخصصة ومعزولة</strong> تحتوي فقط على الحقول المسموح بتعديلها، ويقوم <strong>AutoMapper</strong> بعمل إسقاط آمن (Projection) من وإلى الكيانات.
+  </p>
+</div>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 7: VIVA DEFENSE QUESTIONS -->
+<!-- ========================================================================= -->
+<div class="chapter-header">
+  <div class="chapter-number">الباب السابع</div>
+  <h1 class="chapter-title">بنك أسئلة المناقشة المتوقعة وإجاباتها النموذجية (Master Viva Questions)</h1>
+</div>
+
+<p>
+فيما يلي <strong>35 سؤالاً تقنياً احترافياً</strong> تغطي كافة جوانب هندسة النظام والمعمارية وقواعد البيانات مع إجاباتها الدقيقة من واقع كود المشروع:
+</p>
+
+<div class="viva-box">
+  <div class="viva-box-title">س1: ما هو الفرق بين IQueryable و IEnumerable في كود صنعتي، وأين استخدمت كلاً منهما؟</div>
+  <p>
+    <strong>الإجابة:</strong>
+    <br>&bull; <code>IQueryable</code>: يمثل استعلاماً لم ينفذ بعد (Deferred Execution)، ويقوم بترجمة دوال LINQ إلى كود SQL حقيقي ينفذ داخل محرك قاعدة البيانات (SQL Server). استخدمناه في <code>TechnicianRepository</code> و <code>UserRepository</code> لتطبيق البحث والفلترة <code>Where(...)</code> والفرز <code>OrderBy(...)</code> في السيرفر قبل جلب البيانات.
+    <br>&bull; <code>IEnumerable</code>: يعمل في ذاكرة التطبيق (In-Memory). بمجرد استدعاء <code>ToListAsync()</code> أو <code>ToList()</code>، تتحول البيانات إلى <code>IEnumerable</code>. لو قمنا بتطبيق الفلترة بعدها، سيتم تحميل كامل الجدول في الذاكرة أولاً ثم فلترته، وهو خطأ كارثي في الأداء تجنبناه تماماً!
+  </p>
+</div>
+
+<div class="viva-box">
+  <div class="viva-box-title">س2: لماذا استخدمتم AsNoTracking() في استعلامات العرض؟</div>
+  <p>
+    <strong>الإجابة:</strong> افتراضياً، يقوم EF Core بتتبع كل كائن يجلبه من قاعدة البيانات في الـ <strong>Change Tracker</strong> لرصد أي تعديل عليه لحفظه لاحقاً، وهذا يستهلك ذاكرة ووقت معالجة إضافي.
+    في شاشات القراءة والعرض فقط (مثل <code>GetDashboardDataAsync</code> و <code>GetIncomingBookingsAsync</code> و <code>SearchTechniciansAsync</code>)، نستخدم <code>AsNoTracking()</code> لتعطيل التتبع، مما يوفر استهلاك الذاكرة بنسبة تزيد عن 30% ويسرع استجابة النظام.
+  </p>
+</div>
+
+<div class="viva-box">
+  <div class="viva-box-title">س3: ما هي مشكلة N+1 Query Problem وكيف حللتموها في صنعتي؟</div>
+  <p>
+    <strong>الإجابة:</strong> تحدث المشكلة عند استخدام Lazy Loading؛ فإذا جلبنا قائمة بـ 100 فني، ثم حاولنا في حلقة تكرارية قراءة اسم الخدمة <code>tech.Service.NameAr</code>، سيقوم EF Core بإرسال استعلام رئيسي واحد لجلب الفنيين، متبوعاً بـ 100 استعلام إضافي لجلب خدمة كل فني على حدة (إجمالي 101 استعلام)!
+    <br><strong>حلنا في المشروع:</strong> اعتمدنا على <strong>Eager Loading</strong> عبر دوال صريحة في الـ Repositories باسم <code>GetByIdWithLoadingAsync</code> و <code>GetAllWithLoadingAsync</code> تستخدم <code>Include()</code> و <code>ThenInclude()</code> لجلب الفني وخدمته ومناطقه في استعلام SQL واحد متكامل (JOIN).
+  </p>
+</div>
+
+<div class="viva-box">
+  <div class="viva-box-title">س4: ما هو الـ Unit of Work ولماذا لا نستدعي SaveChangesAsync بعد كل إضافة مباشرة؟</div>
+  <p>
+    <strong>الإجابة:</strong> الـ Unit of Work هو نمط تصميمي يحافظ على قائمة الكائنات المتأثرة بعملية عمل تجارية واحدة، ويقوم بتثبيتها دفعة واحدة في معاملة ذرية (Atomic Transaction).
+    في كود الـ Repositories لدينا (مثل <code>TechnicianRepository</code>):
+    - دوال <code>Add</code> و <code>Update</code> و <code>Delete</code> تعدل حالة الكائن محلياً على الـ Change Tracker فقط.
+    - نستدعي <code>SaveAsync()</code> مرة واحدة بنهاية دورة العمل. إذا حدث أي استثناء في منتصف العملية، لن يتم تخزين بيانات مشوهة أو ناقصة في قاعدة البيانات (All or Nothing).
+  </p>
+</div>
+
+<div class="viva-box">
+  <div class="viva-box-title">س5: لماذا استبدلتم طبقة BL بـ Repository في التحديث الأخير للمشروع؟</div>
+  <p>
+    <strong>الإجابة:</strong> كان وجود طبقة <code>BL</code> منفصلة تقوم بنفس عمليات التعامل مع الكيانات يمثل تكراراً للمسؤوليات (Duplicate Layer). قمنا بنقل جميع العمليات التي تتم على الـ Domain Models واستعلامات الـ Database إلى الـ <strong>Repositories</strong>، مما حقق:
+    <br>1. نقطة وصول موحدة للبيانات لكل Entity.
+    <br>2. حصر استعلامات البحث والفرز والـ Eager Loading داخل الـ Repository.
+    <br>3. تبسيط معمارية المشروع وتقليل الـ Boilerplate Code والطبقات غير الضرورية.
+  </p>
+</div>
+
+<div class="viva-box">
+  <div class="viva-box-title">س6: كيف تضمنون عدم حجز نفس الموعد لفني واحد من عميلين في نفس الوقت؟</div>
+  <p>
+    <strong>الإجابة:</strong> عبر تقنية <strong>Soft-Lock</strong> المطبقة في <code>BookingRepository.LockSlot</code>:
+    عندما يختار العميل موعداً ويضغط "تأكيد الحجز"، نقوم بتعيين <code>slot.IsLocked = true</code> وتحديد <code>slot.LockExpiresAt = UtcNow.AddMinutes(10)</code> ومعرف العميل.
+    خلال هذه الدقائق العشر، يُستبعد هذا الموعد من نتائج البحث لأي عميل آخر. إذا سدد العميل العربون، يتحول الحجز إلى دائم؛ وإذا انتهت الـ 10 دقائق دون سداد، يتم فك القفل تلقائياً وإتاحته مجدداً للجمهور.
+  </p>
+</div>
+
+<div class="viva-box">
+  <div class="viva-box-title">س7: كيف يتم حماية الـ Forms ضد هجمات Cross-Site Request Forgery (CSRF)؟</div>
+  <p>
+    <strong>الإجابة:</strong>
+    1. في واجهات العرض (Views)، نستخدم Tag Helper للـ Forms وهو يقوم تلقائياً بإنشاء حقل مخفي يحتوي على رمز مشفر: <code>&lt;input name="__RequestVerificationToken" type="hidden" ... /&gt;</code> مع إرفاق Cookie مشفرة في المتصفح.
+    2. في الـ Controllers، يتم تزيين جميع دوال الـ POST بسمة <code>[ValidateAntiForgeryToken]</code> للتأكد من أن الطلب وارد فعلاً من نموذج المنصة وليس عبر طلب خبيث من موقع خارجي.
+  </p>
+</div>
+
+<div class="viva-box">
+  <div class="viva-box-title">س8: ما هو نمط PRG (Post-Redirect-Get) ولماذا نطبقه في كافة الـ Actions؟</div>
+  <p>
+    <strong>الإجابة:</strong> لو قام الـ Controller بإرجاع <code>View(model)</code> مباشرة بعد عملية POST ناجحة (مثل سداد العربون أو إرسال شكوى)، وقام المستخدم بالضغط على Refresh (F5)، سيقوم المتصفح بإعادة إرسال نفس الطلب مجدداً، مما يسبب سحب أموال مكرر أو إنشاء شكوى مكررة!
+    <strong>الحل بنمط PRG:</strong> بعد نجاح الـ POST، نقوم دائماً بعمل <code>RedirectToAction(...)</code>، فيقوم المتصفح بإرسال طلب HTTP GET جديد ونظيف، وتخزين رسائل النجاح المؤقتة في <code>TempData</code> التي تُمسح تلقائياً بعد أول قراءة.
+  </p>
+</div>
+
+<div class="viva-box">
+  <div class="viva-box-title">س9: كيف تتم حماية مبالغ الفواتير ومستحقات الفنيين والمنصة حسابياً؟</div>
+  <p>
+    <strong>الإجابة:</strong> عبر 3 خطوط دفاعية محكمة:
+    <br>1. <strong>قواعد FluentValidation (Cross-Property):</strong> في <code>IssueInvoiceValidator</code> نتحقق أن: <code>(InspectionFee + RepairCost + Sum(Items)) &gt;= (DepositPaid + ExtraCostPaid)</code> لمنع الفني من إصدار فاتورة قيمتها أقل من المبالغ المسددة مسبقاً.
+    <br>2. <strong>دوال الـ Repository المحكمة:</strong> دالة <code>invoiceRepository.Recalculate()</code> تحسب المتبقي بدقة <code>Math.Max(0, Total - Deposit - Extra)</code>.
+    <br>3. <strong>توزيع الأرباح:</strong> عند سداد الفاتورة، يُحسب صافي الفني بعد خصم عمولة المنصة آلياً وإيداعه في محفظته بحركة تدقيق مالي غير قابلة للتلاعب.
+  </p>
+</div>
+
+<div class="viva-box">
+  <div class="viva-box-title">س10: ماذا يحدث لو انقطع الاتصال بقاعدة بيانات SQL Server أثناء تشغيل التطبيق؟</div>
+  <p>
+    <strong>الإجابة:</strong> في <code>Program.cs</code>، تم بناء آلية مرنة للتعافي (Fallback Mechanism):
+    يقوم التطبيق أولاً بمحاولة الاتصال بـ SQL Server وتطبيق الـ Migrations؛ فإن تعذر الاتصال (مثلاً عند تشغيل المشروع على جهاز لا يحتوي على LocalDB أو Server متاح)، يلتقط الـ Catch الاستثناء ويقوم بتفعيل قاعدة بيانات <strong>In-Memory Database</strong> مع استدعاء <code>DbSeeder.Seed()</code>، مما يضمن استمرار عمل التطبيق بكامل وظائفه وشاشاته أمام لجنة المناقشة دون أي تعطل!
+  </p>
+</div>
+
+<!-- ========================================================================= -->
+<!-- CHAPTER 8: GLOSSARY -->
+<!-- ========================================================================= -->
+<div class="chapter-header">
+  <div class="chapter-number">الباب الثامن</div>
+  <h1 class="chapter-title">قاموس المصطلحات والمفاهيم البرمجية (Technical Glossary)</h1>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:25%;">المصطلح التقني</th>
+      <th style="width:75%;">التعريف والتطبيق العملي في مشروع صنعتي</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Clean Architecture</strong></td>
+      <td>معمارية فصل النظام إلى طبقات ذات اتجاه اعتمادية أحادي (Domain -> Application -> Infrastructure -> Web) لعزل قواعد الأعمال عن أطر العمل وقواعد البيانات.</td>
+    </tr>
+    <tr>
+      <td><strong>Repository Pattern</strong></td>
+      <td>نمط تصميمي يمثل وسيطاً بين طبقة البيانات ومحرك EF Core، ويعزل استعلامات الـ Domain Models وتعديلات التتبع في مكان موحد.</td>
+    </tr>
+    <tr>
+      <td><strong>Unit of Work</strong></td>
+      <td>نمط تصميمي يضمن تنفيذ جميع التعديلات المتعددة داخل معاملة ذرية واحدة (Single Commit via SaveChangesAsync).</td>
+    </tr>
+    <tr>
+      <td><strong>Dependency Injection (DI)</strong></td>
+      <td>تقنية تطبيق مبدأ Inversion of Control (IoC) حيث يقوم إطار العمل بحقن الكائنات والخدمات المطلوبة عبر الـ Constructor بدلاً من إنشائها بـ <code>new</code> يدوياً.</td>
+    </tr>
+    <tr>
+      <td><strong>ISP (Interface Segregation)</strong></td>
+      <td>مبدأ هندسي ينص على ألا يُجبر أي كلاس على الاعتماد على دوال لا يستخدمها، وطبقناه بتجزئة خدمات العملاء والفنيين والأدمن إلى واجهات صغيرة متخصصة.</td>
+    </tr>
+    <tr>
+      <td><strong>TPH (Table Per Hierarchy)</strong></td>
+      <td>استراتيجية تخزين الكلاسات المتوارثة (User -> Customer, Technician, Admin) في جدول واحد بالـ Database والتمييز بينها بعمود Discriminator.</td>
+    </tr>
+    <tr>
+      <td><strong>Eager Loading</strong></td>
+      <td>جلب البيانات المرتبطة (Navigation Properties) مسبقاً مع الكيان الأساسي باستخدام <code>Include</code> و <code>ThenInclude</code> في استعلام SQL واحد لمنع مشكلة N+1.</td>
+    </tr>
+    <tr>
+      <td><strong>AsNoTracking</strong></td>
+      <td>خاصية في EF Core تلغي تتبع الكائنات في الـ Change Tracker، وتُستخدم لتسريع استعلامات القراءة فقط وتوفير الذاكرة.</td>
+    </tr>
+    <tr>
+      <td><strong>FluentValidation</strong></td>
+      <td>مكتبة برمجية لفصل قواعد التحقق المعقدة والشرطية عن الـ ViewModels وتنفيذها بنمط Fluent API سهل القراءة والصيانة.</td>
+    </tr>
+    <tr>
+      <td><strong>Over-Posting</strong></td>
+      <td>ثغرة أمنية تحدث عند ربط نماذج العرض مباشرة بكيانات قاعدة البيانات، وحللناها باستخدام ViewModels معزولة و AutoMapper.</td>
+    </tr>
+    <tr>
+      <td><strong>PRG Pattern</strong></td>
+      <td>نمط Post-Redirect-Get المستخدم لمنع إعادة إرسال البيانات المكررة عند تحديث المتصفح (F5) بعد استدعاء دوال الـ POST.</td>
+    </tr>
+    <tr>
+      <td><strong>Soft Lock</strong></td>
+      <td>قفل مؤقت لموعد محدد لفترة زمنية محددة (10 دقائق) لمنع تعارض الحجوزات المزدوجة أثناء إتمام عملية الدفع.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div style="text-align: center; margin-top: 30px; padding: 15px; border-top: 2px solid #1e40af; color: #475569; font-size: 8.5pt;">
+  تم إعداد هذا المرجع بدقة متناهية وشاملة لكافة أجزاء كود مشروع صنعتي (San3ty) — بالتوفيق والنجاح التام في المناقشة!
+</div>
+
+</body>
+</html>

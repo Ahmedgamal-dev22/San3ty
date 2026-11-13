@@ -1,0 +1,171 @@
+﻿@model San3ty.Application.ViewModels.Customer.BookingCheckoutViewModel
+@{
+    var currency = Loc["EgyptianPound"].Value;
+    ViewData["Title"] = $"{Loc["CheckoutTitle"]} | #{Model.OrderNumber}";
+}
+
+<div class="max-w-2xl mx-auto space-y-8 pb-20">
+    <!-- Breadcrumb & Step -->
+    <div class="space-y-2">
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+            <a asp-controller="Customer" asp-action="Index" class="hover:text-emerald-700">@Loc["HomeNav"]</a>
+            <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+            <a asp-controller="Customer" asp-action="MyBookings" class="hover:text-emerald-700">@Loc["MyBookingsShort"]</a>
+            <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+            <span class="text-slate-900">@Loc["CheckoutTitle"]</span>
+        </div>
+
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-black text-slate-900">@Loc["CheckoutTitle"]</h1>
+            <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
+                @Loc["Step2Title"]
+            </span>
+        </div>
+    </div>
+
+    <!-- Soft-Lock 10-Minute Countdown Timer Banner -->
+    <div class="bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-4 text-white shadow-md flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-2xl animate-spin">timer</span>
+            </div>
+            <div>
+                <span class="text-xs font-black block">@Loc["SoftLockBannerTitle"]</span>
+                <span class="text-[11px] text-amber-100 font-medium">@Loc["SoftLockBannerDesc"]</span>
+            </div>
+        </div>
+        <div class="bg-white/20 border border-white/30 rounded-xl px-3.5 py-1.5 text-center shrink-0">
+            <span class="text-[10px] font-bold block text-amber-100">@Loc["TimeRemainingLabel"]</span>
+            <span id="countdownDisplay" class="text-lg font-black tracking-wider">10:00</span>
+        </div>
+    </div>
+
+    <!-- Order Summary Card -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div>
+                <span class="text-xs font-bold text-slate-500 block">@Loc["OrderBookingNumber"]</span>
+                <span class="text-base font-black text-slate-900">#@Model.OrderNumber</span>
+            </div>
+            <div class="rtl:text-left ltr:text-right">
+                <span class="text-xs font-bold text-slate-500 block">@Loc["ScheduledTime"]</span>
+                <span class="text-xs font-black text-emerald-800">@Model.ScheduledDateTime.ToString("dddd، dd MMMM yyyy - hh:mm tt")</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 text-xs font-bold text-slate-600">
+            <div>
+                <span class="text-slate-400 block text-[11px]">@Loc["TechnicianName"]:</span>
+                <span class="text-slate-900 font-black">@Model.TechnicianName</span>
+            </div>
+            <div>
+                <span class="text-slate-400 block text-[11px]">@Loc["SpecialtyLabel"]:</span>
+                <span class="text-slate-900 font-black">@Model.ServiceName</span>
+            </div>
+            <div class="col-span-2">
+                <span class="text-slate-400 block text-[11px]">@Loc["ServiceAddressTitle"]:</span>
+                <span class="text-slate-900 font-black">@Model.Governorate، @Model.District</span>
+            </div>
+        </div>
+
+        <!-- Payment Breakdown -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+                <span>@Loc["InspectionDepositFee"]</span>
+                <span class="font-black text-slate-900">@Model.DepositAmount.ToString("N0") @currency</span>
+            </div>
+            <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+                <span>@Loc["PlatformCommission"]:</span>
+                <span class="font-black text-emerald-700">0 @currency</span>
+            </div>
+            <div class="border-t border-slate-200 pt-3 flex items-center justify-between">
+                <span class="text-sm font-black text-slate-900">@Loc["DepositAmountDue"]</span>
+                <span class="text-2xl font-black text-emerald-700">@Model.DepositAmount.ToString("N0") @currency</span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-medium">
+                * @Loc["InspectionFeeDisclaimer"]
+            </p>
+        </div>
+
+        <!-- Payment Method Selection Form -->
+        <form asp-controller="Customer" asp-action="ConfirmDepositPayment" method="post" class="space-y-6 pt-2">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="bookingId" value="@Model.BookingId" />
+
+            <div class="space-y-3">
+                <label class="text-xs font-black text-slate-900 block">@Loc["PaymentMethod"]:</label>
+                
+                <div class="space-y-2.5">
+                    <!-- Credit Card -->
+                    <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition-colors has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50">
+                        <div class="flex items-center gap-3">
+                            <input type="radio" name="paymentMethod" value="CreditCard" checked class="text-emerald-600 focus:ring-emerald-500" />
+                            <div>
+                                <span class="text-xs font-black text-slate-900 block">@Loc["CreditDebitCard"]</span>
+                                <span class="text-[11px] text-slate-500 font-bold">@Loc["PaymentSecureNotice"]</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 text-slate-400">
+                            <span class="material-symbols-outlined text-lg">credit_card</span>
+                        </div>
+                    </label>
+
+                    <!-- Mobile Wallets -->
+                    <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition-colors has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50">
+                        <div class="flex items-center gap-3">
+                            <input type="radio" name="paymentMethod" value="VodafoneCash" class="text-emerald-600 focus:ring-emerald-500" />
+                            <div>
+                                <span class="text-xs font-black text-slate-900 block">@Loc["VodafoneCash"]</span>
+                                <span class="text-[11px] text-slate-500 font-bold">@Loc["PaymentSecureNotice"]</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 text-slate-400">
+                            <span class="material-symbols-outlined text-lg">smartphone</span>
+                        </div>
+                    </label>
+
+                    <!-- Fawry -->
+                    <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition-colors has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50">
+                        <div class="flex items-center gap-3">
+                            <input type="radio" name="paymentMethod" value="Fawry" class="text-emerald-600 focus:ring-emerald-500" />
+                            <div>
+                                <span class="text-xs font-black text-slate-900 block">@Loc["FawryPay"]</span>
+                                <span class="text-[11px] text-slate-500 font-bold">@Loc["PaymentSecureNotice"]</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 text-slate-400">
+                            <span class="material-symbols-outlined text-lg">store</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Pay CTA -->
+            <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-base">lock</span>
+                <span>@Loc["PayAndConfirmBtn"] (@Model.DepositAmount.ToString("N0") @currency)</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let seconds = @Model.SecondsRemaining;
+        const display = document.getElementById('countdownDisplay');
+
+        function updateTimer() {
+            if (seconds <= 0) {
+                display.innerText = "00:00";
+                return;
+            }
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            display.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            seconds--;
+        }
+
+        setInterval(updateTimer, 1000);
+        updateTimer();
+    </script>
+}

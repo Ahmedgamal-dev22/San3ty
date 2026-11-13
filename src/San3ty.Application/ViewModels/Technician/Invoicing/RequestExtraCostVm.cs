@@ -1,8 +1,8 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace San3ty.Application.ViewModels.Technician;
 
-public class RequestExtraCostVm
+public class RequestExtraCostViewModel
 {
     public int BookingId { get; set; }
     public string OrderNumber { get; set; } = string.Empty;

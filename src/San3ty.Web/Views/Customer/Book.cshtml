@@ -1,0 +1,167 @@
+﻿@model San3ty.Application.ViewModels.Customer.CreateBookingViewModel
+@{
+    var currency = Loc["EgyptianPound"].Value;
+    ViewData["Title"] = $"{Loc["BookAppointmentTitle"]} | {Model.TechnicianName}";
+}
+
+<div class="max-w-3xl mx-auto space-y-8 pb-20">
+    <!-- Breadcrumb & Step indicator -->
+    <div class="space-y-2">
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+            <a asp-controller="Customer" asp-action="Index" class="hover:text-emerald-700">@Loc["HomeNav"]</a>
+            <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+            <a asp-controller="Customer" asp-action="Search" class="hover:text-emerald-700">@Loc["SearchDirectoryTitle"]</a>
+            <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+            <span class="text-slate-900">@Loc["BookAppointmentTitle"]</span>
+        </div>
+
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-black text-slate-900">@Loc["BookAppointmentTitle"]</h1>
+            <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
+                @Loc["Step1Title"]
+            </span>
+        </div>
+    </div>
+
+    <!-- Technician Summary Card -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center font-black">
+                <span class="material-symbols-outlined text-2xl">handyman</span>
+            </div>
+            <div>
+                <h3 class="font-black text-slate-900 text-base">@Model.TechnicianName</h3>
+                <p class="text-xs text-slate-500 font-bold">@Model.ServiceName</p>
+            </div>
+        </div>
+        <div class="rtl:text-left ltr:text-right">
+            <span class="text-[11px] text-slate-500 font-bold block">@Loc["InspectionDepositFee"]</span>
+            <span class="text-xl font-black text-emerald-700">@Model.InspectionDepositAmount.ToString("N0") @currency</span>
+        </div>
+    </div>
+
+    <!-- Booking Form -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <form asp-controller="Customer" asp-action="Book" method="post" class="space-y-6">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="TechnicianId" />
+            <input type="hidden" asp-for="TechnicianName" />
+            <input type="hidden" asp-for="ServiceName" />
+            <input type="hidden" asp-for="InspectionDepositAmount" />
+
+            <div asp-validation-summary="ModelOnly" class="text-rose-600 text-xs font-bold bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
+
+            <!-- Address Section -->
+            <div class="space-y-4">
+                <div class="flex items-center gap-2 text-slate-900 font-black text-base border-b border-slate-100 pb-2">
+                    <span class="material-symbols-outlined text-emerald-600">location_on</span>
+                    <span>@Loc["StepAddress"]</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label asp-for="Governorate" class="text-xs font-black text-slate-700">@Loc["SelectGovernorate"]</label>
+                        <select asp-for="Governorate" class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none">
+                            <option value="القاهرة">القاهرة (Cairo)</option>
+                            <option value="الجيزة">الجيزة (Giza)</option>
+                            <option value="الإسكندرية">الإسكندرية (Alexandria)</option>
+                            <option value="القليوبية">القليوبية (Qalyubia)</option>
+                        </select>
+                        <span asp-validation-for="Governorate" class="text-rose-600 text-[10px] font-bold"></span>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label asp-for="District" class="text-xs font-black text-slate-700">@Loc["SelectDistrict"]</label>
+                        <input asp-for="District" placeholder="مثال: مدينة نصر، المعادي، الدقي..." 
+                               class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none" />
+                        <span asp-validation-for="District" class="text-rose-600 text-[10px] font-bold"></span>
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label asp-for="AddressDetails" class="text-xs font-black text-slate-700">@Loc["StreetAddress"]</label>
+                    <input asp-for="AddressDetails" placeholder="مثال: شارع النصر، عمارة 15، الدور الرابع، شقة 8" 
+                           class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none" />
+                    <span asp-validation-for="AddressDetails" class="text-rose-600 text-[10px] font-bold"></span>
+                </div>
+            </div>
+
+            <!-- Problem Description -->
+            <div class="space-y-4 pt-4 border-t border-slate-100">
+                <div class="flex items-center gap-2 text-slate-900 font-black text-base border-b border-slate-100 pb-2">
+                    <span class="material-symbols-outlined text-emerald-600">report_problem</span>
+                    <span>@Loc["StepProblemDetails"]</span>
+                </div>
+
+                <div class="space-y-1">
+                    <label asp-for="ProblemDescription" class="text-xs font-black text-slate-700">@Loc["ProblemDescription"]</label>
+                    <textarea asp-for="ProblemDescription" rows="3" placeholder="@Loc["ProblemPlaceholder"]" 
+                              class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none"></textarea>
+                    <span asp-validation-for="ProblemDescription" class="text-rose-600 text-[10px] font-bold"></span>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs font-black text-slate-700">@Loc["UploadFaultPhoto"]</label>
+                    <input asp-for="AttachmentUrl" placeholder="URL / Link" 
+                           class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none" />
+                </div>
+            </div>
+
+            <!-- Date & Time Slot -->
+            <div class="space-y-4 pt-4 border-t border-slate-100">
+                <div class="flex items-center gap-2 text-slate-900 font-black text-base border-b border-slate-100 pb-2">
+                    <span class="material-symbols-outlined text-emerald-600">calendar_month</span>
+                    <span>@Loc["StepSelectDateTime"]</span>
+                </div>
+
+                <div class="space-y-3">
+                    <label class="text-xs font-black text-slate-700">@Loc["PreferredDate"]</label>
+                    @if (Model.AvailableSlots.Any())
+                    {
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            @foreach (var slot in Model.AvailableSlots)
+                            {
+                                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition-colors has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                                    <input type="radio" asp-for="PreferredDate" value="@slot.ToString("o")" class="text-emerald-600 focus:ring-emerald-500" />
+                                    <div class="text-xs">
+                                        <span class="font-black text-slate-900 block">@slot.ToString("dddd، dd MMMM yyyy")</span>
+                                        <span class="text-slate-500 font-bold">@slot.ToString("hh:mm tt")</span>
+                                    </div>
+                                </label>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="space-y-1">
+                            <input asp-for="PreferredDate" type="datetime-local" 
+                                   class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none" />
+                        </div>
+                    }
+                    <span asp-validation-for="PreferredDate" class="text-rose-600 text-[10px] font-bold"></span>
+                </div>
+            </div>
+
+            <!-- Submit Button & Security Note -->
+            <div class="pt-6 border-t border-slate-200 space-y-4">
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 font-bold flex items-start gap-2">
+                    <span class="material-symbols-outlined text-amber-600 text-sm shrink-0 mt-0.5">lock_clock</span>
+                    <span>
+                        @Loc["DepositGuaranteeNotice"]
+                    </span>
+                </div>
+
+                <div class="flex items-center justify-end gap-3">
+                    <a asp-controller="Customer" asp-action="TechnicianProfile" asp-route-id="@Model.TechnicianId" 
+                       class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-black transition-colors">
+                        @Loc["Cancel"]
+                    </a>
+                    <button type="submit" class="px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center gap-2">
+                        <span>@Loc["ProceedToCheckout"]</span>
+                        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

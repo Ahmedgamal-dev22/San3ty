@@ -1,6 +1,6 @@
-namespace San3ty.Application.ViewModels.Technician;
+﻿namespace San3ty.Application.ViewModels.Technician;
 
-public class ReviewItemVm
+public class ReviewItemViewModel
 {
     public int Id { get; set; }
     public string CustomerName { get; set; } = string.Empty;

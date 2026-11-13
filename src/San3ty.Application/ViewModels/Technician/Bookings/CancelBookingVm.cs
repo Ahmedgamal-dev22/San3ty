@@ -1,8 +1,8 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace San3ty.Application.ViewModels.Technician;
 
-public class CancelBookingVm
+public class CancelBookingViewModel
 {
     public int BookingId { get; set; }
     public string OrderNumber { get; set; } = string.Empty;

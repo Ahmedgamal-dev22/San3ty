@@ -1,18 +1,21 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using San3ty.Domain.Enums;
 
 namespace San3ty.Application.ViewModels.Admin;
 
-public class AdminTechnicianListVm
+public class AdminTechnicianListViewModel
 {
     public VerificationStatus? SelectedStatus { get; set; }
-    public List<AdminTechnicianItemVm> Technicians { get; set; } = [];
+    public string? SearchTerm { get; set; }
+    public string? SortBy { get; set; }
+    public bool IsAscending { get; set; }
+    public List<AdminTechnicianItemViewModel> Technicians { get; set; } = [];
     public int PendingCount { get; set; }
     public int VerifiedCount { get; set; }
     public int RejectedCount { get; set; }
 }
 
-public class AdminTechnicianItemVm
+public class AdminTechnicianItemViewModel
 {
     public int TechnicianId { get; set; }
     public string FullName { get; set; } = string.Empty;
@@ -27,7 +30,7 @@ public class AdminTechnicianItemVm
     public int DocumentsCount { get; set; }
 }
 
-public class TechnicianVerificationDetailsVm
+public class TechnicianVerificationDetailsViewModel
 {
     public int TechnicianId { get; set; }
     public string FullName { get; set; } = string.Empty;
@@ -41,12 +44,12 @@ public class TechnicianVerificationDetailsVm
     public AccountStatus AccountStatus { get; set; }
     public decimal AverageRating { get; set; }
     public DateTime CreatedAt { get; set; }
-    public List<TechnicianDocItemVm> Documents { get; set; } = [];
+    public List<TechnicianDocItemViewModel> Documents { get; set; } = [];
     public List<string> ServiceAreas { get; set; } = [];
     public int ViolationsCount { get; set; }
 }
 
-public class TechnicianDocItemVm
+public class TechnicianDocItemViewModel
 {
     public int Id { get; set; }
     public DocumentType DocumentType { get; set; }
@@ -56,7 +59,7 @@ public class TechnicianDocItemVm
     public string? ReviewNote { get; set; }
 }
 
-public class VerifyTechnicianInputVm
+public class VerifyTechnicianInputViewModel
 {
     [Required]
     public int TechnicianId { get; set; }

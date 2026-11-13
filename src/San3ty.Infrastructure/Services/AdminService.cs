@@ -1,18 +1,20 @@
-using AutoMapper;
+﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using San3ty.Application.Interfaces.Admin;
+using San3ty.Application.Interfaces.Repositories;
 using San3ty.Application.ViewModels.Admin;
 using San3ty.Domain.Entities.Models;
 using San3ty.Domain.Enums;
 using San3ty.Infrastructure.Data;
+using San3ty.Infrastructure.Repositories;
 
 namespace San3ty.Infrastructure.Services;
 
 /// <summary>
 /// Infrastructure implementation of the Admin Module services.
-/// Adheres strictly to Clean Architecture, ISP, and robust transaction safety.
+/// Adheres strictly to Clean Architecture, ISP, Repository Pattern, and robust transaction safety.
 /// </summary>
-public class AdminService(AppDbContext context, IMapper mapper) :
+public class AdminService :
     IAdminDashboardService,
     IAdminTechnicianService,
     IAdminComplaintService,
@@ -20,12 +22,33 @@ public class AdminService(AppDbContext context, IMapper mapper) :
     IAdminUserService,
     IAdminSettingsService
 {
+    private readonly AppDbContext context;
+    private readonly IMapper mapper;
+    private readonly ITechnicianRepository technicianRepository;
+    private readonly IUserRepository userRepository;
+
+    public AdminService(AppDbContext context, IMapper mapper)
+        : this(context, mapper, null, null)
+    {
+    }
+
+    public AdminService(
+        AppDbContext context,
+        IMapper mapper,
+        ITechnicianRepository? technicianRepository = null,
+        IUserRepository? userRepository = null)
+    {
+        this.context = context;
+        this.mapper = mapper;
+        this.technicianRepository = technicianRepository ?? new TechnicianRepository(context);
+        this.userRepository = userRepository ?? new UserRepository(context);
+    }
     // =========================================================================
     // 1. Dashboard Service
     // =========================================================================
-    public async Task<AdminDashboardVm> GetDashboardDataAsync()
+    public async Task<AdminDashboardViewModel> GetDashboardDataAsync()
     {
-        var vm = new AdminDashboardVm
+        var vm = new AdminDashboardViewModel
         {
             PendingTechniciansCount = await context.Technicians.CountAsync(t => t.VerificationStatus == VerificationStatus.Pending),
             ActiveComplaintsCount = await context.Complaints.CountAsync(c => c.Status == ComplaintStatus.Open || c.Status == ComplaintStatus.UnderReview),
@@ -48,7 +71,7 @@ public class AdminService(AppDbContext context, IMapper mapper) :
 
         foreach (var t in pendingTechs)
         {
-            vm.CriticalActions.Add(new CriticalActionVm
+            vm.CriticalActions.Add(new CriticalActionViewModel
             {
                 Id = $"TECH-{t.Id}",
                 Title = $"طلب توثيق فني جديد: {t.FullName}",
@@ -69,7 +92,7 @@ public class AdminService(AppDbContext context, IMapper mapper) :
 
         foreach (var c in severeComplaints)
         {
-            vm.CriticalActions.Add(new CriticalActionVm
+            vm.CriticalActions.Add(new CriticalActionViewModel
             {
                 Id = $"CMP-{c.Id}",
                 Title = $"شكوى طارئة (عاجلة): {c.ComplaintType}",
@@ -92,7 +115,7 @@ public class AdminService(AppDbContext context, IMapper mapper) :
 
         foreach (var w in pendingWithdrawals)
         {
-            vm.CriticalActions.Add(new CriticalActionVm
+            vm.CriticalActions.Add(new CriticalActionViewModel
             {
                 Id = $"WTH-{w.Id}",
                 Title = $"طلب سحب أرباح: {w.Amount:N0} ج.م",
@@ -101,6 +124,32 @@ public class AdminService(AppDbContext context, IMapper mapper) :
                 Severity = "High",
                 ActionUrl = $"/Admin/Withdrawals?status=Pending",
                 CreatedAt = w.RequestedAt
+            });
+        }
+
+        // Recent Bookings across entire platform
+        var recentBookings = await context.Bookings
+            .AsNoTracking()
+            .Include(b => b.Customer)
+            .Include(b => b.Technician)
+            .Include(b => b.Service)
+            .OrderByDescending(b => b.CreatedAt)
+            .Take(6)
+            .ToListAsync();
+
+        foreach (var b in recentBookings)
+        {
+            vm.RecentBookings.Add(new AdminBookingFeedItemViewModel
+            {
+                Id = b.Id,
+                OrderNumber = b.OrderNumber,
+                CustomerName = b.Customer?.FullName ?? "عميل",
+                TechnicianName = b.Technician?.FullName ?? "فني",
+                ServiceName = b.Service?.NameAr ?? "خدمة صيانة",
+                ScheduledDateTime = b.ConfirmedDateTime ?? b.PreferredDate,
+                Status = b.Status,
+                DepositAmount = b.DepositAmount,
+                CreatedAt = b.CreatedAt
             });
         }
 
@@ -113,7 +162,7 @@ public class AdminService(AppDbContext context, IMapper mapper) :
 
         foreach (var tx in recentTransactions)
         {
-            vm.RecentAuditFeed.Add(new AuditItemVm
+            vm.RecentAuditFeed.Add(new AuditItemViewModel
             {
                 Icon = tx.TransactionType == TransactionType.PlatformCommission ? "account_balance" : "payments",
                 ActionTitle = tx.Description,
@@ -128,56 +177,42 @@ public class AdminService(AppDbContext context, IMapper mapper) :
     }
 
     // =========================================================================
-    // 2. Technician Verification Service
+    // 2. Technician Verification Service (via ITechnicianRepository - PDF Section 3.1)
     // =========================================================================
-    public async Task<AdminTechnicianListVm> GetTechniciansListAsync(VerificationStatus? status)
+    public async Task<AdminTechnicianListViewModel> GetTechniciansListAsync(
+        VerificationStatus? status,
+        string? searchTerm = null,
+        string? sortBy = null,
+        bool isAscending = false)
     {
-        var vm = new AdminTechnicianListVm
+        var vm = new AdminTechnicianListViewModel
         {
             SelectedStatus = status,
-            PendingCount = await context.Technicians.CountAsync(t => t.VerificationStatus == VerificationStatus.Pending),
-            VerifiedCount = await context.Technicians.CountAsync(t => t.VerificationStatus == VerificationStatus.Verified),
-            RejectedCount = await context.Technicians.CountAsync(t => t.VerificationStatus == VerificationStatus.Rejected)
+            SearchTerm = searchTerm,
+            SortBy = sortBy,
+            IsAscending = isAscending,
+            PendingCount = await technicianRepository.CountByStatusAsync(VerificationStatus.Pending),
+            VerifiedCount = await technicianRepository.CountByStatusAsync(VerificationStatus.Verified),
+            RejectedCount = await technicianRepository.CountByStatusAsync(VerificationStatus.Rejected)
         };
 
-        var query = context.Technicians
-            .AsNoTracking()
-            .Include(t => t.Service)
-            .Include(t => t.Documents)
-            .AsQueryable();
-
-        if (status.HasValue)
-        {
-            query = query.Where(t => t.VerificationStatus == status.Value);
-        }
-
-        var list = await query.OrderByDescending(t => t.CreatedAt).ToListAsync();
-        vm.Technicians = mapper.Map<List<AdminTechnicianItemVm>>(list);
+        var list = await technicianRepository.GetAllWithLoadingAsync(status, searchTerm, sortBy, isAscending);
+        vm.Technicians = mapper.Map<List<AdminTechnicianItemViewModel>>(list);
 
         return vm;
     }
 
-    public async Task<TechnicianVerificationDetailsVm?> GetTechnicianDetailsAsync(int technicianId)
+    public async Task<TechnicianVerificationDetailsViewModel?> GetTechnicianDetailsAsync(int technicianId)
     {
-        var tech = await context.Technicians
-            .AsNoTracking()
-            .Include(t => t.Service)
-            .Include(t => t.Documents)
-            .Include(t => t.ServiceAreas)
-            .Include(t => t.Violations)
-            .FirstOrDefaultAsync(t => t.Id == technicianId);
-
+        var tech = await technicianRepository.GetByIdWithLoadingAsync(technicianId);
         if (tech == null) return null;
 
-        return mapper.Map<TechnicianVerificationDetailsVm>(tech);
+        return mapper.Map<TechnicianVerificationDetailsViewModel>(tech);
     }
 
-    public async Task<bool> VerifyTechnicianAsync(VerifyTechnicianInputVm input, int adminId)
+    public async Task<bool> VerifyTechnicianAsync(VerifyTechnicianInputViewModel input, int adminId)
     {
-        var tech = await context.Technicians
-            .Include(t => t.Documents)
-            .FirstOrDefaultAsync(t => t.Id == input.TechnicianId);
-
+        var tech = await technicianRepository.GetByIdWithLoadingAsync(input.TechnicianId);
         if (tech == null) return false;
 
         if (string.Equals(input.Decision, "Approve", StringComparison.OrdinalIgnoreCase))
@@ -199,16 +234,16 @@ public class AdminService(AppDbContext context, IMapper mapper) :
             }
         }
 
-        await context.SaveChangesAsync();
+        await technicianRepository.SaveAsync();
         return true;
     }
 
     // =========================================================================
     // 3. Complaint & Dispute Management Service
     // =========================================================================
-    public async Task<AdminComplaintListVm> GetComplaintsListAsync(ComplaintStatus? status)
+    public async Task<AdminComplaintListViewModel> GetComplaintsListAsync(ComplaintStatus? status)
     {
-        var vm = new AdminComplaintListVm
+        var vm = new AdminComplaintListViewModel
         {
             SelectedStatus = status,
             OpenCount = await context.Complaints.CountAsync(c => c.Status == ComplaintStatus.Open),
@@ -229,12 +264,12 @@ public class AdminService(AppDbContext context, IMapper mapper) :
         }
 
         var list = await query.OrderByDescending(c => c.CreatedAt).ToListAsync();
-        vm.Complaints = mapper.Map<List<AdminComplaintItemVm>>(list);
+        vm.Complaints = mapper.Map<List<AdminComplaintItemViewModel>>(list);
 
         return vm;
     }
 
-    public async Task<bool> ResolveComplaintAsync(ResolveComplaintInputVm input, int adminId)
+    public async Task<bool> ResolveComplaintAsync(ResolveComplaintInputViewModel input, int adminId)
     {
         var complaint = await context.Complaints.FirstOrDefaultAsync(c => c.Id == input.ComplaintId);
         if (complaint == null) return false;
@@ -260,9 +295,9 @@ public class AdminService(AppDbContext context, IMapper mapper) :
     // =========================================================================
     // 4. Financial & Withdrawal Management Service
     // =========================================================================
-    public async Task<AdminWithdrawalListVm> GetWithdrawalsListAsync(WithdrawalStatus? status)
+    public async Task<AdminWithdrawalListViewModel> GetWithdrawalsListAsync(WithdrawalStatus? status)
     {
-        var vm = new AdminWithdrawalListVm
+        var vm = new AdminWithdrawalListViewModel
         {
             SelectedStatus = status,
             PendingCount = await context.WithdrawalRequests.CountAsync(w => w.Status == WithdrawalStatus.Pending),
@@ -283,12 +318,12 @@ public class AdminService(AppDbContext context, IMapper mapper) :
         }
 
         var list = await query.OrderByDescending(w => w.RequestedAt).ToListAsync();
-        vm.Withdrawals = mapper.Map<List<AdminWithdrawalItemVm>>(list);
+        vm.Withdrawals = mapper.Map<List<AdminWithdrawalItemViewModel>>(list);
 
         return vm;
     }
 
-    public async Task<bool> ReviewWithdrawalAsync(ReviewWithdrawalInputVm input, int adminId)
+    public async Task<bool> ReviewWithdrawalAsync(ReviewWithdrawalInputViewModel input, int adminId)
     {
         var withdrawal = await context.WithdrawalRequests
             .Include(w => w.Wallet)
@@ -330,7 +365,7 @@ public class AdminService(AppDbContext context, IMapper mapper) :
         return true;
     }
 
-    public async Task<PlatformFinancialSummaryVm> GetFinancialSummaryAsync()
+    public async Task<PlatformFinancialSummaryViewModel> GetFinancialSummaryAsync()
     {
         var latestCommission = await context.CommissionSettings
             .AsNoTracking()
@@ -349,7 +384,7 @@ public class AdminService(AppDbContext context, IMapper mapper) :
             .Where(i => i.PaymentStatus == InvoicePaymentStatus.Paid)
             .ToListAsync();
 
-        return new PlatformFinancialSummaryVm
+        return new PlatformFinancialSummaryViewModel
         {
             TotalPlatformCommissions = totalCommissions,
             CurrentCommissionRate = latestCommission?.Rate ?? 0.15m,
@@ -362,63 +397,45 @@ public class AdminService(AppDbContext context, IMapper mapper) :
     // =========================================================================
     // 5. User & Suspension Management Service
     // =========================================================================
-    public async Task<AdminUserListVm> GetUsersListAsync(string? search, string? role, AccountStatus? status)
+    public async Task<AdminUserListViewModel> GetUsersListAsync(
+        string? search,
+        string? role,
+        AccountStatus? status,
+        string? sortBy = null,
+        bool isAscending = true)
     {
-        var vm = new AdminUserListVm
+        var counts = await userRepository.GetUserCountsAsync();
+
+        var users = await userRepository.GetAllWithLoadingAsync(
+            role: role,
+            status: status,
+            searchTerm: search,
+            sortBy: sortBy,
+            isAscending: isAscending);
+
+        return new AdminUserListViewModel
         {
             SearchQuery = search,
             SelectedRole = role,
             SelectedStatus = status,
-            TotalCount = await context.Users.CountAsync(),
-            ActiveCount = await context.Users.CountAsync(u => u.AccountStatus == AccountStatus.Active),
-            SuspendedCount = await context.Users.CountAsync(u => u.AccountStatus == AccountStatus.Suspended)
+            SortBy = sortBy,
+            IsAscending = isAscending,
+            TotalCount = counts.TotalCount,
+            ActiveCount = counts.ActiveCount,
+            SuspendedCount = counts.SuspendedCount,
+            Users = mapper.Map<List<AdminUserItemViewModel>>(users)
         };
-
-        var query = context.Users.AsNoTracking().AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var s = search.Trim().ToLower();
-            query = query.Where(u => u.FullName.ToLower().Contains(s) ||
-                                     u.PhoneNumber.Contains(s) ||
-                                     u.Email.ToLower().Contains(s));
-        }
-
-        if (status.HasValue)
-        {
-            query = query.Where(u => u.AccountStatus == status.Value);
-        }
-
-        var allUsers = await query.OrderByDescending(u => u.CreatedAt).ToListAsync();
-
-        if (!string.IsNullOrWhiteSpace(role) && !string.Equals(role, "All", StringComparison.OrdinalIgnoreCase))
-        {
-            if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
-                allUsers = allUsers.Where(u => u is Admin).ToList();
-            else if (string.Equals(role, "Technician", StringComparison.OrdinalIgnoreCase))
-                allUsers = allUsers.Where(u => u is Technician).ToList();
-            else if (string.Equals(role, "Customer", StringComparison.OrdinalIgnoreCase))
-                allUsers = allUsers.Where(u => u is Customer).ToList();
-        }
-
-        vm.Users = mapper.Map<List<AdminUserItemVm>>(allUsers);
-        return vm;
     }
 
-    public async Task<bool> ChangeUserStatusAsync(UserStatusChangeInputVm input, int adminId)
+    public async Task<bool> ChangeUserStatusAsync(UserStatusChangeInputViewModel input, int adminId)
     {
-        var user = await context.Users.FirstOrDefaultAsync(u => u.Id == input.UserId);
-        if (user == null) return false;
-
-        user.AccountStatus = input.NewStatus;
-        await context.SaveChangesAsync();
-        return true;
+        return await userRepository.UpdateUserStatusAsync(input.UserId, input.NewStatus);
     }
 
     // =========================================================================
     // 6. Settings & Service Catalog Service
     // =========================================================================
-    public async Task<PlatformSettingsVm> GetPlatformSettingsAsync()
+    public async Task<PlatformSettingsViewModel> GetPlatformSettingsAsync()
     {
         var latestCommission = await context.CommissionSettings
             .AsNoTracking()
@@ -431,15 +448,15 @@ public class AdminService(AppDbContext context, IMapper mapper) :
             .OrderBy(s => s.Id)
             .ToListAsync();
 
-        return new PlatformSettingsVm
+        return new PlatformSettingsViewModel
         {
             CurrentCommissionRate = latestCommission?.Rate ?? 0.15m,
             CommissionEffectiveFrom = latestCommission?.EffectiveFrom ?? DateTime.UtcNow,
-            Services = mapper.Map<List<AdminServiceItemVm>>(services)
+            Services = mapper.Map<List<AdminServiceItemViewModel>>(services)
         };
     }
 
-    public async Task<bool> UpdateServiceFeeAsync(UpdateServiceFeeInputVm input)
+    public async Task<bool> UpdateServiceFeeAsync(UpdateServiceFeeInputViewModel input)
     {
         var service = await context.Services.FirstOrDefaultAsync(s => s.Id == input.ServiceId);
         if (service == null) return false;
@@ -451,7 +468,7 @@ public class AdminService(AppDbContext context, IMapper mapper) :
         return true;
     }
 
-    public async Task<bool> CreateServiceAsync(CreateServiceInputVm input)
+    public async Task<bool> CreateServiceAsync(CreateServiceInputViewModel input)
     {
         var exists = await context.Services.AnyAsync(s => s.NameAr == input.NameAr || s.NameEn == input.NameEn);
         if (exists) return false;
@@ -469,7 +486,7 @@ public class AdminService(AppDbContext context, IMapper mapper) :
         return true;
     }
 
-    public async Task<bool> UpdateCommissionRateAsync(UpdateCommissionInputVm input, int adminId)
+    public async Task<bool> UpdateCommissionRateAsync(UpdateCommissionInputViewModel input, int adminId)
     {
         var rate = input.NewCommissionPercentage / 100m;
 

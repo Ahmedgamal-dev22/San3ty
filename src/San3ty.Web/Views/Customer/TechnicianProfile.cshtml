@@ -1,0 +1,226 @@
+﻿@model San3ty.Application.ViewModels.Customer.CustomerPublicTechProfileViewModel
+@{
+    var currency = Loc["EgyptianPound"].Value;
+    ViewData["Title"] = $"{Loc["TechProfileTitle"]} | {Model.FullName}";
+}
+
+<div class="space-y-8 pb-20">
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+        <a asp-controller="Customer" asp-action="Index" class="hover:text-emerald-700">@Loc["HomeNav"]</a>
+        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+        <a asp-controller="Customer" asp-action="Search" class="hover:text-emerald-700">@Loc["SearchDirectoryTitle"]</a>
+        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+        <span class="text-slate-900">@Model.FullName</span>
+    </div>
+
+    <!-- Main Profile Card -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-col md:flex-row items-start justify-between gap-6">
+            <!-- Left Info -->
+            <div class="flex flex-col sm:flex-row items-start gap-6">
+                <img src="@Model.ProfilePhotoUrl" alt="@Model.FullName" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover border-4 border-slate-100 shadow-sm shrink-0" />
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-2xl sm:text-3xl font-black text-slate-900">@Model.FullName</h1>
+                        @if (Model.IsVerified)
+                        {
+                            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                <span class="material-symbols-outlined text-sm">verified</span>
+                                <span>@Loc["VerifiedBadge"]</span>
+                            </span>
+                        }
+                    </div>
+
+                    <div class="flex items-center gap-4 text-xs font-bold text-slate-600 flex-wrap">
+                        <div class="flex items-center gap-1.5 text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                            <span class="material-symbols-outlined text-sm">handyman</span>
+                            <span>@Model.ServiceName</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-sm text-slate-400">history_edu</span>
+                            <span>@Model.YearsOfExperience @Loc["YearsExperience"]</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-amber-500 font-black">
+                            <span class="material-symbols-outlined text-sm fill-1">star</span>
+                            <span>@Model.AverageRating.ToString("F1")</span>
+                            <span class="text-slate-400 font-bold">(@Model.VerifiedReviews.Count @Loc["CustomerReviews"])</span>
+                        </div>
+                    </div>
+
+                    <!-- Bio -->
+                    <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed max-w-2xl">
+                        @Model.Bio
+                    </p>
+                </div>
+            </div>
+
+            <!-- Booking Action Card -->
+            <div class="w-full md:w-72 bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4 shrink-0">
+                <div class="space-y-1">
+                    <span class="text-xs font-bold text-slate-500 block">@Loc["InspectionFeeNotice"]</span>
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-3xl font-black text-emerald-800">@Model.InspectionFee.ToString("N0")</span>
+                        <span class="text-xs font-bold text-slate-600">@currency</span>
+                    </div>
+                    <span class="text-[10px] text-slate-500 font-medium block">
+                        * @Loc["InspectionFeeDisclaimer"]
+                    </span>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-slate-200">
+                    <div class="flex items-center gap-1.5 text-xs text-slate-600 font-bold">
+                        <span class="material-symbols-outlined text-emerald-600 text-sm">check_circle</span>
+                        <span>@Loc["Feature_Warranty7Days"]</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-xs text-slate-600 font-bold">
+                        <span class="material-symbols-outlined text-emerald-600 text-sm">check_circle</span>
+                        <span>@Loc["Feature_FairPricing"]</span>
+                    </div>
+                </div>
+
+                <a asp-controller="Customer" asp-action="Book" asp-route-technicianId="@Model.TechnicianId" 
+                   class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-base">calendar_add_on</span>
+                    <span>@Loc["BookNowBtn"]</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Column: Coverage & Reviews -->
+        <div class="lg:col-span-2 space-y-8">
+            <!-- Coverage Areas -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
+                <div class="flex items-center gap-2 text-slate-900 font-black text-base">
+                    <span class="material-symbols-outlined text-emerald-600">location_on</span>
+                    <span>@Loc["CoverageAreas"]</span>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    @if (Model.CoverageAreas.Any())
+                    {
+                        foreach (var area in Model.CoverageAreas)
+                        {
+                            <span class="px-3 py-1.5 bg-slate-100 text-slate-800 text-xs font-bold rounded-xl border border-slate-200">
+                                @area
+                            </span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-xs text-slate-500 font-bold">@Loc["GeneralCoverage"]</span>
+                    }
+                </div>
+            </div>
+
+            <!-- Portfolio Photos -->
+            @if (Model.PortfolioPhotos.Any())
+            {
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
+                    <div class="flex items-center gap-2 text-slate-900 font-black text-base">
+                        <span class="material-symbols-outlined text-emerald-600">photo_library</span>
+                        <span>معرض الأعمال السابقة</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        @foreach (var photo in Model.PortfolioPhotos)
+                        {
+                            <div class="aspect-video rounded-xl overflow-hidden border border-slate-200 group relative">
+                                <img src="@photo" alt="عمل سابق" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Customer Reviews -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-6 shadow-xs">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2 text-slate-900 font-black text-base">
+                        <span class="material-symbols-outlined text-emerald-600">reviews</span>
+                        <span>@Loc["CustomerReviews"]</span>
+                    </div>
+                    <span class="text-xs font-bold text-slate-500">(@Model.VerifiedReviews.Count)</span>
+                </div>
+
+                @if (!Model.VerifiedReviews.Any())
+                {
+                    <div class="py-8 text-center text-slate-400 space-y-2">
+                        <span class="material-symbols-outlined text-4xl">rate_review</span>
+                        <p class="text-xs font-bold">@Loc["NoReviewsYet"]</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="divide-y divide-slate-100">
+                        @foreach (var r in Model.VerifiedReviews)
+                        {
+                            <div class="py-4 space-y-2 first:pt-0 last:pb-0">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs">
+                                            @r.CustomerName.Substring(0, 1)
+                                        </div>
+                                        <div>
+                                            <span class="text-xs font-black text-slate-900 block">@r.CustomerName</span>
+                                            <span class="text-[10px] text-slate-400 font-medium">@r.CreatedAt.ToString("yyyy/MM/dd")</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-0.5 text-amber-500">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <span class="material-symbols-outlined text-xs @(i <= r.Rating ? "fill-1" : "text-slate-300")">star</span>
+                                        }
+                                    </div>
+                                </div>
+                                @if (!string.IsNullOrEmpty(r.Comment))
+                                {
+                                    <p class="text-xs text-slate-600 font-medium leading-relaxed pr-10">
+                                        @r.Comment
+                                    </p>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Sidebar: Trust and Safety Guarantees -->
+        <div class="space-y-6">
+            <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-6 space-y-4">
+                <div class="flex items-center gap-2 text-emerald-900 font-black text-sm">
+                    <span class="material-symbols-outlined text-emerald-700">verified_user</span>
+                    <span>معايير الأمان المعتمدة في صنعتي</span>
+                </div>
+                <div class="space-y-3 text-xs text-slate-700 font-bold">
+                    <div class="flex items-start gap-2">
+                        <span class="material-symbols-outlined text-emerald-600 text-sm shrink-0 mt-0.5">check</span>
+                        <span>فحص صحيفة الحالة الجنائية (الفيش والتشبيه) وبطاقة الرقم القومي.</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="material-symbols-outlined text-emerald-600 text-sm shrink-0 mt-0.5">check</span>
+                        <span>مراجعة وتقييم شهادات الخبرة ونماذج الأعمال السابقة.</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="material-symbols-outlined text-emerald-600 text-sm shrink-0 mt-0.5">check</span>
+                        <span>حماية كاملة لأموالك داخل محفظة الضمان لحين إتمام الخدمة.</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="material-symbols-outlined text-emerald-600 text-sm shrink-0 mt-0.5">check</span>
+                        <span>وساطة مباشرة من خدمة عملاء صنعتي في حال حدوث أي نزاع.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cancellation Policy Note -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-2 text-xs">
+                <span class="font-black text-slate-900 block">سياسة الإلغاء والاسترداد (REQ-4.1):</span>
+                <p class="text-slate-500 font-medium leading-relaxed">
+                    يمكنك إلغاء طلب الحجز مجاناً واسترداد كامل عربون الكشف قبل موعد الزيارة بساعتين على الأقل، أو قبل تحرك الفني باتجاه منزلك.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

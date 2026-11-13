@@ -1,8 +1,11 @@
-@model San3ty.Application.ViewModels.Admin.AdminTechnicianListVm
+﻿@model San3ty.Application.ViewModels.Admin.AdminTechnicianListViewModel
 @using San3ty.Domain.Enums
 @{
     ViewData["Title"] = "فحص واعتماد الفنيين";
     var selectedStatus = Model.SelectedStatus;
+    var currentSort = Model.SortBy?.ToLower() ?? "";
+    var isAsc = Model.IsAscending;
+    var hasFilter = !string.IsNullOrWhiteSpace(Model.SearchTerm) || !string.IsNullOrWhiteSpace(Model.SortBy);
 }
 
 <div class="space-y-6">
@@ -18,30 +21,106 @@
         </div>
     </div>
 
-    <!-- Status Filter Tabs -->
+    <!-- Status Filter Tabs (Preserves Search and Sort parameters) -->
     <div class="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1">
-        <a asp-action="Technicians" asp-route-status="" 
+        <a asp-action="Technicians" asp-route-status="" asp-route-searchTerm="@Model.SearchTerm" asp-route-sortBy="@Model.SortBy" asp-route-isAscending="@Model.IsAscending"
            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(!selectedStatus.HasValue ? "bg-slate-900 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-300")">
             <span>كافة الفنيين</span>
         </a>
 
-        <a asp-action="Technicians" asp-route-status="@VerificationStatus.Pending" 
+        <a asp-action="Technicians" asp-route-status="@VerificationStatus.Pending" asp-route-searchTerm="@Model.SearchTerm" asp-route-sortBy="@Model.SortBy" asp-route-isAscending="@Model.IsAscending"
            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == VerificationStatus.Pending ? "bg-amber-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-amber-50 border border-slate-300")">
             <span>قيد المراجعة</span>
             <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == VerificationStatus.Pending ? "bg-amber-800 text-amber-100" : "bg-amber-100 text-amber-900")">@Model.PendingCount</span>
         </a>
 
-        <a asp-action="Technicians" asp-route-status="@VerificationStatus.Verified" 
+        <a asp-action="Technicians" asp-route-status="@VerificationStatus.Verified" asp-route-searchTerm="@Model.SearchTerm" asp-route-sortBy="@Model.SortBy" asp-route-isAscending="@Model.IsAscending"
            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == VerificationStatus.Verified ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-emerald-50 border border-slate-300")">
             <span>معتمد وموثق</span>
             <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == VerificationStatus.Verified ? "bg-emerald-800 text-emerald-100" : "bg-emerald-100 text-emerald-900")">@Model.VerifiedCount</span>
         </a>
 
-        <a asp-action="Technicians" asp-route-status="@VerificationStatus.Rejected" 
+        <a asp-action="Technicians" asp-route-status="@VerificationStatus.Rejected" asp-route-searchTerm="@Model.SearchTerm" asp-route-sortBy="@Model.SortBy" asp-route-isAscending="@Model.IsAscending"
            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == VerificationStatus.Rejected ? "bg-red-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-red-50 border border-slate-300")">
             <span>مرفوض</span>
             <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == VerificationStatus.Rejected ? "bg-red-800 text-red-100" : "bg-red-100 text-red-900")">@Model.RejectedCount</span>
         </a>
+    </div>
+
+    <!-- Search & Sort Toolbar (Dedicated Single Page Implementation - PDF Chapters 2.1 & 3.4) -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <form method="get" asp-action="Technicians" class="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+            @if (selectedStatus.HasValue)
+            {
+                <input type="hidden" name="status" value="@selectedStatus.Value" />
+            }
+
+            <!-- Search Input (Filter on Database level) -->
+            <div class="relative flex-1">
+                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+                <input type="text" name="searchTerm" value="@Model.SearchTerm" 
+                       placeholder="البحث بالاسم، رقم الهاتف، أو التخصص المهني..." 
+                       class="w-full pr-10 pl-3.5 py-2.5 text-xs font-bold rounded-xl border border-slate-200 focus:border-slate-800 focus:ring-1 focus:ring-slate-800 outline-none transition-all placeholder:text-slate-400" />
+            </div>
+
+            <!-- Sort By Field Dropdown -->
+            <div class="flex items-center gap-2">
+                <label class="text-xs font-bold text-slate-500 whitespace-nowrap">ترتيب حسب:</label>
+                <select name="sortBy" class="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-white focus:border-slate-800 outline-none">
+                    <option value="" selected="@(string.IsNullOrEmpty(currentSort))">تاريخ التسجيل</option>
+                    <option value="name" selected="@(currentSort == "name")">الاسم أبجدياً</option>
+                    <option value="experience" selected="@(currentSort == "experience")">سنوات الخبرة</option>
+                    <option value="status" selected="@(currentSort == "status")">حالة التوثيق</option>
+                </select>
+            </div>
+
+            <!-- Sort Direction Dropdown -->
+            <div class="flex items-center gap-2">
+                <select name="isAscending" class="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-white focus:border-slate-800 outline-none">
+                    <option value="false" selected="@(!isAsc)">تنازلي (الأحدث / الأعلى)</option>
+                    <option value="true" selected="@(isAsc)">تصاعدي (الأقدم / الأقل)</option>
+                </select>
+            </div>
+
+            <!-- Submit and Reset Buttons -->
+            <div class="flex items-center gap-2">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black transition-colors flex items-center justify-center gap-1.5 shadow-xs">
+                    <span class="material-symbols-outlined text-sm">filter_list</span>
+                    <span>تطبيق</span>
+                </button>
+
+                @if (hasFilter)
+                {
+                    <a asp-action="Technicians" asp-route-status="@selectedStatus" 
+                       class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-bold transition-colors flex items-center justify-center gap-1"
+                       title="إلغاء البحث والترتيب">
+                        <span class="material-symbols-outlined text-sm">close</span>
+                        <span>إلغاء</span>
+                    </a>
+                }
+            </div>
+        </form>
+
+        <!-- Active Filter Indicator -->
+        @if (hasFilter)
+        {
+            <div class="flex items-center gap-2 mt-3 pt-3 border-t border-slate-100 text-xs font-bold text-slate-500">
+                <span class="material-symbols-outlined text-sm text-orange-600">tune</span>
+                <span>فلاتر نشطة:</span>
+                @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+                {
+                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[11px] font-black border border-slate-200">
+                        بحث: "@Model.SearchTerm"
+                    </span>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.SortBy))
+                {
+                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[11px] font-black border border-slate-200">
+                        ترتيب: @(currentSort switch { "name" => "الاسم", "experience" => "سنوات الخبرة", "status" => "حالة التوثيق", _ => "تاريخ التسجيل" }) (@(isAsc ? "تصاعدي" : "تنازلي"))
+                    </span>
+                }
+            </div>
+        }
     </div>
 
     <!-- Technicians Table -->
@@ -52,12 +131,68 @@
                 <table class="w-full text-right text-xs sm:text-sm">
                     <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-black text-xs uppercase tracking-wider">
                         <tr>
-                            <th class="py-3.5 px-4">الفني والمهنة</th>
+                            <!-- Clickable Sort Header: Name -->
+                            <th class="py-3.5 px-4">
+                                <a asp-action="Technicians" asp-route-status="@selectedStatus" asp-route-searchTerm="@Model.SearchTerm" asp-route-sortBy="name" asp-route-isAscending="@(currentSort == "name" ? !isAsc : true)"
+                                   class="inline-flex items-center gap-1 hover:text-slate-900 transition-colors cursor-pointer group">
+                                    <span>الفني والمهنة</span>
+                                    @if (currentSort == "name")
+                                    {
+                                        <span class="material-symbols-outlined text-xs text-orange-600 font-black">@(isAsc ? "arrow_upward" : "arrow_downward")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="material-symbols-outlined text-xs opacity-0 group-hover:opacity-60 transition-opacity">unfold_more</span>
+                                    }
+                                </a>
+                            </th>
                             <th class="py-3.5 px-4">بيانات التواصل</th>
-                            <th class="py-3.5 px-4">الخبرة</th>
+                            <!-- Clickable Sort Header: Experience -->
+                            <th class="py-3.5 px-4">
+                                <a asp-action="Technicians" asp-route-status="@selectedStatus" asp-route-searchTerm="@Model.SearchTerm" asp-route-sortBy="experience" asp-route-isAscending="@(currentSort == "experience" ? !isAsc : false)"
+                                   class="inline-flex items-center gap-1 hover:text-slate-900 transition-colors cursor-pointer group">
+                                    <span>الخبرة</span>
+                                    @if (currentSort == "experience")
+                                    {
+                                        <span class="material-symbols-outlined text-xs text-orange-600 font-black">@(isAsc ? "arrow_upward" : "arrow_downward")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="material-symbols-outlined text-xs opacity-0 group-hover:opacity-60 transition-opacity">unfold_more</span>
+                                    }
+                                </a>
+                            </th>
                             <th class="py-3.5 px-4">المستندات</th>
-                            <th class="py-3.5 px-4">حالة التوثيق</th>
-                            <th class="py-3.5 px-4">تاريخ التسجيل</th>
+                            <!-- Clickable Sort Header: Status -->
+                            <th class="py-3.5 px-4">
+                                <a asp-action="Technicians" asp-route-status="@selectedStatus" asp-route-searchTerm="@Model.SearchTerm" asp-route-sortBy="status" asp-route-isAscending="@(currentSort == "status" ? !isAsc : true)"
+                                   class="inline-flex items-center gap-1 hover:text-slate-900 transition-colors cursor-pointer group">
+                                    <span>حالة التوثيق</span>
+                                    @if (currentSort == "status")
+                                    {
+                                        <span class="material-symbols-outlined text-xs text-orange-600 font-black">@(isAsc ? "arrow_upward" : "arrow_downward")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="material-symbols-outlined text-xs opacity-0 group-hover:opacity-60 transition-opacity">unfold_more</span>
+                                    }
+                                </a>
+                            </th>
+                            <!-- Clickable Sort Header: Date -->
+                            <th class="py-3.5 px-4">
+                                <a asp-action="Technicians" asp-route-status="@selectedStatus" asp-route-searchTerm="@Model.SearchTerm" asp-route-sortBy="date" asp-route-isAscending="@(currentSort == "date" ? !isAsc : false)"
+                                   class="inline-flex items-center gap-1 hover:text-slate-900 transition-colors cursor-pointer group">
+                                    <span>تاريخ التسجيل</span>
+                                    @if (currentSort == "date" || string.IsNullOrEmpty(currentSort))
+                                    {
+                                        <span class="material-symbols-outlined text-xs text-orange-600 font-black">@(isAsc ? "arrow_upward" : "arrow_downward")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="material-symbols-outlined text-xs opacity-0 group-hover:opacity-60 transition-opacity">unfold_more</span>
+                                    }
+                                </a>
+                            </th>
                             <th class="py-3.5 px-4 text-center">الإجراء الإداري</th>
                         </tr>
                     </thead>
@@ -156,11 +291,23 @@
         else
         {
             <div class="p-12 text-center">
-                <span class="material-symbols-outlined text-5xl text-slate-300 mb-2">person_off</span>
-                <h3 class="text-base font-black text-slate-700">لا يوجد فنيين مطابقين لهذا الفلتر</h3>
-                <p class="text-xs text-slate-400 font-semibold mt-1">اختر تبويباً آخر أو راجع حالة الفنيين لاحقاً.</p>
+                <span class="material-symbols-outlined text-5xl text-slate-300 mb-2">@(hasFilter ? "search_off" : "person_off")</span>
+                <h3 class="text-base font-black text-slate-700">
+                    @(hasFilter ? $"لا توجد نتائج مطابقة لبحثك \"{Model.SearchTerm}\"" : "لا يوجد فنيين مطابقين لهذا الفلتر")
+                </h3>
+                <p class="text-xs text-slate-400 font-semibold mt-1">
+                    @(hasFilter ? "جرّب البحث باسم آخر أو إزالة الفلاتر لعرض القائمة كاملة." : "اختر تبويباً آخر أو راجع حالة الفنيين لاحقاً.")
+                </p>
+                @if (hasFilter)
+                {
+                    <div class="mt-4">
+                        <a asp-action="Technicians" asp-route-status="@selectedStatus" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black inline-flex items-center gap-1.5 transition-colors">
+                            <span class="material-symbols-outlined text-sm">restart_alt</span>
+                            <span>إعادة تعيين البحث</span>
+                        </a>
+                    </div>
+                }
             </div>
         }
     </div>
 </div>
-

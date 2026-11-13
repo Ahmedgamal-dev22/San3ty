@@ -1,0 +1,146 @@
+﻿@using San3ty.Domain.Enums
+@model San3ty.Application.ViewModels.Customer.CustomerBookingsListViewModel
+@{
+    ViewData["Title"] = $"{Loc["MyBookingsTitle"]} | {Loc["BrandName"]}";
+}
+
+<div class="space-y-6 pb-20">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900">@Loc["MyBookingsTitle"]</h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-bold mt-1">@Loc["SearchDirectorySub"]</p>
+        </div>
+
+        <a asp-controller="Customer" asp-action="Search" 
+           class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-sm">add</span>
+            <span>@Loc["BookAppointmentTitle"]</span>
+        </a>
+    </div>
+
+    <!-- Filter Tabs & Stats -->
+    <div class="flex items-center gap-2 overflow-x-auto scrollbar-none pb-2 text-xs font-black">
+        <a asp-controller="Customer" asp-action="MyBookings" 
+           class="px-4 py-2.5 rounded-xl transition-all whitespace-nowrap @(!Model.SelectedFilter.HasValue ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200")">
+            @Loc["AllBookings"] (@Model.Bookings.Count)
+        </a>
+
+        <a asp-controller="Customer" asp-action="MyBookings" asp-route-status="@BookingStatus.Accepted" 
+           class="px-4 py-2.5 rounded-xl transition-all whitespace-nowrap @(Model.SelectedFilter == BookingStatus.Accepted ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200")">
+            @Loc["ActiveBookings"] (@Model.ActiveCount)
+        </a>
+
+        <a asp-controller="Customer" asp-action="MyBookings" asp-route-status="@BookingStatus.Completed" 
+           class="px-4 py-2.5 rounded-xl transition-all whitespace-nowrap @(Model.SelectedFilter == BookingStatus.Completed ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200")">
+            @Loc["CompletedBookings"] (@Model.CompletedCount)
+        </a>
+
+        <a asp-controller="Customer" asp-action="MyBookings" asp-route-status="@BookingStatus.Cancelled" 
+           class="px-4 py-2.5 rounded-xl transition-all whitespace-nowrap @(Model.SelectedFilter == BookingStatus.Cancelled ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200")">
+            @Loc["CancelledBookings"] (@Model.CancelledCount)
+        </a>
+    </div>
+
+    <!-- Bookings List -->
+    @if (!Model.Bookings.Any())
+    {
+        <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-4">
+            <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+                <span class="material-symbols-outlined text-3xl">calendar_today</span>
+            </div>
+            <div class="space-y-1">
+                <h3 class="font-black text-slate-800 text-lg">@Loc["NoBookingsFound"]</h3>
+                <p class="text-xs text-slate-500 font-bold">@Loc["BookFirstService"]</p>
+            </div>
+            <a asp-controller="Customer" asp-action="Search" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-black shadow-xs hover:bg-emerald-700">
+                <span class="material-symbols-outlined text-sm">search</span>
+                <span>@Loc["BrowseTechnicians"]</span>
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="space-y-4">
+            @foreach (var b in Model.Bookings)
+            {
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs hover:border-emerald-300 transition-all flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <!-- Left: Booking Meta -->
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="text-base font-black text-slate-900">#@b.OrderNumber</span>
+                            
+                            @switch (b.Status)
+                            {
+                                case BookingStatus.Pending:
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-300">@Loc["StepPending"]</span>
+                                    break;
+                                case BookingStatus.Accepted:
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300">@Loc["StepConfirmed"]</span>
+                                    break;
+                                case BookingStatus.Confirmed:
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-purple-100 text-purple-800 border border-purple-300">@Loc["StepOnTheWay"]</span>
+                                    break;
+                                case BookingStatus.InProgress:
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-indigo-100 text-indigo-800 border border-indigo-300">@Loc["StepInService"]</span>
+                                    break;
+                                case BookingStatus.Completed:
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300">@Loc["StepCompleted"]</span>
+                                    break;
+                                case BookingStatus.Cancelled:
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300">@Loc["CancelledBookings"]</span>
+                                    break;
+                                default:
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-700">@b.Status</span>
+                                    break;
+                            }
+                        </div>
+
+                        <div class="flex items-center gap-4 text-xs font-bold text-slate-600 flex-wrap">
+                            <span class="text-slate-900 font-black">@b.TechnicianName</span>
+                            <span class="text-slate-400">•</span>
+                            <span>@b.ServiceName</span>
+                            <span class="text-slate-400">•</span>
+                            <span>@(b.ScheduledDateTime?.ToString("yyyy/MM/dd - hh:mm tt") ?? "")</span>
+                        </div>
+                    </div>
+
+                    <!-- Right: Actions & Financial Info -->
+                    <div class="flex items-center gap-2 flex-wrap shrink-0">
+                        @if (b.Status == BookingStatus.Pending)
+                        {
+                            <a asp-controller="Customer" asp-action="Checkout" asp-route-bookingId="@b.BookingId" 
+                               class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-black text-xs rounded-xl shadow-xs transition-colors">
+                                @Loc["DepositAmountDue"]
+                            </a>
+                        }
+
+                        @if (b.HasInvoice)
+                        {
+                            <a asp-controller="Customer" asp-action="Invoice" asp-route-bookingId="@b.BookingId" 
+                               class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-xs rounded-xl border border-slate-300 transition-colors flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">receipt</span>
+                                <span>@Loc["ViewInvoiceBtn"]</span>
+                            </a>
+                        }
+
+                        @if (b.CanReview)
+                        {
+                            <a asp-controller="Customer" asp-action="RateBooking" asp-route-bookingId="@b.BookingId" 
+                               class="px-3.5 py-2 bg-amber-50 text-amber-900 hover:bg-amber-100 font-black text-xs rounded-xl border border-amber-300 transition-colors flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm text-amber-500">star</span>
+                                <span>@Loc["RateTechnicianBtn"]</span>
+                            </a>
+                        }
+
+                        <a asp-controller="Customer" asp-action="BookingDetails" asp-route-id="@b.BookingId" 
+                           class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1">
+                            <span>@Loc["ViewDetailsBtn"]</span>
+                            <span class="material-symbols-outlined text-xs rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

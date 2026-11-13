@@ -1,0 +1,74 @@
+﻿@model San3ty.Application.ViewModels.Customer.SubmitWarrantyClaimViewModel
+@{
+    ViewData["Title"] = $"{Loc["WarrantyRequestTitle"]} | {Model.ItemDescription}";
+}
+
+<div class="max-w-xl mx-auto space-y-8 pb-20">
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+        <a asp-controller="Customer" asp-action="Index" class="hover:text-emerald-700">@Loc["HomeNav"]</a>
+        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+        <a asp-controller="Customer" asp-action="MyBookings" class="hover:text-emerald-700">@Loc["MyBookingsNav"]</a>
+        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+        <span class="text-slate-900">@Loc["WarrantyRequestTitle"]</span>
+    </div>
+
+    <!-- Main Card -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">
+        <div class="space-y-1">
+            <span class="text-xs font-black text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 inline-block">
+                @Loc["WarrantyBadge7Days"]
+            </span>
+            <h1 class="text-2xl font-black text-slate-900">@Loc["WarrantyRequestHeader"]</h1>
+            <p class="text-xs text-slate-500 font-bold">
+                @Loc["WarrantyGuaranteeDesc"]
+            </p>
+        </div>
+
+        <!-- Warranty Status Box -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-xs font-bold text-slate-700">
+            <div class="flex items-center justify-between">
+                <span class="text-slate-500">@Loc["CoveredItem"]:</span>
+                <span class="text-slate-900 font-black">@Model.ItemDescription</span>
+            </div>
+            <div class="flex items-center justify-between">
+                <span class="text-slate-500">@Loc["AssignedTechnician"]:</span>
+                <span class="text-slate-900 font-black">@Model.TechnicianName</span>
+            </div>
+            <div class="flex items-center justify-between border-t border-slate-200 pt-2 text-emerald-700">
+                <span>@Loc["RemainingWarrantyPeriod"]:</span>
+                <span class="font-black text-sm">@Model.RemainingDaysOfWarranty @Loc["DaysRemaining"]</span>
+            </div>
+        </div>
+
+        <!-- Claim Form -->
+        <form asp-controller="Customer" asp-action="WarrantyRequest" method="post" class="space-y-5">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="InvoiceItemId" />
+            <input type="hidden" asp-for="BookingId" />
+            <input type="hidden" asp-for="ItemDescription" />
+            <input type="hidden" asp-for="TechnicianName" />
+            <input type="hidden" asp-for="RemainingDaysOfWarranty" />
+
+            <div asp-validation-summary="ModelOnly" class="text-rose-600 text-xs font-bold bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
+
+            <div class="space-y-1">
+                <label asp-for="Description" class="text-xs font-black text-slate-700 block">@Loc["RecurringIssueLabel"]</label>
+                <textarea asp-for="Description" rows="4" placeholder="@Loc["RecurringIssuePlaceholder"]" 
+                          class="w-full px-3.5 py-2.5 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none"></textarea>
+                <span asp-validation-for="Description" class="text-rose-600 text-[10px] font-bold"></span>
+            </div>
+
+            <div class="space-y-1">
+                <label asp-for="PhotoProofUrl" class="text-xs font-black text-slate-700 block">@Loc["PhotoProofLabel"]</label>
+                <input asp-for="PhotoProofUrl" placeholder="@Loc["PhotoProofPlaceholder"]" 
+                       class="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none" />
+            </div>
+
+            <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-base">verified</span>
+                <span>@Loc["SubmitWarrantyClaimBtn"]</span>
+            </button>
+        </form>
+    </div>
+</div>

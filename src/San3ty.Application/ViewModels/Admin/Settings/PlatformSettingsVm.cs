@@ -1,15 +1,15 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace San3ty.Application.ViewModels.Admin;
 
-public class PlatformSettingsVm
+public class PlatformSettingsViewModel
 {
     public decimal CurrentCommissionRate { get; set; } = 0.15m;
     public DateTime CommissionEffectiveFrom { get; set; }
-    public List<AdminServiceItemVm> Services { get; set; } = [];
+    public List<AdminServiceItemViewModel> Services { get; set; } = [];
 }
 
-public class AdminServiceItemVm
+public class AdminServiceItemViewModel
 {
     public int Id { get; set; }
     public string NameAr { get; set; } = string.Empty;
@@ -20,7 +20,7 @@ public class AdminServiceItemVm
     public int TechniciansCount { get; set; }
 }
 
-public class UpdateServiceFeeInputVm
+public class UpdateServiceFeeInputViewModel
 {
     [Required]
     public int ServiceId { get; set; }
@@ -32,7 +32,7 @@ public class UpdateServiceFeeInputVm
     public bool IsActive { get; set; } = true;
 }
 
-public class CreateServiceInputVm
+public class CreateServiceInputViewModel
 {
     [Required(ErrorMessage = "اسم الخدمة بالعربية مطلوب")]
     public string NameAr { get; set; } = string.Empty;
@@ -48,7 +48,7 @@ public class CreateServiceInputVm
     public decimal InspectionFee { get; set; } = 150m;
 }
 
-public class UpdateCommissionInputVm
+public class UpdateCommissionInputViewModel
 {
     [Required(ErrorMessage = "نسبة العمولة مطلوبة")]
     [Range(0, 100, ErrorMessage = "نسبة العمولة يجب أن تكون بين 0% و 100%")]

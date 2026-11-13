@@ -1,4 +1,4 @@
-@model BookingDetailsVm
+﻿@model BookingDetailsViewModel
 @{
     ViewData["Title"] = $"{Loc["BookingDetailsTitle"]} - {Model.OrderNumber}";
 
@@ -65,7 +65,7 @@
                 </button>
             </form>
         }
-        else if (Model.Status == BookingStatus.Confirmed)
+        else if (Model.Status == BookingStatus.Confirmed || Model.Status == BookingStatus.Accepted)
         {
             <form asp-action="StartService" asp-route-id="@Model.Id" method="post" class="inline">
                 <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-700 transition-all shadow-xs flex items-center gap-1.5">

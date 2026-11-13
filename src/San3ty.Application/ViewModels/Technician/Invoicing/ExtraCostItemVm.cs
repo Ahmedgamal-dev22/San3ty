@@ -1,8 +1,8 @@
-using San3ty.Domain.Enums;
+﻿using San3ty.Domain.Enums;
 
 namespace San3ty.Application.ViewModels.Technician;
 
-public class ExtraCostItemVm
+public class ExtraCostItemViewModel
 {
     public int Id { get; set; }
     public string Description { get; set; } = string.Empty;

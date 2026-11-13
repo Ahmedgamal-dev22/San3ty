@@ -1,4 +1,4 @@
-using AutoMapper;
+﻿using AutoMapper;
 using San3ty.Application.Mapping;
 using San3ty.Application.ViewModels.Admin;
 using San3ty.Domain.Entities.Models;
@@ -48,7 +48,7 @@ public class AdminMappingProfileTests
             }
         };
 
-        var vm = _mapper.Map<AdminTechnicianItemVm>(technician);
+        var vm = _mapper.Map<AdminTechnicianItemViewModel>(technician);
 
         Assert.Equal(5, vm.TechnicianId);
         Assert.Equal("محمود حسن", vm.FullName);
@@ -72,7 +72,7 @@ public class AdminMappingProfileTests
             Status = ComplaintStatus.Open
         };
 
-        var vm = _mapper.Map<AdminComplaintItemVm>(complaint);
+        var vm = _mapper.Map<AdminComplaintItemViewModel>(complaint);
 
         Assert.Equal(10, vm.Id);
         Assert.Equal("BK-101", vm.OrderNumber);

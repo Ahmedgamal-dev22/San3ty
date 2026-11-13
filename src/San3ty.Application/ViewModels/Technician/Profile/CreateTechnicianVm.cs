@@ -1,8 +1,8 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace San3ty.Application.ViewModels.Technician;
 
-public class CreateTechnicianVm
+public class CreateTechnicianViewModel
 {
     [Required(ErrorMessage = "اسم الفني بالكامل مطلوب")]
     [Display(Name = "الاسم بالكامل")]

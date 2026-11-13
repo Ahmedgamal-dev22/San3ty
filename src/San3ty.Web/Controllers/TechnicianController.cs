@@ -1,3 +1,4 @@
+﻿using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using San3ty.Application.Interfaces;
@@ -18,7 +19,13 @@ public class TechnicianController(
     ITechnicianProfileService profileService,
     ITechnicianRegistrationService registrationService,
     ITechnicianMockService mockService,
-    IStringLocalizer<SharedResource> localizer) : Controller
+    IStringLocalizer<SharedResource> localizer,
+    IValidator<CreateTechnicianViewModel>? createTechnicianValidator = null,
+    IValidator<IssueInvoiceViewModel>? issueInvoiceValidator = null,
+    IValidator<RequestExtraCostViewModel>? requestExtraCostValidator = null,
+    IValidator<CancelBookingViewModel>? cancelBookingValidator = null,
+    IValidator<AddSlotInputViewModel>? addSlotValidator = null,
+    IValidator<TechnicianProfileViewModel>? profileValidator = null) : Controller
 {
     private const string TechCookieName = "San3ty_CurrentTechId";
 
@@ -55,13 +62,23 @@ public class TechnicianController(
         var techId = await GetCurrentTechnicianIdAsync();
         await PopulateViewBagsAsync(techId);
         ViewBag.ServicesList = await registrationService.GetAllServicesAsync();
-        return View(new CreateTechnicianVm());
+        return View(new CreateTechnicianViewModel());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RegisterTechnician(CreateTechnicianVm model)
+    public async Task<IActionResult> RegisterTechnician(CreateTechnicianViewModel model)
     {
+        if (createTechnicianValidator != null)
+        {
+            var result = createTechnicianValidator.Validate(model);
+            if (!result.IsValid)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+        }
+
         var currentTechId = await GetCurrentTechnicianIdAsync();
         if (!ModelState.IsValid)
         {
@@ -190,8 +207,18 @@ public class TechnicianController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RequestExtraCost(RequestExtraCostVm model)
+    public async Task<IActionResult> RequestExtraCost(RequestExtraCostViewModel model)
     {
+        if (requestExtraCostValidator != null)
+        {
+            var result = requestExtraCostValidator.Validate(model);
+            if (!result.IsValid)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+        }
+
         var techId = await GetCurrentTechnicianIdAsync();
         if (!ModelState.IsValid)
         {
@@ -223,8 +250,18 @@ public class TechnicianController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> IssueInvoice(IssueInvoiceVm model)
+    public async Task<IActionResult> IssueInvoice(IssueInvoiceViewModel model)
     {
+        if (issueInvoiceValidator != null)
+        {
+            var result = issueInvoiceValidator.Validate(model);
+            if (!result.IsValid)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+        }
+
         var techId = await GetCurrentTechnicianIdAsync();
         if (!ModelState.IsValid)
         {
@@ -256,8 +293,18 @@ public class TechnicianController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CancelBooking(CancelBookingVm model)
+    public async Task<IActionResult> CancelBooking(CancelBookingViewModel model)
     {
+        if (cancelBookingValidator != null)
+        {
+            var result = cancelBookingValidator.Validate(model);
+            if (!result.IsValid)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+        }
+
         var techId = await GetCurrentTechnicianIdAsync();
         if (!ModelState.IsValid)
         {
@@ -291,8 +338,18 @@ public class TechnicianController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddSlot(AddSlotInputVm newSlot)
+    public async Task<IActionResult> AddSlot(AddSlotInputViewModel newSlot)
     {
+        if (addSlotValidator != null)
+        {
+            var result = addSlotValidator.Validate(newSlot);
+            if (!result.IsValid)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+        }
+
         var techId = await GetCurrentTechnicianIdAsync();
         if (!ModelState.IsValid)
         {
@@ -357,8 +414,18 @@ public class TechnicianController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> UpdateProfile(TechnicianProfileVm model)
+    public async Task<IActionResult> UpdateProfile(TechnicianProfileViewModel model)
     {
+        if (profileValidator != null)
+        {
+            var result = profileValidator.Validate(model);
+            if (!result.IsValid)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+        }
+
         var techId = await GetCurrentTechnicianIdAsync();
         if (!ModelState.IsValid)
         {

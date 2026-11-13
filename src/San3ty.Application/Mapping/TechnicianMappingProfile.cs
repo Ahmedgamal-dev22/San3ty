@@ -1,4 +1,4 @@
-using AutoMapper;
+﻿using AutoMapper;
 using San3ty.Application.ViewModels.Technician;
 using San3ty.Domain.Entities.Models;
 using San3ty.Domain.Enums;
@@ -17,7 +17,7 @@ public class TechnicianMappingProfile : Profile
         // 1. Entity -> ViewModel (Read & Display Projections)
         // =========================================================================
 
-        CreateMap<Technician, TechnicianDashboardVm>()
+        CreateMap<Technician, TechnicianDashboardViewModel>()
             .ForMember(d => d.TechnicianId, opt => opt.MapFrom(s => s.Id))
             .ForMember(d => d.ServiceName, opt => opt.MapFrom(s => s.Service != null ? s.Service.NameAr : string.Empty))
             .ForMember(d => d.InspectionFee, opt => opt.MapFrom(s => s.Service != null ? s.Service.InspectionFee : 0m))
@@ -27,45 +27,45 @@ public class TechnicianMappingProfile : Profile
             .ForMember(d => d.ActiveBookings, opt => opt.Ignore())
             .ForMember(d => d.RecentCompleted, opt => opt.Ignore());
 
-        CreateMap<Technician, TechnicianProfileVm>()
+        CreateMap<Technician, TechnicianProfileViewModel>()
             .ForMember(d => d.ServiceName, opt => opt.MapFrom(s => s.Service != null ? s.Service.NameAr : string.Empty))
             .ForMember(d => d.InspectionFee, opt => opt.MapFrom(s => s.Service != null ? s.Service.InspectionFee : 0m))
             .ForMember(d => d.NewAreaGovernorate, opt => opt.Ignore())
             .ForMember(d => d.NewAreaDistrict, opt => opt.Ignore());
 
-        CreateMap<Technician, TechnicianAccountStatusVm>()
+        CreateMap<Technician, TechnicianAccountStatusViewModel>()
             .ForMember(d => d.TechnicianId, opt => opt.MapFrom(s => s.Id))
             .ForMember(d => d.LateCancellationsCount, opt => opt.MapFrom(s => s.Violations.Count(v => v.OccurredAt >= DateTime.UtcNow.AddDays(-30))))
             .ForMember(d => d.Violations, opt => opt.MapFrom(s => s.Violations.Where(v => v.OccurredAt >= DateTime.UtcNow.AddDays(-30))));
 
-        CreateMap<ServiceArea, ServiceAreaVm>();
-        CreateMap<AvailabilitySlot, AvailabilitySlotVm>();
+        CreateMap<ServiceArea, ServiceAreaViewModel>();
+        CreateMap<AvailabilitySlot, AvailabilitySlotViewModel>();
 
-        CreateMap<Booking, BookingItemVm>()
+        CreateMap<Booking, BookingItemViewModel>()
             .ForMember(d => d.CustomerName, opt => opt.MapFrom(s => s.Customer != null ? s.Customer.FullName : string.Empty))
             .ForMember(d => d.CustomerPhone, opt => opt.MapFrom(s => s.Customer != null ? s.Customer.PhoneNumber : string.Empty))
             .ForMember(d => d.HasExtraCostPending, opt => opt.MapFrom(s => s.ExtraCostRequests.Any(e => e.Status == ExtraCostStatus.Pending)))
             .ForMember(d => d.TotalInvoiceAmount, opt => opt.MapFrom(s => s.Invoice != null ? s.Invoice.TotalAmount : (decimal?)null));
 
-        CreateMap<Booking, BookingDetailsVm>()
+        CreateMap<Booking, BookingDetailsViewModel>()
             .ForMember(d => d.CustomerName, opt => opt.MapFrom(s => s.Customer != null ? s.Customer.FullName : string.Empty))
             .ForMember(d => d.CustomerPhone, opt => opt.MapFrom(s => s.Customer != null ? s.Customer.PhoneNumber : string.Empty));
 
-        CreateMap<Booking, RequestExtraCostVm>()
+        CreateMap<Booking, RequestExtraCostViewModel>()
             .ForMember(d => d.BookingId, opt => opt.MapFrom(s => s.Id))
             .ForMember(d => d.CustomerName, opt => opt.MapFrom(s => s.Customer != null ? s.Customer.FullName : string.Empty))
             .ForMember(d => d.Description, opt => opt.Ignore())
             .ForMember(d => d.Amount, opt => opt.Ignore())
             .ForMember(d => d.ImageUrl, opt => opt.Ignore());
 
-        CreateMap<Booking, CancelBookingVm>()
+        CreateMap<Booking, CancelBookingViewModel>()
             .ForMember(d => d.BookingId, opt => opt.MapFrom(s => s.Id))
             .ForMember(d => d.CustomerName, opt => opt.MapFrom(s => s.Customer != null ? s.Customer.FullName : string.Empty))
             .ForMember(d => d.ConfirmedDateTime, opt => opt.MapFrom(s => s.ConfirmedDateTime))
             .ForMember(d => d.IsLateCancellation, opt => opt.MapFrom(s => ((s.ConfirmedDateTime ?? s.PreferredDate ?? DateTime.UtcNow) - DateTime.UtcNow).TotalHours < 24))
             .ForMember(d => d.Reason, opt => opt.Ignore());
 
-        CreateMap<Booking, IssueInvoiceVm>()
+        CreateMap<Booking, IssueInvoiceViewModel>()
             .ForMember(d => d.BookingId, opt => opt.MapFrom(s => s.Id))
             .ForMember(d => d.CustomerName, opt => opt.MapFrom(s => s.Customer != null ? s.Customer.FullName : string.Empty))
             .ForMember(d => d.InspectionFee, opt => opt.MapFrom(s => s.DepositAmount))
@@ -75,24 +75,24 @@ public class TechnicianMappingProfile : Profile
             .ForMember(d => d.TechnicalNotes, opt => opt.Ignore())
             .ForMember(d => d.Items, opt => opt.Ignore());
 
-        CreateMap<ExtraCostRequest, ExtraCostItemVm>();
-        CreateMap<Invoice, InvoiceSummaryVm>();
-        CreateMap<InvoiceItem, InvoiceItemDetailVm>();
+        CreateMap<ExtraCostRequest, ExtraCostItemViewModel>();
+        CreateMap<Invoice, InvoiceSummaryViewModel>();
+        CreateMap<InvoiceItem, InvoiceItemDetailViewModel>();
 
-        CreateMap<Review, ReviewItemVm>()
+        CreateMap<Review, ReviewItemViewModel>()
             .ForMember(d => d.CustomerName, opt => opt.MapFrom(s => s.Customer != null ? s.Customer.FullName : "عميل منصة"));
 
-        CreateMap<Wallet, TechnicianWalletVm>()
+        CreateMap<Wallet, TechnicianWalletViewModel>()
             .ForMember(d => d.TotalEarnings, opt => opt.MapFrom(s => s.Transactions.Where(t => t.TransactionType == TransactionType.TechnicianEarning).Sum(t => t.Amount)))
             .ForMember(d => d.PendingWithdrawals, opt => opt.MapFrom(s => s.WithdrawalRequests.Where(w => w.Status == WithdrawalStatus.Pending).Sum(w => w.Amount)))
             .ForMember(d => d.Transactions, opt => opt.MapFrom(s => s.Transactions.OrderByDescending(t => t.CreatedAt)))
             .ForMember(d => d.Withdrawals, opt => opt.MapFrom(s => s.WithdrawalRequests.OrderByDescending(w => w.RequestedAt)))
             .ForMember(d => d.NewWithdrawalAmount, opt => opt.Ignore());
 
-        CreateMap<FinancialTransaction, TransactionVm>();
-        CreateMap<WithdrawalRequest, WithdrawalRequestVm>();
+        CreateMap<FinancialTransaction, TransactionViewModel>();
+        CreateMap<WithdrawalRequest, WithdrawalRequestViewModel>();
 
-        CreateMap<Violation, ViolationVm>()
+        CreateMap<Violation, ViolationViewModel>()
             .ForMember(d => d.OrderNumber, opt => opt.MapFrom(s => s.Booking != null ? s.Booking.OrderNumber : "-"));
 
         // =========================================================================
@@ -100,7 +100,7 @@ public class TechnicianMappingProfile : Profile
         // =========================================================================
 
         // Registration: Maps incoming data to a new Technician entity while respecting Domain defaults
-        CreateMap<CreateTechnicianVm, Technician>()
+        CreateMap<CreateTechnicianViewModel, Technician>()
             .ForMember(d => d.Id, opt => opt.Ignore())
             .ForMember(d => d.PasswordHash, opt => opt.Ignore())
             .ForMember(d => d.ProfilePhotoUrl, opt => opt.MapFrom(s =>
@@ -126,7 +126,7 @@ public class TechnicianMappingProfile : Profile
             .ForMember(d => d.OtpVerifications, opt => opt.Ignore());
 
         // Profile Update: Strictly guards sensitive properties against over-posting
-        CreateMap<TechnicianProfileVm, Technician>()
+        CreateMap<TechnicianProfileViewModel, Technician>()
             .ForMember(d => d.Id, opt => opt.Ignore())
             .ForMember(d => d.AccountStatus, opt => opt.Ignore())
             .ForMember(d => d.VerificationStatus, opt => opt.Ignore())
@@ -150,7 +150,7 @@ public class TechnicianMappingProfile : Profile
             .ForMember(d => d.ProfilePhotoUrl, opt => opt.Condition(s => !string.IsNullOrWhiteSpace(s.ProfilePhotoUrl)));
 
         // Availability Slot Input
-        CreateMap<AddSlotInputVm, AvailabilitySlot>()
+        CreateMap<AddSlotInputViewModel, AvailabilitySlot>()
             .ForMember(d => d.Id, opt => opt.Ignore())
             .ForMember(d => d.TechnicianId, opt => opt.Ignore())
             .ForMember(d => d.Technician, opt => opt.Ignore())
@@ -159,7 +159,7 @@ public class TechnicianMappingProfile : Profile
             .ForMember(d => d.LockExpiresAt, opt => opt.Ignore());
 
         // Extra Cost Request Input
-        CreateMap<RequestExtraCostVm, ExtraCostRequest>()
+        CreateMap<RequestExtraCostViewModel, ExtraCostRequest>()
             .ForMember(d => d.Id, opt => opt.Ignore())
             .ForMember(d => d.Booking, opt => opt.Ignore())
             .ForMember(d => d.Status, opt => opt.MapFrom(_ => ExtraCostStatus.Pending))
@@ -168,7 +168,7 @@ public class TechnicianMappingProfile : Profile
             .ForMember(d => d.PaidAt, opt => opt.Ignore());
 
         // Invoice Item Input
-        CreateMap<InvoiceItemInputVm, InvoiceItem>()
+        CreateMap<InvoiceItemInputViewModel, InvoiceItem>()
             .ForMember(d => d.Id, opt => opt.Ignore())
             .ForMember(d => d.InvoiceId, opt => opt.Ignore())
             .ForMember(d => d.Invoice, opt => opt.Ignore())

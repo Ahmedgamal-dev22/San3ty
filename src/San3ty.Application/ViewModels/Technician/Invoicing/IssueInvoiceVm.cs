@@ -1,8 +1,8 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace San3ty.Application.ViewModels.Technician;
 
-public class IssueInvoiceVm
+public class IssueInvoiceViewModel
 {
     public int BookingId { get; set; }
     public string OrderNumber { get; set; } = string.Empty;
@@ -25,7 +25,7 @@ public class IssueInvoiceVm
     [Display(Name = "ملاحظات فنية للعميل")]
     public string? TechnicalNotes { get; set; }
 
-    public List<InvoiceItemInputVm> Items { get; set; } = [];
+    public List<InvoiceItemInputViewModel> Items { get; set; } = [new InvoiceItemInputViewModel()];
 
     // Computed presentation properties
     public decimal CommissionRate => 0.15m;

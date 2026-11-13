@@ -1,0 +1,175 @@
+﻿@using San3ty.Domain.Enums
+@model San3ty.Application.ViewModels.Customer.CustomerInvoiceViewModel
+@{
+    var currency = Loc["EgyptianPound"].Value;
+    ViewData["Title"] = $"{Loc["CustomerInvoiceTitle"]} | #{Model.OrderNumber}";
+}
+
+<div class="max-w-3xl mx-auto space-y-8 pb-20">
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+        <a asp-controller="Customer" asp-action="Index" class="hover:text-emerald-700">@Loc["HomeNav"]</a>
+        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+        <a asp-controller="Customer" asp-action="BookingDetails" asp-route-id="@Model.BookingId" class="hover:text-emerald-700">#@Model.OrderNumber</a>
+        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+        <span class="text-slate-900">@Loc["CustomerInvoiceTitle"]</span>
+    </div>
+
+    <!-- Official Invoice Container -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 space-y-8 shadow-xs">
+        <!-- Invoice Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-slate-200 pb-6">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-sm">ص</span>
+                    <span class="text-xl font-black text-slate-900">@Loc["BrandNameFull"]</span>
+                </div>
+                <p class="text-xs text-slate-500 font-bold">@Loc["CustomerInvoiceTitle"]</p>
+            </div>
+
+            <div class="rtl:text-left ltr:text-right space-y-1">
+                <div class="flex items-center rtl:justify-end ltr:justify-start gap-2">
+                    <span class="text-xs font-bold text-slate-500">@Loc["InvoiceNumber"]:</span>
+                    @if (Model.PaymentStatus == InvoicePaymentStatus.Paid)
+                    {
+                        <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300">مسددة (Paid)</span>
+                    }
+                    else
+                    {
+                        <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-300">مطلوب السداد (Unpaid)</span>
+                    }
+                </div>
+                <span class="text-xs font-bold text-slate-400 block">@Loc["OrderBookingNumber"]: #@Model.OrderNumber</span>
+                <span class="text-xs font-bold text-slate-400 block">@Loc["InvoiceDate"]: @Model.IssuedAt.ToString("yyyy/MM/dd")</span>
+            </div>
+        </div>
+
+        <!-- Parties Information -->
+        <div class="grid grid-cols-2 gap-6 text-xs font-bold text-slate-600 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <div>
+                <span class="text-slate-400 block text-[11px]">@Loc["TechnicianName"]:</span>
+                <span class="text-slate-900 font-black text-sm block mt-0.5">@Model.TechnicianName</span>
+                <span class="text-slate-500">@Loc["SpecialtyLabel"]: @Model.ServiceName</span>
+            </div>
+            <div>
+                <span class="text-slate-400 block text-[11px]">@Loc["WarrantyStatusTitle"]:</span>
+                <span class="text-emerald-700 font-black text-sm block mt-0.5">@Loc["Feature_Warranty7Days"]</span>
+                <span class="text-slate-500">@Loc["WarrantyUntil"]: @Model.IssuedAt.AddDays(7).ToString("yyyy/MM/dd")</span>
+            </div>
+        </div>
+
+        <!-- Line Items Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs font-bold rtl:text-right ltr:text-left">
+                <thead>
+                    <tr class="border-b-2 border-slate-200 text-slate-500">
+                        <th class="py-3 px-2">@Loc["ItemDescription"]</th>
+                        <th class="py-3 px-2">@Loc["SpecialtyLabel"]</th>
+                        <th class="py-3 px-2 text-center">@Loc["QuantityLabel"]</th>
+                        <th class="py-3 px-2 rtl:text-left ltr:text-right">@Loc["UnitPriceLabel"]</th>
+                        <th class="py-3 px-2 rtl:text-left ltr:text-right">@Loc["ItemAmount"]</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="py-3.5 px-2 text-slate-900 font-black">@item.Description</td>
+                            <td class="py-3.5 px-2">
+                                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-black @(item.ItemType == ItemType.Repair || item.ItemType == ItemType.InspectionFee ? "bg-blue-50 text-blue-700 border border-blue-200" : "bg-purple-50 text-purple-700 border border-purple-200")">
+                                    @(item.ItemType == ItemType.Repair || item.ItemType == ItemType.InspectionFee ? "خدمة ومصنعية" : "قطع غيار")
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-2 text-center text-slate-600">@item.Quantity</td>
+                            <td class="py-3.5 px-2 rtl:text-left ltr:text-right text-slate-600">@item.UnitPrice.ToString("N0") @currency</td>
+                            <td class="py-3.5 px-2 rtl:text-left ltr:text-right text-slate-900 font-black">@item.TotalPrice.ToString("N0") @currency</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Summary & Totals -->
+        <div class="border-t-2 border-slate-200 pt-6 space-y-3 max-w-sm rtl:mr-auto ltr:ml-auto text-xs font-bold">
+            <div class="flex items-center justify-between text-slate-600">
+                <span>@Loc["TotalInvoice"]:</span>
+                <span class="text-slate-900 font-black">@Model.TotalAmount.ToString("N0") @currency</span>
+            </div>
+
+            <div class="flex items-center justify-between text-emerald-700">
+                <span>@Loc["PaidDeposit"]:</span>
+                <span class="font-black">-@Model.DepositPaid.ToString("N0") @currency</span>
+            </div>
+
+            @if (Model.ExtraCostPaid > 0)
+            {
+                <div class="flex items-center justify-between text-emerald-700">
+                    <span>@Loc["ExtraCostAmount"]:</span>
+                    <span class="font-black">-@Model.ExtraCostPaid.ToString("N0") @currency</span>
+                </div>
+            }
+
+            <div class="border-t border-slate-200 pt-3 flex items-center justify-between text-base font-black text-slate-900">
+                <span>@Loc["RemainingToCollect"]:</span>
+                <span class="text-2xl text-emerald-700 font-black">@Model.RemainingBalance.ToString("N0") @currency</span>
+            </div>
+        </div>
+
+        <!-- 7-Day Warranty Guarantee Stamp -->
+        <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-5 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black shrink-0">
+                <span class="material-symbols-outlined text-2xl">verified</span>
+            </div>
+            <div class="space-y-0.5">
+                <h4 class="text-xs font-black text-emerald-950">@Loc["Feature_Warranty7Days"]</h4>
+                <p class="text-[11px] text-emerald-800 font-medium">
+                    @Loc["WarrantyNotice"]
+                </p>
+            </div>
+        </div>
+
+        <!-- Payment Settlement Section -->
+        @if (Model.PaymentStatus == InvoicePaymentStatus.Unpaid && Model.RemainingBalance > 0)
+        {
+            <form asp-controller="Customer" asp-action="PayInvoice" method="post" class="space-y-4 pt-4 border-t border-slate-200">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="bookingId" value="@Model.BookingId" />
+
+                <label class="text-xs font-black text-slate-800 block">@Loc["PaymentMethod"]:</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <label class="p-3 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer text-xs font-bold flex items-center gap-2 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                        <input type="radio" name="paymentMethod" value="CreditCard" checked class="text-emerald-600" />
+                        <span>@Loc["CreditDebitCard"]</span>
+                    </label>
+                    <label class="p-3 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer text-xs font-bold flex items-center gap-2 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                        <input type="radio" name="paymentMethod" value="VodafoneCash" class="text-emerald-600" />
+                        <span>@Loc["VodafoneCash"]</span>
+                    </label>
+                    <label class="p-3 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer text-xs font-bold flex items-center gap-2 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                        <input type="radio" name="paymentMethod" value="Fawry" class="text-emerald-600" />
+                        <span>@Loc["FawryPay"]</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-base">check_circle</span>
+                    <span>@Loc["PayAndConfirmBtn"] (@Model.RemainingBalance.ToString("N0") @currency)</span>
+                </button>
+            </form>
+        }
+        else if (Model.PaymentStatus == InvoicePaymentStatus.Paid)
+        {
+            <div class="pt-4 border-t border-slate-200 flex items-center justify-between">
+                <span class="text-xs font-black text-emerald-800 flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-sm">task_alt</span>
+                    <span>@Loc["Feature_Warranty7Days"]</span>
+                </span>
+                <a asp-controller="Customer" asp-action="RateBooking" asp-route-bookingId="@Model.BookingId" 
+                   class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-black text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-xs">star</span>
+                    <span>@Loc["RateTechnicianBtn"]</span>
+                </a>
+            </div>
+        }
+    </div>
+</div>

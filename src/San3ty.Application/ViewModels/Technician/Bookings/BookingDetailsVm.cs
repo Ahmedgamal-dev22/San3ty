@@ -1,8 +1,8 @@
-using San3ty.Domain.Enums;
+﻿using San3ty.Domain.Enums;
 
 namespace San3ty.Application.ViewModels.Technician;
 
-public class BookingDetailsVm
+public class BookingDetailsViewModel
 {
     public int Id { get; set; }
     public string OrderNumber { get; set; } = string.Empty;
@@ -22,7 +22,7 @@ public class BookingDetailsVm
     public string? CancellationReason { get; set; }
     public CancelledBy? CancelledBy { get; set; }
 
-    public List<ExtraCostItemVm> ExtraCostRequests { get; set; } = [];
-    public InvoiceSummaryVm? Invoice { get; set; }
-    public ReviewItemVm? Review { get; set; }
+    public List<ExtraCostItemViewModel> ExtraCostRequests { get; set; } = [];
+    public InvoiceSummaryViewModel? Invoice { get; set; }
+    public ReviewItemViewModel? Review { get; set; }
 }

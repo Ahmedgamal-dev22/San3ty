@@ -1,18 +1,18 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using San3ty.Domain.Enums;
 
 namespace San3ty.Application.ViewModels.Admin;
 
-public class AdminComplaintListVm
+public class AdminComplaintListViewModel
 {
     public ComplaintStatus? SelectedStatus { get; set; }
-    public List<AdminComplaintItemVm> Complaints { get; set; } = [];
+    public List<AdminComplaintItemViewModel> Complaints { get; set; } = [];
     public int OpenCount { get; set; }
     public int UnderReviewCount { get; set; }
     public int ResolvedCount { get; set; }
 }
 
-public class AdminComplaintItemVm
+public class AdminComplaintItemViewModel
 {
     public int Id { get; set; }
     public int BookingId { get; set; }
@@ -35,7 +35,7 @@ public class AdminComplaintItemVm
     public DateTime? ResolvedAt { get; set; }
 }
 
-public class ResolveComplaintInputVm
+public class ResolveComplaintInputViewModel
 {
     [Required]
     public int ComplaintId { get; set; }

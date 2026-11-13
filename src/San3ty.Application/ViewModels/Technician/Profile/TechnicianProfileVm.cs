@@ -1,8 +1,8 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace San3ty.Application.ViewModels.Technician;
 
-public class TechnicianProfileVm
+public class TechnicianProfileViewModel
 {
     public int Id { get; set; }
 
@@ -37,7 +37,7 @@ public class TechnicianProfileVm
     [Display(Name = "رابط الصورة الشخصية")]
     public string ProfilePhotoUrl { get; set; } = string.Empty;
 
-    public List<ServiceAreaVm> ServiceAreas { get; set; } = [];
+    public List<ServiceAreaViewModel> ServiceAreas { get; set; } = [];
 
     // New area input
     public string? NewAreaGovernorate { get; set; }

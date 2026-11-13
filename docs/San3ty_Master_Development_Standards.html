@@ -251,7 +251,7 @@
       <tr>
         <td><strong>San3ty.Domain</strong></td>
         <td><strong>صفر</strong> (لا توجد أي حزم نهائياً)</td>
-        <td><span class="en">Entities/Models/</span>, <span class="en">Enums/</span>, <span class="en">Entities/BL/</span></td>
+        <td><span class="en">Entities/Models/</span>, <span class="en">Enums/</span></td>
         <td>يحظر إضافة أي NuGet Package أو مراجع تقنية.</td>
       </tr>
       <tr>
@@ -386,7 +386,7 @@ The solution is strictly structured into 4 Clean Architecture layers:
    - **Zero NuGet dependencies**. Pure C# (.NET 8).
    - Place Entities in `Entities/Models/`.
    - Place Enums in `Enums/Enums.cs`.
-   - Place pure domain calculations in `Entities/BL/`.
+   - Place Domain calculations and rules in `Entities/Models/` and data access operations in `Repositories/`.
    - Never reference EF Core, Web packages, or Application DTOs here.
 
 2. **`San3ty.Application`** (`src/San3ty.Application/`):

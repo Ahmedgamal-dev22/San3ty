@@ -4,7 +4,7 @@ namespace San3ty.Application.Interfaces.Technicians;
 
 public interface ITechnicianDashboardService
 {
-    Task<TechnicianDashboardVm> GetDashboardAsync(int technicianId);
-    Task<TechnicianAccountStatusVm> GetAccountStatusAsync(int technicianId);
+    Task<TechnicianDashboardViewModel> GetDashboardAsync(int technicianId);
+    Task<TechnicianAccountStatusViewModel> GetAccountStatusAsync(int technicianId);
 }
 

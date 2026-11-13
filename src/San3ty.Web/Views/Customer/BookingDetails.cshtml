@@ -1,0 +1,236 @@
+﻿@using San3ty.Domain.Enums
+@model San3ty.Application.ViewModels.Customer.BookingTrackingViewModel
+@{
+    var currency = Loc["EgyptianPound"].Value;
+    ViewData["Title"] = $"{Loc["BookingDetailsTitle"]} | #{Model.OrderNumber}";
+
+    int currentStep = Model.Status switch
+    {
+        BookingStatus.Pending => 1,
+        BookingStatus.Accepted or BookingStatus.Rescheduled => 2,
+        BookingStatus.Confirmed => 3,
+        BookingStatus.InProgress => 4,
+        BookingStatus.Completed => 5,
+        _ => 1
+    };
+}
+
+<div class="max-w-4xl mx-auto space-y-8 pb-20">
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+        <a asp-controller="Customer" asp-action="Index" class="hover:text-emerald-700">@Loc["HomeNav"]</a>
+        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+        <a asp-controller="Customer" asp-action="MyBookings" class="hover:text-emerald-700">@Loc["MyBookingsShort"]</a>
+        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+        <span class="text-slate-900">#@Model.OrderNumber</span>
+    </div>
+
+    <!-- Main Header Card -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-6">
+            <div>
+                <div class="flex items-center gap-3">
+                    <h1 class="text-2xl font-black text-slate-900">@Loc["OrderNumber"] #@Model.OrderNumber</h1>
+                    @switch (Model.Status)
+                    {
+                        case BookingStatus.Pending:
+                            <span class="px-3 py-1 rounded-full text-xs font-black bg-blue-100 text-blue-800 border border-blue-300">@Loc["StepPending"]</span>
+                            break;
+                        case BookingStatus.Accepted:
+                            <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300">@Loc["StepConfirmed"]</span>
+                            break;
+                        case BookingStatus.Confirmed:
+                            <span class="px-3 py-1 rounded-full text-xs font-black bg-purple-100 text-purple-800 border border-purple-300 animate-pulse">@Loc["StepOnTheWay"]</span>
+                            break;
+                        case BookingStatus.InProgress:
+                            <span class="px-3 py-1 rounded-full text-xs font-black bg-indigo-100 text-indigo-800 border border-indigo-300">@Loc["StepInService"]</span>
+                            break;
+                        case BookingStatus.Completed:
+                            <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300">@Loc["StepCompleted"]</span>
+                            break;
+                        case BookingStatus.Cancelled:
+                            <span class="px-3 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-800 border border-rose-300">@Loc["CancelledBookings"]</span>
+                            break;
+                        default:
+                            <span class="px-3 py-1 rounded-full text-xs font-black bg-slate-100 text-slate-800">@Model.Status</span>
+                            break;
+                    }
+                </div>
+                <p class="text-xs text-slate-500 font-bold mt-1">@Model.ServiceName • @Loc["ScheduledTime"]: @(Model.ScheduledDateTime?.ToString("dddd، dd MMMM yyyy - hh:mm tt") ?? "")</p>
+            </div>
+
+            <!-- Header Action buttons -->
+            <div class="flex items-center gap-2">
+                <a asp-controller="Customer" asp-action="FileComplaint" asp-route-bookingId="@Model.BookingId" 
+                   class="px-3.5 py-2 rounded-xl border border-slate-300 hover:border-rose-400 hover:bg-rose-50 text-slate-700 hover:text-rose-700 text-xs font-black transition-colors flex items-center gap-1.5"
+                   title="@Loc["FileComplaintBtn"]">
+                    <span class="material-symbols-outlined text-sm">flag</span>
+                    <span>@Loc["FileComplaintBtn"]</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 5-Step Stepper Progress Bar -->
+        @if (Model.Status != BookingStatus.Cancelled)
+        {
+            <div class="py-4">
+                <div class="relative flex items-center justify-between">
+                    <div class="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-slate-200 w-full z-0"></div>
+                    <div class="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-emerald-600 transition-all duration-500 z-0" style="width: @((currentStep - 1) * 25)%"></div>
+
+                    <!-- Step 1 -->
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-black text-xs transition-all @(currentStep >= 1 ? "bg-emerald-600 text-white ring-4 ring-emerald-100" : "bg-slate-200 text-slate-500")">
+                            <span class="material-symbols-outlined text-base">receipt</span>
+                        </div>
+                        <span class="text-[11px] font-black text-slate-800 mt-2">@Loc["Step2Title"]</span>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-black text-xs transition-all @(currentStep >= 2 ? "bg-emerald-600 text-white ring-4 ring-emerald-100" : "bg-slate-200 text-slate-500")">
+                            <span class="material-symbols-outlined text-base">thumb_up</span>
+                        </div>
+                        <span class="text-[11px] font-black text-slate-800 mt-2">@Loc["StepConfirmed"]</span>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-black text-xs transition-all @(currentStep >= 3 ? "bg-emerald-600 text-white ring-4 ring-emerald-100" : "bg-slate-200 text-slate-500")">
+                            <span class="material-symbols-outlined text-base">directions_car</span>
+                        </div>
+                        <span class="text-[11px] font-black text-slate-800 mt-2">@Loc["StepOnTheWay"]</span>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-black text-xs transition-all @(currentStep >= 4 ? "bg-emerald-600 text-white ring-4 ring-emerald-100" : "bg-slate-200 text-slate-500")">
+                            <span class="material-symbols-outlined text-base">construction</span>
+                        </div>
+                        <span class="text-[11px] font-black text-slate-800 mt-2">@Loc["StepInService"]</span>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-black text-xs transition-all @(currentStep >= 5 ? "bg-emerald-600 text-white ring-4 ring-emerald-100" : "bg-slate-200 text-slate-500")">
+                            <span class="material-symbols-outlined text-base">verified</span>
+                        </div>
+                        <span class="text-[11px] font-black text-slate-800 mt-2">@Loc["StepCompleted"]</span>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Active Action Alerts -->
+    @if (Model.HasPendingExtraCost)
+    {
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-2xl">receipt_long</span>
+                </div>
+                <div>
+                    <h3 class="text-base font-black text-amber-950">@Loc["ExtraCostNotice"]</h3>
+                    <p class="text-xs text-amber-900 font-bold mt-1">
+                        @(Model.PendingExtraCostAmount?.ToString("N0") ?? "0") @currency
+                    </p>
+                </div>
+            </div>
+            <a asp-controller="Customer" asp-action="ExtraCost" asp-route-bookingId="@Model.BookingId" 
+               class="px-6 py-3 bg-amber-600 hover:bg-amber-700 text-white font-black text-xs rounded-xl shadow-xs transition-all shrink-0">
+                @Loc["ReviewExtraCostBtn"]
+            </a>
+        </div>
+    }
+
+    @if (Model.HasInvoiceIssued && Model.Status == BookingStatus.Completed)
+    {
+        <div class="bg-emerald-50 border-2 border-emerald-300 rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-2xl">verified</span>
+                </div>
+                <div>
+                    <h3 class="text-base font-black text-emerald-950">@Loc["CustomerInvoiceTitle"]</h3>
+                    <p class="text-xs text-emerald-900 font-bold mt-1">
+                        @Loc["Feature_Warranty7Days"]
+                    </p>
+                </div>
+            </div>
+            <a asp-controller="Customer" asp-action="Invoice" asp-route-bookingId="@Model.BookingId" 
+               class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-xs transition-all shrink-0">
+                @Loc["ViewInvoiceBtn"]
+            </a>
+        </div>
+    }
+
+    <!-- Grid Details -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Left: Technician & Contact Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
+            <span class="text-xs font-black text-slate-500 block">@Loc["TechnicianName"]:</span>
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-black text-lg">
+                    <span class="material-symbols-outlined">person</span>
+                </div>
+                <div>
+                    <h3 class="font-black text-slate-900 text-sm">@Model.TechnicianName</h3>
+                    <p class="text-xs text-slate-500 font-bold">@Model.ServiceName</p>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.TechnicianPhone))
+            {
+                <div class="pt-3 border-t border-slate-100 space-y-2">
+                    <span class="text-[11px] text-slate-400 font-bold block">@Loc["PhoneNumber"]:</span>
+                    <a href="tel:@Model.TechnicianPhone" class="flex items-center justify-center gap-2 w-full py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-black rounded-xl border border-emerald-200 transition-colors">
+                        <span class="material-symbols-outlined text-sm">call</span>
+                        <span dir="ltr">@Model.TechnicianPhone</span>
+                    </a>
+                </div>
+            }
+        </div>
+
+        <!-- Middle & Right: Booking Info & Address -->
+        <div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 space-y-6 shadow-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <span class="text-[11px] text-slate-400 font-bold block">@Loc["PaidDeposit"]:</span>
+                    <span class="text-base font-black text-emerald-700">@Model.DepositPaid.ToString("N0") @currency</span>
+                </div>
+                <div class="space-y-1">
+                    <span class="text-[11px] text-slate-400 font-bold block">@Loc["ServiceAddressTitle"]:</span>
+                    <span class="text-xs font-black text-slate-900 leading-relaxed block">@Model.AddressDetails</span>
+                </div>
+            </div>
+
+            <div class="space-y-2 pt-4 border-t border-slate-100">
+                <span class="text-[11px] text-slate-400 font-bold block">@Loc["ProblemDescription"]:</span>
+                <p class="text-xs text-slate-700 font-bold bg-slate-50 p-3 rounded-xl border border-slate-200 leading-relaxed">
+                    @Model.ProblemDescription
+                </p>
+            </div>
+
+            <!-- Cancellation Option -->
+            @if (Model.CanCancel)
+            {
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-black text-slate-800 block">@Loc["CancelBookingBtn"]?</span>
+                        <span class="text-[11px] text-slate-500 font-medium">@Loc["CancellationPolicyTitle"]</span>
+                    </div>
+
+                    <form asp-controller="Customer" asp-action="CancelBooking" method="post" onsubmit="return confirm('هل أنت متأكد من رغبتك في إلغاء الحجز؟');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="bookingId" value="@Model.BookingId" />
+                        <input type="hidden" name="reason" value="Cancelled by customer" />
+                        <button type="submit" class="px-4 py-2 text-rose-600 hover:text-white hover:bg-rose-600 border border-rose-300 rounded-xl text-xs font-black transition-colors">
+                            @Loc["CancelBookingBtn"]
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>

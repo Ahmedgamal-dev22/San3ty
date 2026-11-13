@@ -1,3 +1,4 @@
+﻿using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using San3ty.Application.Interfaces.Admin;
@@ -18,7 +19,14 @@ public class AdminController(
     IAdminFinancialService financialService,
     IAdminUserService userService,
     IAdminSettingsService settingsService,
-    IStringLocalizer<SharedResource> localizer) : Controller
+    IStringLocalizer<SharedResource> localizer,
+    IValidator<VerifyTechnicianInputViewModel>? verifyTechnicianValidator = null,
+    IValidator<ResolveComplaintInputViewModel>? resolveComplaintValidator = null,
+    IValidator<ReviewWithdrawalInputViewModel>? reviewWithdrawalValidator = null,
+    IValidator<UserStatusChangeInputViewModel>? userStatusChangeValidator = null,
+    IValidator<UpdateServiceFeeInputViewModel>? updateServiceFeeValidator = null,
+    IValidator<CreateServiceInputViewModel>? createServiceValidator = null,
+    IValidator<UpdateCommissionInputViewModel>? updateCommissionValidator = null) : Controller
 {
     private const int DefaultAdminId = 1;
 
@@ -36,9 +44,9 @@ public class AdminController(
     // 2. Technician Verification
     // =========================================================================
     [HttpGet]
-    public async Task<IActionResult> Technicians(VerificationStatus? status)
+    public async Task<IActionResult> Technicians(VerificationStatus? status, string? searchTerm, string? sortBy, bool isAscending = false)
     {
-        var vm = await technicianService.GetTechniciansListAsync(status);
+        var vm = await technicianService.GetTechniciansListAsync(status, searchTerm, sortBy, isAscending);
         return View(vm);
     }
 
@@ -56,11 +64,21 @@ public class AdminController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> VerifyTechnician(VerifyTechnicianInputVm model)
+    public async Task<IActionResult> VerifyTechnician(VerifyTechnicianInputViewModel model)
     {
+        if (verifyTechnicianValidator != null)
+        {
+            var result = verifyTechnicianValidator.Validate(model);
+            if (!result.IsValid)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+        }
+
         if (!ModelState.IsValid)
         {
-            TempData["ErrorMessage"] = "بيانات القرار الإداري غير مكتملة";
+            TempData["ErrorMessage"] = ModelState.Values.SelectMany(v => v.Errors).FirstOrDefault()?.ErrorMessage ?? "بيانات القرار الإداري غير مكتملة";
             return RedirectToAction(nameof(Technicians));
         }
 
@@ -91,11 +109,21 @@ public class AdminController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ResolveComplaint(ResolveComplaintInputVm model)
+    public async Task<IActionResult> ResolveComplaint(ResolveComplaintInputViewModel model)
     {
+        if (resolveComplaintValidator != null)
+        {
+            var result = resolveComplaintValidator.Validate(model);
+            if (!result.IsValid)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+        }
+
         if (!ModelState.IsValid)
         {
-            TempData["ErrorMessage"] = "يرجى استيفاء كافة بيانات القرار الإداري وملاحظات الحل";
+            TempData["ErrorMessage"] = ModelState.Values.SelectMany(v => v.Errors).FirstOrDefault()?.ErrorMessage ?? "يرجى استيفاء كافة بيانات القرار الإداري وملاحظات الحل";
             return RedirectToAction(nameof(Complaints));
         }
 
@@ -124,11 +152,21 @@ public class AdminController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ReviewWithdrawal(ReviewWithdrawalInputVm model)
+    public async Task<IActionResult> ReviewWithdrawal(ReviewWithdrawalInputViewModel model)
     {
+        if (reviewWithdrawalValidator != null)
+        {
+            var result = reviewWithdrawalValidator.Validate(model);
+            if (!result.IsValid)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+        }
+
         if (!ModelState.IsValid)
         {
-            TempData["ErrorMessage"] = "بيانات مراجعة طلب السحب غير صحيحة";
+            TempData["ErrorMessage"] = ModelState.Values.SelectMany(v => v.Errors).FirstOrDefault()?.ErrorMessage ?? "بيانات مراجعة طلب السحب غير صحيحة";
             return RedirectToAction(nameof(Withdrawals));
         }
 
@@ -151,19 +189,29 @@ public class AdminController(
     // 5. User & Suspension Management
     // =========================================================================
     [HttpGet]
-    public async Task<IActionResult> Users(string? search, string? role, AccountStatus? status)
+    public async Task<IActionResult> Users(string? search, string? role, AccountStatus? status, string? sortBy = "date", bool isAscending = false)
     {
-        var vm = await userService.GetUsersListAsync(search, role, status);
+        var vm = await userService.GetUsersListAsync(search, role, status, sortBy, isAscending);
         return View(vm);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ChangeUserStatus(UserStatusChangeInputVm model)
+    public async Task<IActionResult> ChangeUserStatus(UserStatusChangeInputViewModel model)
     {
+        if (userStatusChangeValidator != null)
+        {
+            var result = userStatusChangeValidator.Validate(model);
+            if (!result.IsValid)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+        }
+
         if (!ModelState.IsValid)
         {
-            TempData["ErrorMessage"] = "بيانات تعديل الحالة غير مكتملة";
+            TempData["ErrorMessage"] = ModelState.Values.SelectMany(v => v.Errors).FirstOrDefault()?.ErrorMessage ?? "بيانات تعديل الحالة غير مكتملة";
             return RedirectToAction(nameof(Users));
         }
 
@@ -192,11 +240,21 @@ public class AdminController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> UpdateServiceFee(UpdateServiceFeeInputVm model)
+    public async Task<IActionResult> UpdateServiceFee(UpdateServiceFeeInputViewModel model)
     {
+        if (updateServiceFeeValidator != null)
+        {
+            var result = updateServiceFeeValidator.Validate(model);
+            if (!result.IsValid)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+        }
+
         if (!ModelState.IsValid)
         {
-            TempData["ErrorMessage"] = "بيانات تحديث رسم المعاينة غير صحيحة";
+            TempData["ErrorMessage"] = ModelState.Values.SelectMany(v => v.Errors).FirstOrDefault()?.ErrorMessage ?? "بيانات تحديث رسم المعاينة غير صحيحة";
             return RedirectToAction(nameof(Settings));
         }
 
@@ -215,11 +273,21 @@ public class AdminController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CreateService(CreateServiceInputVm model)
+    public async Task<IActionResult> CreateService(CreateServiceInputViewModel model)
     {
+        if (createServiceValidator != null)
+        {
+            var result = createServiceValidator.Validate(model);
+            if (!result.IsValid)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+        }
+
         if (!ModelState.IsValid)
         {
-            TempData["ErrorMessage"] = "يرجى إدخال كافة بيانات الخدمة الجديدة بشكل صحيح";
+            TempData["ErrorMessage"] = ModelState.Values.SelectMany(v => v.Errors).FirstOrDefault()?.ErrorMessage ?? "يرجى إدخال كافة بيانات الخدمة الجديدة بشكل صحيح";
             return RedirectToAction(nameof(Settings));
         }
 
@@ -238,11 +306,21 @@ public class AdminController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> UpdateCommission(UpdateCommissionInputVm model)
+    public async Task<IActionResult> UpdateCommission(UpdateCommissionInputViewModel model)
     {
+        if (updateCommissionValidator != null)
+        {
+            var result = updateCommissionValidator.Validate(model);
+            if (!result.IsValid)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+        }
+
         if (!ModelState.IsValid)
         {
-            TempData["ErrorMessage"] = "يرجى إدخال نسبة عمولة صحيحة بين 0% و 100%";
+            TempData["ErrorMessage"] = ModelState.Values.SelectMany(v => v.Errors).FirstOrDefault()?.ErrorMessage ?? "يرجى إدخال نسبة عمولة صحيحة بين 0% و 100%";
             return RedirectToAction(nameof(Settings));
         }
 

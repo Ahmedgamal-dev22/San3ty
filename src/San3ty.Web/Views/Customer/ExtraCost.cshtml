@@ -1,0 +1,107 @@
+﻿@using San3ty.Domain.Enums
+@model San3ty.Application.ViewModels.Customer.ReviewExtraCostViewModel
+@{
+    var currency = Loc["EgyptianPound"].Value;
+    ViewData["Title"] = $"{Loc["ExtraCostTitle"]} | #{Model.OrderNumber}";
+}
+
+<div class="max-w-2xl mx-auto space-y-8 pb-20">
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+        <a asp-controller="Customer" asp-action="Index" class="hover:text-emerald-700">@Loc["HomeNav"]</a>
+        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+        <a asp-controller="Customer" asp-action="BookingDetails" asp-route-id="@Model.BookingId" class="hover:text-emerald-700">#@Model.OrderNumber</a>
+        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+        <span class="text-slate-900">@Loc["ExtraCostTitle"]</span>
+    </div>
+
+    <!-- Main Card -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">
+        <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+                <span class="text-xs font-bold text-slate-500 block">@Loc["ExtraCostTitle"]</span>
+                <h1 class="text-xl font-black text-slate-900">@Loc["OrderNumber"] #@Model.OrderNumber</h1>
+            </div>
+            <div class="rtl:text-left ltr:text-right">
+                <span class="text-xs font-bold text-slate-500 block">@Loc["TechnicianName"]:</span>
+                <span class="text-xs font-black text-slate-800">@Model.TechnicianName</span>
+            </div>
+        </div>
+
+        <!-- Amount Banner -->
+        <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-6 text-center space-y-2">
+            <span class="text-xs font-black text-amber-800 block">@Loc["ExtraCostAmount"]:</span>
+            <div class="flex items-baseline justify-center gap-1">
+                <span class="text-4xl font-black text-amber-700">@Model.Amount.ToString("N0")</span>
+                <span class="text-sm font-bold text-slate-700">@currency</span>
+            </div>
+            <span class="text-[11px] text-amber-900 font-medium block">
+                @Model.RequestedAt.ToString("yyyy/MM/dd - hh:mm tt")
+            </span>
+        </div>
+
+        <!-- Description Note -->
+        <div class="space-y-2">
+            <span class="text-xs font-black text-slate-800 block">@Loc["ExtraCostReason"]:</span>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs font-bold text-slate-700 leading-relaxed">
+                @Model.Description
+            </div>
+        </div>
+
+        <!-- Spare Parts / Receipt Photo -->
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <div class="space-y-2">
+                <span class="text-xs font-black text-slate-800 block">@Loc["ExtraCostPhotoLabel"]</span>
+                <div class="rounded-2xl overflow-hidden border border-slate-200 max-h-80">
+                    <img src="@Model.ImageUrl" alt="@Loc["ExtraCostImageAlt"]" class="w-full h-full object-contain bg-slate-100" />
+                </div>
+            </div>
+        }
+
+        <!-- San3ty Protection Policy -->
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs text-blue-900 font-bold space-y-1">
+            <div class="flex items-center gap-1.5 text-blue-950 font-black">
+                <span class="material-symbols-outlined text-sm">shield</span>
+                <span>@Loc["TransparencyPolicyTitle"]</span>
+            </div>
+            <p class="leading-relaxed font-medium">
+                @Loc["TransparencyPolicyDesc"]
+            </p>
+        </div>
+
+        <!-- Decision Form -->
+        @if (Model.Status == ExtraCostStatus.Pending)
+        {
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-slate-100">
+                <!-- Reject -->
+                <form asp-controller="Customer" asp-action="RespondToExtraCost" method="post" onsubmit="return confirm('@Loc["ConfirmRejectExtraCost"]');">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="bookingId" value="@Model.BookingId" />
+                    <input type="hidden" name="approve" value="false" />
+                    <button type="submit" class="w-full py-3 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 font-black text-xs transition-colors flex items-center justify-center gap-1.5">
+                        <span class="material-symbols-outlined text-sm">close</span>
+                        <span>@Loc["RejectExtraCostBtn"]</span>
+                    </button>
+                </form>
+
+                <!-- Approve -->
+                <form asp-controller="Customer" asp-action="RespondToExtraCost" method="post" onsubmit="return confirm('@Loc["ConfirmApproveExtraCost"]');">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="bookingId" value="@Model.BookingId" />
+                    <input type="hidden" name="approve" value="true" />
+                    <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md transition-colors flex items-center justify-center gap-1.5">
+                        <span class="material-symbols-outlined text-sm">check</span>
+                        <span>@Loc["ApproveAndPayBtn"] (@Model.Amount.ToString("N0") @currency)</span>
+                    </button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-4 bg-slate-50 rounded-2xl border border-slate-200">
+                <span class="text-xs font-black text-slate-700">@Loc["ExtraCostAlreadyResponded"]: (@Model.Status)</span>
+            </div>
+        }
+    </div>
+</div>

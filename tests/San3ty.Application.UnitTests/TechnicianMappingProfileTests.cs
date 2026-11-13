@@ -1,4 +1,4 @@
-using AutoMapper;
+﻿using AutoMapper;
 using San3ty.Application.Mapping;
 using San3ty.Application.ViewModels.Technician;
 using San3ty.Domain.Entities.Models;
@@ -43,7 +43,7 @@ public class TechnicianMappingProfileTests
         };
 
         // Act
-        var vm = _mapper.Map<TechnicianDashboardVm>(technician);
+        var vm = _mapper.Map<TechnicianDashboardViewModel>(technician);
 
         // Assert
         Assert.Equal(42, vm.TechnicianId);
@@ -75,7 +75,7 @@ public class TechnicianMappingProfileTests
         };
 
         // User submitted ViewModel with updated basic fields
-        var profileVm = new TechnicianProfileVm
+        var profileVm = new TechnicianProfileViewModel
         {
             Id = 999, // Attempt to tamper ID
             FullName = "الاسم المحدث الجديد",
@@ -117,7 +117,7 @@ public class TechnicianMappingProfileTests
             ProfilePhotoUrl = "https://images.unsplash.com/existing-avatar.jpg"
         };
 
-        var model = new TechnicianProfileVm
+        var model = new TechnicianProfileViewModel
         {
             FullName = "فني معتمد معدل",
             ProfilePhotoUrl = "   " // Omitted or whitespace
@@ -134,7 +134,7 @@ public class TechnicianMappingProfileTests
     public void Map_CreateTechnicianVm_To_Technician_ShouldRespectDomainDefaults_And_HaveNoHardcodedCredentials()
     {
         // Arrange
-        var createVm = new CreateTechnicianVm
+        var createVm = new CreateTechnicianViewModel
         {
             FullName = "فني جديد",
             PhoneNumber = "01234567890",

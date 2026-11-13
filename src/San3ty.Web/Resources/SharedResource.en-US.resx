@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:element name="root" msdata:IsDataSet="true">
@@ -283,4 +283,245 @@
   <data name="Msg_ServiceFeeUpdated" xml:space="preserve"><value>Standard inspection fee updated successfully for this service.</value></data>
   <data name="Msg_ServiceCreated" xml:space="preserve"><value>New service trade created successfully.</value></data>
   <data name="Msg_CommissionUpdated" xml:space="preserve"><value>Platform commission rate updated and effective immediately.</value></data>
+  <data name="CustomerPortal" xml:space="preserve"><value>Customer Portal</value></data>
+  <data name="CustomerDashboard" xml:space="preserve"><value>Customer Services Portal</value></data>
+  <data name="BrowseTechnicians" xml:space="preserve"><value>Find &amp; Browse Technicians</value></data>
+  <data name="CustomerBookings" xml:space="preserve"><value>My Bookings</value></data>
+  <data name="SmartAssistant" xml:space="preserve"><value>AI Smart Assistant</value></data>
+  <data name="CustomerProfile" xml:space="preserve"><value>My Profile &amp; Addresses</value></data>
+  <data name="DemoCustomer" xml:space="preserve"><value>Demo Customer:</value></data>
+  <data name="TechnicianPortal" xml:space="preserve"><value>Technician Portal</value></data>
+  <data name="GoToTechnicianPortal" xml:space="preserve"><value>Switch to Technician Portal</value></data>
+  <data name="GoToAdminPortal" xml:space="preserve"><value>Switch to Admin Central Portal</value></data>
+  <data name="AIAssistantAction" xml:space="preserve"><value>AI Smart Diagnostic</value></data>
+  <data name="MyBookingsShort" xml:space="preserve"><value>My Bookings</value></data>
+  <data name="MyAccountShort" xml:space="preserve"><value>My Account</value></data>
+  <data name="HomeNav" xml:space="preserve"><value>Home</value></data>
+  <data name="FindTechnicianNav" xml:space="preserve"><value>Find Technician</value></data>
+  <data name="MyBookingsNav" xml:space="preserve"><value>My Orders &amp; Bookings</value></data>
+  <data name="AIAssistantNav" xml:space="preserve"><value>Smart Assistant (AI)</value></data>
+  <data name="ProfileNav" xml:space="preserve"><value>Profile &amp; Addresses</value></data>
+  <data name="CustomerHomeTitle" xml:space="preserve"><value>San3ty | Trusted Home Maintenance Services</value></data>
+  <data name="HeroBadge" xml:space="preserve"><value>Egypt&apos;s #1 Certified Maintenance Platform with 7-Day Warranty</value></data>
+  <data name="HeroHeading" xml:space="preserve"><value>Top Skilled Technicians in Egypt,</value></data>
+  <data name="HeroHeadingSub" xml:space="preserve"><value>Just one click away from your doorstep</value></data>
+  <data name="HeroDesc" xml:space="preserve"><value>Verified technician background checks, transparent standard inspection fees, and a full 7-day warranty on all repairs and parts.</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>What issue or service are you looking for? (e.g. plumbing, AC repair, electrical...)</value></data>
+  <data name="SearchNowBtn" xml:space="preserve"><value>Search Now</value></data>
+  <data name="Feature_VerifiedTechs" xml:space="preserve"><value>Verified &amp; Screened Technicians</value></data>
+  <data name="Feature_Warranty7Days" xml:space="preserve"><value>Certified 7-Day Warranty</value></data>
+  <data name="Feature_FairPricing" xml:space="preserve"><value>Fair &amp; Upfront Pricing</value></data>
+  <data name="Feature_Support247" xml:space="preserve"><value>24/7 Support &amp; Admin Mediation</value></data>
+  <data name="AiBannerExclusive" xml:space="preserve"><value>Smart &amp; Exclusive Feature</value></data>
+  <data name="AiBannerHeading" xml:space="preserve"><value>Can&apos;t pinpoint the issue? Snap a photo and let AI do the rest!</value></data>
+  <data name="AiBannerDesc" xml:space="preserve"><value>Upload a photo of the breakdown or leak, and our AI will diagnose the problem and recommend matching specialists.</value></data>
+  <data name="TryAiBtn" xml:space="preserve"><value>Try Smart Assistant Now</value></data>
+  <data name="BrowseCategoriesTitle" xml:space="preserve"><value>Browse Services by Specialty</value></data>
+  <data name="BrowseCategoriesSub" xml:space="preserve"><value>Select a category to view verified technicians available near you</value></data>
+  <data name="ViewAllServices" xml:space="preserve"><value>View All Services</value></data>
+  <data name="AvailableTechsCount" xml:space="preserve"><value>technicians available now</value></data>
+  <data name="StartsFromFee" xml:space="preserve"><value>Starts from</value></data>
+  <data name="TopRatedTechsTitle" xml:space="preserve"><value>Top Rated Technicians This Week</value></data>
+  <data name="TopRatedTechsSub" xml:space="preserve"><value>Certified technicians rated by verified customers</value></data>
+  <data name="YearsExperience" xml:space="preserve"><value>years experience</value></data>
+  <data name="InspectionDepositFee" xml:space="preserve"><value>Standard Inspection Deposit:</value></data>
+  <data name="ViewProfileBtn" xml:space="preserve"><value>View Profile</value></data>
+  <data name="BookNowBtn" xml:space="preserve"><value>Book Now</value></data>
+  <data name="HowItWorksTag" xml:space="preserve"><value>Simple &amp; Guaranteed Steps</value></data>
+  <data name="HowItWorksTitle" xml:space="preserve"><value>How San3ty Works</value></data>
+  <data name="Step1Title" xml:space="preserve"><value>Choose Technician or Time</value></data>
+  <data name="Step1Desc" xml:space="preserve"><value>Find the right technician for your area and trade, or snap a photo for AI diagnostic.</value></data>
+  <data name="Step2Title" xml:space="preserve"><value>Pay Inspection Deposit</value></data>
+  <data name="Step2Desc" xml:space="preserve"><value>Pay the inspection deposit via card or digital wallet to confirm your slot.</value></data>
+  <data name="Step3Title" xml:space="preserve"><value>Inspection &amp; Repair</value></data>
+  <data name="Step3Desc" xml:space="preserve"><value>The technician arrives on time, inspects the fault, and quotes clearly. No extra work without your consent.</value></data>
+  <data name="Step4Title" xml:space="preserve"><value>7-Day Warranty &amp; Invoice</value></data>
+  <data name="Step4Desc" xml:space="preserve"><value>Pay the remaining balance and receive an official invoice backed by our 7-day guarantee.</value></data>
+  <data name="SearchDirectoryTitle" xml:space="preserve"><value>Certified Technicians Directory</value></data>
+  <data name="SearchDirectorySub" xml:space="preserve"><value>Browse available technicians by your district and trade with verified ratings</value></data>
+  <data name="MatchingTechsCount" xml:space="preserve"><value>technicians matching your search</value></data>
+  <data name="SearchKeywordLabel" xml:space="preserve"><value>Search Keyword</value></data>
+  <data name="SearchKeywordPlaceholder" xml:space="preserve"><value>Technician name or specialty...</value></data>
+  <data name="SpecialtyLabel" xml:space="preserve"><value>Specialty</value></data>
+  <data name="AllSpecialties" xml:space="preserve"><value>All Specialties</value></data>
+  <data name="MinRatingLabel" xml:space="preserve"><value>Minimum Rating</value></data>
+  <data name="AnyRating" xml:space="preserve"><value>Any Rating</value></data>
+  <data name="StarsAndAbove" xml:space="preserve"><value>stars &amp; above</value></data>
+  <data name="AvailableTodayOnly" xml:space="preserve"><value>Available Today Only</value></data>
+  <data name="FilterResultsBtn" xml:space="preserve"><value>Apply Filters</value></data>
+  <data name="ClearFiltersBtn" xml:space="preserve"><value>Reset Filters</value></data>
+  <data name="NoTechniciansFound" xml:space="preserve"><value>No technicians found matching your criteria</value></data>
+  <data name="NoTechniciansSub" xml:space="preserve"><value>Try changing the district or specialty to find available technicians</value></data>
+  <data name="TechProfileTitle" xml:space="preserve"><value>Technician Profile</value></data>
+  <data name="VerifiedBadge" xml:space="preserve"><value>Certified &amp; Security Screened</value></data>
+  <data name="JobsCompleted" xml:space="preserve"><value>completed jobs</value></data>
+  <data name="CustomerReviews" xml:space="preserve"><value>customer reviews</value></data>
+  <data name="CoverageAreas" xml:space="preserve"><value>Service Coverage Areas</value></data>
+  <data name="BioAndExperience" xml:space="preserve"><value>Bio &amp; Experience</value></data>
+  <data name="InspectionFeeNotice" xml:space="preserve"><value>Standard Inspection &amp; Diagnosis Fee:</value></data>
+  <data name="InspectionFeeDisclaimer" xml:space="preserve"><value>Deducted later from total final invoice upon agreeing on repair work.</value></data>
+  <data name="DirectBookPrompt" xml:space="preserve"><value>Book Home Visit</value></data>
+  <data name="BookAppointmentTitle" xml:space="preserve"><value>Book a Home Service Visit</value></data>
+  <data name="StepSelectDateTime" xml:space="preserve"><value>1. Select Appointment Date &amp; Slot</value></data>
+  <data name="StepAddress" xml:space="preserve"><value>2. Service Address &amp; Location</value></data>
+  <data name="StepProblemDetails" xml:space="preserve"><value>3. Fault Details &amp; Photos</value></data>
+  <data name="TimeSlot" xml:space="preserve"><value>Suitable Time Slot</value></data>
+  <data name="SelectGovernorate" xml:space="preserve"><value>Governorate</value></data>
+  <data name="SelectDistrict" xml:space="preserve"><value>District</value></data>
+  <data name="StreetAddress" xml:space="preserve"><value>Detailed Street Address, Building &amp; Flat</value></data>
+  <data name="ProblemPlaceholder" xml:space="preserve"><value>Describe symptoms (unusual noise, water leak, power outage...)</value></data>
+  <data name="UploadFaultPhoto" xml:space="preserve"><value>Attach Fault Photo (Optional)</value></data>
+  <data name="ProceedToCheckout" xml:space="preserve"><value>Proceed to Pay Deposit</value></data>
+  <data name="DepositGuaranteeNotice" xml:space="preserve"><value>Inspection deposit is 100% protected and deducted from final bill</value></data>
+  <data name="CheckoutTitle" xml:space="preserve"><value>Confirm Booking &amp; Pay Deposit</value></data>
+  <data name="BookingSummary" xml:space="preserve"><value>Booking Summary</value></data>
+  <data name="TechnicianName" xml:space="preserve"><value>Assigned Technician</value></data>
+  <data name="ScheduledTime" xml:space="preserve"><value>Scheduled Time</value></data>
+  <data name="DepositAmountDue" xml:space="preserve"><value>Required Inspection Deposit:</value></data>
+  <data name="PaymentMethod" xml:space="preserve"><value>Select Payment Method</value></data>
+  <data name="VodafoneCash" xml:space="preserve"><value>Vodafone Cash &amp; Mobile Wallets</value></data>
+  <data name="CreditDebitCard" xml:space="preserve"><value>Bank Card (Visa / Mastercard / Meeza)</value></data>
+  <data name="FawryPay" xml:space="preserve"><value>Fawry Cash Payment</value></data>
+  <data name="PayAndConfirmBtn" xml:space="preserve"><value>Confirm &amp; Pay Now</value></data>
+  <data name="PaymentSecureNotice" xml:space="preserve"><value>Payments are 100% encrypted and secured</value></data>
+  <data name="MyBookingsTitle" xml:space="preserve"><value>My Orders &amp; Bookings</value></data>
+  <data name="AllBookings" xml:space="preserve"><value>All Bookings</value></data>
+  <data name="ActiveBookings" xml:space="preserve"><value>Active Orders</value></data>
+  <data name="CompletedBookings" xml:space="preserve"><value>Completed</value></data>
+  <data name="CancelledBookings" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="BookingStatus" xml:space="preserve"><value>Order Status</value></data>
+  <data name="ViewDetailsBtn" xml:space="preserve"><value>View Details &amp; Track</value></data>
+  <data name="BookFirstService" xml:space="preserve"><value>Book your first home service now</value></data>
+  <data name="LiveTrackingTitle" xml:space="preserve"><value>Live Order Milestones</value></data>
+  <data name="StepPending" xml:space="preserve"><value>Order Received &amp; Deposit Confirmed</value></data>
+  <data name="StepConfirmed" xml:space="preserve"><value>Order Accepted &amp; Visit Confirmed by Technician</value></data>
+  <data name="StepOnTheWay" xml:space="preserve"><value>Technician is on the way</value></data>
+  <data name="StepInspection" xml:space="preserve"><value>Technician arrived &amp; inspection started</value></data>
+  <data name="StepInService" xml:space="preserve"><value>Repair work in progress</value></data>
+  <data name="StepCompleted" xml:space="preserve"><value>Work Completed &amp; Invoice Issued</value></data>
+  <data name="CancelBookingBtn" xml:space="preserve"><value>Cancel Booking</value></data>
+  <data name="ViewInvoiceBtn" xml:space="preserve"><value>View Invoice &amp; Warranty</value></data>
+  <data name="ExtraCostNotice" xml:space="preserve"><value>Pending extra cost request awaiting your approval</value></data>
+  <data name="ReviewExtraCostBtn" xml:space="preserve"><value>Review &amp; Approve Extra Cost</value></data>
+  <data name="FileComplaintBtn" xml:space="preserve"><value>File a Dispute/Complaint</value></data>
+  <data name="RateTechnicianBtn" xml:space="preserve"><value>Rate Technician</value></data>
+  <data name="CustomerInvoiceTitle" xml:space="preserve"><value>Official Service Invoice &amp; Warranty</value></data>
+  <data name="InvoiceNumber" xml:space="preserve"><value>Invoice #</value></data>
+  <data name="InvoiceDate" xml:space="preserve"><value>Issue Date</value></data>
+  <data name="ItemDescription" xml:space="preserve"><value>Item Description or Spare Part</value></data>
+  <data name="ItemAmount" xml:space="preserve"><value>Amount</value></data>
+  <data name="PaidDeposit" xml:space="preserve"><value>Paid Inspection Deposit</value></data>
+  <data name="TotalRemainingPaid" xml:space="preserve"><value>Remaining Balance Paid</value></data>
+  <data name="WarrantyStatusTitle" xml:space="preserve"><value>Certified Warranty Status</value></data>
+  <data name="WarrantyUntil" xml:space="preserve"><value>Valid until</value></data>
+  <data name="RequestWarrantyBtn" xml:space="preserve"><value>Request Warranty Service</value></data>
+  <data name="DownloadPdfInvoice" xml:space="preserve"><value>Download Invoice PDF</value></data>
+  <data name="ExtraCostTitle" xml:space="preserve"><value>Review Extra Cost Request</value></data>
+  <data name="ExtraCostReason" xml:space="preserve"><value>Reason for Extra Cost (Spare parts or discovered issues)</value></data>
+  <data name="ExtraCostAmount" xml:space="preserve"><value>Requested Extra Amount</value></data>
+  <data name="ApproveAndPayBtn" xml:space="preserve"><value>Approve &amp; Pay Amount</value></data>
+  <data name="RejectExtraCostBtn" xml:space="preserve"><value>Reject Extra Cost</value></data>
+  <data name="WarrantyRequestTitle" xml:space="preserve"><value>Request Warranty Repair</value></data>
+  <data name="WarrantyNotice" xml:space="preserve"><value>Warranty covers free re-inspection and repair for recurring issues within 7 days</value></data>
+  <data name="DescribeRecurringIssue" xml:space="preserve"><value>Describe recurring issue or current symptoms</value></data>
+  <data name="SubmitWarrantyBtn" xml:space="preserve"><value>Submit Warranty Request</value></data>
+  <data name="ComplaintTitle" xml:space="preserve"><value>File a Complaint or Dispute</value></data>
+  <data name="ComplaintSub" xml:space="preserve"><value>San3ty Quality Team intervenes immediately to resolve issues and protect your rights</value></data>
+  <data name="ComplaintReason" xml:space="preserve"><value>Complaint Subject</value></data>
+  <data name="ComplaintDetails" xml:space="preserve"><value>Complaint Details</value></data>
+  <data name="SubmitComplaintBtn" xml:space="preserve"><value>Submit Dispute to Administration</value></data>
+  <data name="RateBookingTitle" xml:space="preserve"><value>Rate Technician &amp; Service Quality</value></data>
+  <data name="RatingPrompt" xml:space="preserve"><value>How was your experience with the technician and repair quality?</value></data>
+  <data name="FeedbackComments" xml:space="preserve"><value>Additional Comments (Optional)</value></data>
+  <data name="SubmitRatingBtn" xml:space="preserve"><value>Submit Rating</value></data>
+  <data name="PersonalDetails" xml:space="preserve"><value>Personal Details</value></data>
+  <data name="CustomerFullName" xml:space="preserve"><value>Full Name</value></data>
+  <data name="PhoneNumber" xml:space="preserve"><value>Phone Number</value></data>
+  <data name="EmailAddress" xml:space="preserve"><value>Email Address</value></data>
+  <data name="SavedAddresses" xml:space="preserve"><value>Saved Addresses</value></data>
+  <data name="AddNewAddress" xml:space="preserve"><value>Add New Address</value></data>
+  <data name="SaveProfileBtn" xml:space="preserve"><value>Save Changes</value></data>
+  <data name="AssistantTitle" xml:space="preserve"><value>AI Smart Diagnostic Assistant</value></data>
+  <data name="AssistantSub" xml:space="preserve"><value>Ask or upload a photo, and our AI will diagnose the issue and guide you</value></data>
+  <data name="ChatPlaceholder" xml:space="preserve"><value>Type your issue here in detail...</value></data>
+  <data name="SendBtn" xml:space="preserve"><value>Send</value></data>
+  <data name="UploadPhotoBtn" xml:space="preserve"><value>Attach Photo</value></data>
+  <data name="UpcomingSlots" xml:space="preserve"><value>Upcoming Slots</value></data>
+  <data name="GeneralCoverage" xml:space="preserve"><value>General coverage for all districts</value></data>
+  <data name="QuantityLabel" xml:space="preserve"><value>Qty</value></data>
+  <data name="UnitPriceLabel" xml:space="preserve"><value>Unit Price</value></data>
+  <data name="ExtraCostPhotoLabel" xml:space="preserve"><value>Photo of damaged part / Purchase receipt:</value></data>
+  <data name="ExtraCostImageAlt" xml:space="preserve"><value>Extra cost photo</value></data>
+  <data name="TransparencyPolicyTitle" xml:space="preserve"><value>San3ty Transparency Policy (REQ-4.2):</value></data>
+  <data name="TransparencyPolicyDesc" xml:space="preserve"><value>The technician cannot impose extra costs or buy spare parts without your prior approval. If rejected, only the initial inspection fee applies.</value></data>
+  <data name="ConfirmRejectExtraCost" xml:space="preserve"><value>Are you sure you want to reject this extra cost?</value></data>
+  <data name="ConfirmApproveExtraCost" xml:space="preserve"><value>Confirm approval and payment of this extra cost?</value></data>
+  <data name="ExtraCostAlreadyResponded" xml:space="preserve"><value>This request has already been answered</value></data>
+  <data name="WarrantyRequestHeader" xml:space="preserve"><value>Free Inspection &amp; Repair Claim Under Warranty</value></data>
+  <data name="WarrantyBadge7Days" xml:space="preserve"><value>Certified 7-Day Warranty (REQ-5.6)</value></data>
+  <data name="WarrantyGuaranteeDesc" xml:space="preserve"><value>If the same fault recurs within 7 days, San3ty obligates the technician to return and fix it free of charge.</value></data>
+  <data name="CoveredItem" xml:space="preserve"><value>Covered Warranty Item</value></data>
+  <data name="AssignedTechnician" xml:space="preserve"><value>Assigned Technician</value></data>
+  <data name="RemainingWarrantyPeriod" xml:space="preserve"><value>Remaining Warranty Period</value></data>
+  <data name="DaysRemaining" xml:space="preserve"><value>days remaining</value></data>
+  <data name="RecurringIssueLabel" xml:space="preserve"><value>Detailed Description of the Recurring Issue</value></data>
+  <data name="RecurringIssuePlaceholder" xml:space="preserve"><value>Example: 2 days after the technician left, water leakage returned from the same valve...</value></data>
+  <data name="PhotoProofLabel" xml:space="preserve"><value>Current photo proof URL (Optional)</value></data>
+  <data name="PhotoProofPlaceholder" xml:space="preserve"><value>Photo link showing current issue...</value></data>
+  <data name="SubmitWarrantyClaimBtn" xml:space="preserve"><value>Confirm Warranty Claim Submission</value></data>
+  <data name="CustomerRightsProtectionBadge" xml:space="preserve"><value>Customer Rights Protection (REQ-6.1)</value></data>
+  <data name="FileComplaintHeader" xml:space="preserve"><value>File a Complaint or Dispute with San3ty Admin</value></data>
+  <data name="FileComplaintSubDesc" xml:space="preserve"><value>San3ty administration takes customer complaints seriously and intervenes immediately to protect your rights.</value></data>
+  <data name="BookingInfoLabel" xml:space="preserve"><value>Booking Information</value></data>
+  <data name="ComplaintAgainstTech" xml:space="preserve"><value>Technician Subject of Complaint</value></data>
+  <data name="ComplaintCategoryLabel" xml:space="preserve"><value>Complaint Category</value></data>
+  <data name="ComplaintTypeDelay" xml:space="preserve"><value>Unjustified delay and missed appointment</value></data>
+  <data name="ComplaintTypeOvercharge" xml:space="preserve"><value>Overcharging or unagreed extra costs</value></data>
+  <data name="ComplaintTypeBehavior" xml:space="preserve"><value>Misbehavior or improper conduct</value></data>
+  <data name="ComplaintTypePoorQuality" xml:space="preserve"><value>Poor repair quality or collateral damage</value></data>
+  <data name="ComplaintTypeNoShow" xml:space="preserve"><value>Technician did not show up (No-Show)</value></data>
+  <data name="ContactPhoneLabel" xml:space="preserve"><value>Contact Phone for Support &amp; Admin Team</value></data>
+  <data name="ComplaintDetailsLabel" xml:space="preserve"><value>Exact Details of What Happened</value></data>
+  <data name="ComplaintDetailsPlaceholder" xml:space="preserve"><value>Please describe the incident accurately to help our investigation team...</value></data>
+  <data name="ProofAttachmentsLabel" xml:space="preserve"><value>Links to Photos or Supporting Docs (Optional)</value></data>
+  <data name="ProofAttachmentsPlaceholder" xml:space="preserve"><value>Proof URLs...</value></data>
+  <data name="EscalateComplaintBtn" xml:space="preserve"><value>Escalate Complaint to Admin for Immediate Investigation</value></data>
+  <data name="RateExperienceHeader" xml:space="preserve"><value>How was your experience with {0}?</value></data>
+  <data name="RateExperienceSub" xml:space="preserve"><value>Your honest review helps the San3ty community and recognizes dedicated technicians.</value></data>
+  <data name="SelectOverallRating" xml:space="preserve"><value>Select Overall Rating:</value></data>
+  <data name="RateDetailedComment" xml:space="preserve"><value>Write your detailed feedback on work quality and speed (Optional)</value></data>
+  <data name="RateCommentPlaceholder" xml:space="preserve"><value>Example: Very respectful technician, punctual, repaired the fault accurately...</value></data>
+  <data name="SubmitRatingAndPublishBtn" xml:space="preserve"><value>Submit &amp; Publish Review</value></data>
+  <data name="ProfileHeaderDesc" xml:space="preserve"><value>Update personal details and manage saved addresses for quick booking</value></data>
+  <data name="PrimaryPhone" xml:space="preserve"><value>Primary Phone Number</value></data>
+  <data name="StreetAndBuilding" xml:space="preserve"><value>Street Details &amp; Building Number</value></data>
+  <data name="SavedAddressBook" xml:space="preserve"><value>Saved Address Book</value></data>
+  <data name="NoSavedAddresses" xml:space="preserve"><value>No additional addresses saved.</value></data>
+  <data name="DefaultBadge" xml:space="preserve"><value>Default</value></data>
+  <data name="ConfirmDeleteAddress" xml:space="preserve"><value>Delete this address?</value></data>
+  <data name="AddressTitlePlaceholder" xml:space="preserve"><value>Address title (Home, Work, etc.)</value></data>
+  <data name="DistrictPlaceholder" xml:space="preserve"><value>District...</value></data>
+  <data name="StreetDetailsPlaceholder" xml:space="preserve"><value>Street &amp; building number...</value></data>
+  <data name="AddToAddressBookBtn" xml:space="preserve"><value>Add to Address Book</value></data>
+  <data name="AiComputerVisionBadge" xml:space="preserve"><value>Computer Vision AI Diagnostic</value></data>
+  <data name="AssistantBannerTitle" xml:space="preserve"><value>Smart Assistant for Home Maintenance Diagnosis</value></data>
+  <data name="AssistantBannerDesc" xml:space="preserve"><value>Unsure about the issue or which specialist you need? Upload a photo and let AI analyze it, determine the specialty, estimate the cost, and provide urgent safety tips.</value></data>
+  <data name="InspectionDataTitle" xml:space="preserve"><value>Diagnostic &amp; Inspection Data</value></data>
+  <data name="ImageUrlOrSampleLabel" xml:space="preserve"><value>Issue photo URL or choose a common sample:</value></data>
+  <data name="ImageUrlPlaceholder" xml:space="preserve"><value>Photo link of the issue...</value></data>
+  <data name="QuickSamples" xml:space="preserve"><value>Quick test cases:</value></data>
+  <data name="SampleLeak" xml:space="preserve"><value>💧 Bathroom water leak</value></data>
+  <data name="SampleBreaker" xml:space="preserve"><value>⚡ Electrical breaker short circuit</value></data>
+  <data name="SampleAc" xml:space="preserve"><value>❄️ AC cooling issue</value></data>
+  <data name="DescWhatYouSeeLabel" xml:space="preserve"><value>Describe what you see or hear (sounds, smells, leaks):</value></data>
+  <data name="DescWhatYouSeePlaceholder" xml:space="preserve"><value>Describe the problem briefly...</value></data>
+  <data name="StartDiagnosisBtn" xml:space="preserve"><value>Start Smart AI Diagnosis Immediately</value></data>
+  <data name="SmartDiagnosisResult" xml:space="preserve"><value>Smart Diagnostic Result</value></data>
+  <data name="DiagnosisAccuracy" xml:space="preserve"><value>Diagnostic Accuracy: 96%</value></data>
+  <data name="AiAnalysisTitle" xml:space="preserve"><value>AI Analysis of the Problem:</value></data>
+  <data name="RecommendedSpecialty" xml:space="preserve"><value>Recommended Technical Specialty:</value></data>
+  <data name="ExpectedCostEstimate" xml:space="preserve"><value>Estimated Cost (Labor + Parts):</value></data>
+  <data name="UrgentSafetyTips" xml:space="preserve"><value>Urgent safety precautions before technician arrives:</value></data>
+  <data name="ReadyToBookPrompt" xml:space="preserve"><value>Ready to book a specialist for this issue?</value></data>
+  <data name="BrowseTechsForSpecialty" xml:space="preserve"><value>Browse available technicians for</value></data>
 </root>

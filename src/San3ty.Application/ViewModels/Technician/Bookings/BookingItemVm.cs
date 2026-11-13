@@ -1,8 +1,8 @@
-using San3ty.Domain.Enums;
+﻿using San3ty.Domain.Enums;
 
 namespace San3ty.Application.ViewModels.Technician;
 
-public class BookingItemVm
+public class BookingItemViewModel
 {
     public int Id { get; set; }
     public string OrderNumber { get; set; } = string.Empty;

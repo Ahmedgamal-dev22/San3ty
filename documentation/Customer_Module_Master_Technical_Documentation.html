@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>الدليل التقني المرجعي الشامل لموديول العميل - منصة صنعتي (San3ty)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600;700&display=swap');
+
+  @page {
+    size: A4;
+    margin: 16mm 14mm 16mm 14mm;
+    @bottom-center {
+      content: "صفحة " counter(page) " من " counter(pages);
+      font-family: 'Cairo', sans-serif;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+    @bottom-left {
+      content: "منصة صنعتي (San3ty) — الدليل التقني المرجعي لموديول العميل";
+      font-family: 'Cairo', sans-serif;
+      font-size: 8pt;
+      color: #94a3b8;
+    }
+    @bottom-right {
+      content: "DEPI 2026 — .NET 8 MVC Clean Architecture";
+      font-family: 'Fira Code', monospace;
+      font-size: 7.5pt;
+      color: #94a3b8;
+    }
+  }
+
+  body {
+    font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    font-size: 9pt;
+    line-height: 1.6;
+    color: #0f172a;
+    background-color: #ffffff;
+    margin: 0;
+    padding: 0;
+    direction: rtl;
+  }
+
+  .cover-page {
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 250mm;
+    padding: 20mm 15mm;
+    box-sizing: border-box;
+    border: 3px solid #065f46;
+    border-radius: 12px;
+    background: radial-gradient(circle at 10% 20%, #f0fdf4 0%, #ffffff 100%);
+  }
+
+  .cover-header {
+    text-align: center;
+  }
+
+  .cover-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    background: #059669;
+    color: #ffffff;
+    font-size: 9pt;
+    font-weight: 800;
+    border-radius: 9999px;
+    letter-spacing: 0.5px;
+    margin-bottom: 15px;
+  }
+
+  .cover-title {
+    font-size: 26pt;
+    font-weight: 900;
+    color: #064e3b;
+    line-height: 1.25;
+    margin: 0 0 10px 0;
+  }
+
+  .cover-subtitle {
+    font-size: 13pt;
+    font-weight: 700;
+    color: #0f766e;
+    margin: 0 0 20px 0;
+  }
+
+  .cover-meta {
+    background: #ffffff;
+    border: 1px solid #a7f3d0;
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin: 25px auto;
+    max-width: 480px;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.08);
+  }
+
+  .cover-meta-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 8.5pt;
+    border-bottom: 1px dashed #e2e8f0;
+  }
+  .cover-meta-item:last-child { border-bottom: none; }
+  .cover-meta-label { color: #64748b; font-weight: 600; }
+  .cover-meta-value { color: #064e3b; font-weight: 800; font-family: 'Fira Code', 'Cairo', monospace; }
+
+  .toc-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 25px;
+    page-break-after: always;
+  }
+  .toc-title {
+    font-size: 14pt;
+    font-weight: 900;
+    color: #064e3b;
+    margin-top: 0;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #059669;
+    padding-bottom: 6px;
+  }
+  .toc-list { list-style: none; padding: 0; margin: 0; }
+  .toc-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    font-size: 8.5pt;
+    border-bottom: 1px dotted #e2e8f0;
+  }
+  .toc-item a { text-decoration: none; color: #1e293b; font-weight: 700; }
+  .toc-item .dots { flex-grow: 1; border-bottom: 1px dotted #94a3b8; margin: 0 8px; height: 12px; }
+
+  h1, h2, h3, h4 { color: #064e3b; font-weight: 800; }
+  h1 { font-size: 16pt; border-bottom: 2px solid #059669; padding-bottom: 6px; margin-top: 24px; page-break-after: avoid; }
+  h2 { font-size: 12.5pt; color: #047857; margin-top: 18px; margin-bottom: 8px; page-break-after: avoid; }
+  h3 { font-size: 10.5pt; color: #0f766e; margin-top: 14px; margin-bottom: 6px; page-break-after: avoid; }
+
+  p { margin: 0 0 10px 0; text-align: justify; }
+
+  code, pre { font-family: 'Fira Code', monospace; }
+  code {
+    background-color: #f1f5f9;
+    color: #047857;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 8pt;
+    border: 1px solid #e2e8f0;
+    direction: ltr;
+    display: inline-block;
+  }
+  pre {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 7.5pt;
+    line-height: 1.45;
+    overflow-x: auto;
+    direction: ltr;
+    text-align: left;
+    margin: 8px 0 14px 0;
+    border: 1px solid #334155;
+    page-break-inside: avoid;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 18px 0;
+    font-size: 8pt;
+    page-break-inside: avoid;
+  }
+  th, td {
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    text-align: right;
+  }
+  th {
+    background-color: #f0fdf4;
+    color: #064e3b;
+    font-weight: 800;
+  }
+  tr:nth-child(even) td { background-color: #f8fafc; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    font-size: 7pt;
+    font-weight: 800;
+  }
+  .badge-emerald { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+  .badge-blue { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+  .badge-amber { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .badge-purple { background: #f3e8ff; color: #6b21a8; border: 1px solid #e9d5ff; }
+
+  .callout {
+    border-right: 4px solid #059669;
+    background-color: #f0fdf4;
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    margin: 12px 0;
+    font-size: 8.5pt;
+    page-break-inside: avoid;
+  }
+  .callout-title { font-weight: 800; color: #064e3b; margin-bottom: 4px; }
+
+  .page-break { page-break-after: always; }
+</style>
+</head>
+<body>
+
+<!-- ========================================================================= -->
+<!-- COVER PAGE -->
+<!-- ========================================================================= -->
+<div class="cover-page">
+  <div class="cover-header">
+    <div class="cover-badge">وثيقة هندسية مرجعية شاملة • Clean Architecture</div>
+    <div class="cover-title">منصة صنعتي (San3ty)</div>
+    <div class="cover-subtitle">الدليل التقني المرجعي الكامل لموديول العميل (Customer Module)</div>
+    <p style="text-align: center; color: #475569; font-size: 9pt; max-width: 500px; margin: 0 auto;">
+      توثيق معماري وتنفيذي شامل لجميع صفحات، خدمات، فئات، تدفقات الحجز، بوابات الدفع، الفواتير، ونظام الضمان المعتمد 7 أيام في موديول العميل.
+    </p>
+  </div>
+
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <span class="cover-meta-label">المشروع (Project):</span>
+      <span class="cover-meta-value">San3ty (صنعتي) Platform</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="cover-meta-label">المبادرة الأكاديمية:</span>
+      <span class="cover-meta-value">DEPI 2026 - .NET Core Specialization</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="cover-meta-label">بيئة العمل واللغة:</span>
+      <span class="cover-meta-value">ASP.NET Core 8.0 MVC / C# 12</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="cover-meta-label">المعمارية المعتمدة:</span>
+      <span class="cover-meta-value">4-Layer Clean Architecture + SOLID</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="cover-meta-label">طبقة البيانات:</span>
+      <span class="cover-meta-value">EF Core 8.0 (SQL Server) + AutoMapper</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="cover-meta-label">موديول التوثيق:</span>
+      <span class="cover-meta-value">Customer Portal (Marketplace & Booking)</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="cover-meta-label">تاريخ الإصدار:</span>
+      <span class="cover-meta-value">نوفمبر 2026</span>
+    </div>
+  </div>
+
+  <div style="text-align: center; font-size: 7.5pt; color: #94a3b8; font-family: 'Fira Code', monospace;">
+    San3ty.Domain • San3ty.Application • San3ty.Infrastructure • San3ty.Web
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- TABLE OF CONTENTS -->
+<!-- ========================================================================= -->
+<div class="toc-box">
+  <div class="toc-title">فهرس محتويات الدليل التقني لموديول العميل</div>
+  <ul class="toc-list">
+    <li class="toc-item"><span>1. المقدمة والمعمارية العامة لموديول العميل</span><span class="dots"></span><span>03</span></li>
+    <li class="toc-item"><span>2. آلية التبديل بين الأدوار في الهيدر (Admin / Technician / Customer Switcher)</span><span class="dots"></span><span>04</span></li>
+    <li class="toc-item"><span>3. التوثيق الشامل لصفحات وواجهات العميل (14 صفحة ومكون تفاعلي)</span><span class="dots"></span><span>05</span></li>
+    <li class="toc-item"><span>&nbsp;&nbsp;&nbsp;&nbsp;3.1 الصفحة الرئيسية ودليل الخدمات (Index)</span><span class="dots"></span><span>05</span></li>
+    <li class="toc-item"><span>&nbsp;&nbsp;&nbsp;&nbsp;3.2 دليل وبحث الفنيين مع الفلاتر المتعددة (Search)</span><span class="dots"></span><span>06</span></li>
+    <li class="toc-item"><span>&nbsp;&nbsp;&nbsp;&nbsp;3.3 الملف المهني العام للفني وتقييمات العملاء (TechnicianProfile)</span><span class="dots"></span><span>07</span></li>
+    <li class="toc-item"><span>&nbsp;&nbsp;&nbsp;&nbsp;3.4 نموذج طلب حجز موعد كشف وصيانة (Book - Step 1)</span><span class="dots"></span><span>08</span></li>
+    <li class="toc-item"><span>&nbsp;&nbsp;&nbsp;&nbsp;3.5 سداد عربون الكشف ومؤقت الحجز المؤقت Soft Lock (Checkout - Step 2)</span><span class="dots"></span><span>09</span></li>
+    <li class="toc-item"><span>&nbsp;&nbsp;&nbsp;&nbsp;3.6 شاشة المتابعة الحية ومراحل الطلب الخمس (BookingDetails)</span><span class="dots"></span><span>10</span></li>
+    <li class="toc-item"><span>&nbsp;&nbsp;&nbsp;&nbsp;3.7 مراجعة واعتماد التكلفة الإضافية لقطع الغيار (ExtraCost)</span><span class="dots"></span><span>11</span></li>
+    <li class="toc-item"><span>&nbsp;&nbsp;&nbsp;&nbsp;3.8 الفاتورة الرسمية وتسوية المتبقي وتفعيل الضمان (Invoice)</span><span class="dots"></span><span>12</span></li>
+    <li class="toc-item"><span>&nbsp;&nbsp;&nbsp;&nbsp;3.9 تقييم خدمة الصيانة بعد الاكتمال (RateBooking)</span><span class="dots"></span><span>13</span></li>
+    <li class="toc-item"><span>&nbsp;&nbsp;&nbsp;&nbsp;3.10 طلب تفعيل المعاينة المجانية بموجب الضمان (WarrantyRequest)</span><span class="dots"></span><span>14</span></li>
+    <li class="toc-item"><span>&nbsp;&nbsp;&nbsp;&nbsp;3.11 تصعيد الشكاوى والنزاعات لإدارة المنصة (FileComplaint)</span><span class="dots"></span><span>15</span></li>
+    <li class="toc-item"><span>&nbsp;&nbsp;&nbsp;&nbsp;3.12 أرشيف الحجوزات والطلبات وسجل الخدمات (MyBookings)</span><span class="dots"></span><span>16</span></li>
+    <li class="toc-item"><span>&nbsp;&nbsp;&nbsp;&nbsp;3.13 الملف الشخصي ودفتر العناوين المحفوظة (Profile)</span><span class="dots"></span><span>17</span></li>
+    <li class="toc-item"><span>&nbsp;&nbsp;&nbsp;&nbsp;3.14 المساعد الذكي لتشخيص الأعطال بالذكاء الاصطناعي (Assistant)</span><span class="dots"></span><span>18</span></li>
+    <li class="toc-item"><span>4. توثيق طبقة العرض والتحكم (Web & Controller Layer)</span><span class="dots"></span><span>19</span></li>
+    <li class="toc-item"><span>5. توثيق طبقة التطبيق والواجهات المنفصلة (Application Layer & ISP)</span><span class="dots"></span><span>21</span></li>
+    <li class="toc-item"><span>6. توثيق طبقة البنية التحتية ومنطق الأعمال (Infrastructure & CustomerService)</span><span class="dots"></span><span>24</span></li>
+    <li class="toc-item"><span>7. توثيق قواعد الأعمال الصارمة (REQ-4.1, REQ-4.2, REQ-5.5, REQ-5.6, REQ-6.1)</span><span class="dots"></span><span>27</span></li>
+    <li class="toc-item"><span>8. مصفوفة النماذج والتحويلات المعتمدة (ViewModels & AutoMapper)</span><span class="dots"></span><span>29</span></li>
+  </ul>
+</div>
+
+<!-- ========================================================================= -->
+<!-- SECTION 1 -->
+<!-- ========================================================================= -->
+<h1>1. المقدمة والمعمارية العامة لموديول العميل</h1>
+<p>
+يمثل موديول العميل (Customer Module) الواجهة التجارية والسوق الإلكتروني (Marketplace) لمنصة <strong>صنعتي (San3ty)</strong>، حيث يتيح للعملاء في محافظات مصر البحث عن الفنيين المعتمدين والمفحوصين أمنياً، حجز مواعيد الكشف المنزلي، سداد عربون الكشف المحمي إلكترونياً، متابعة مراحل الخدمة خطوة بخطوة، اعتماد مصاريف قطع الغيار الإضافية، تسوية الفواتير، الاستفادة من ضمان الـ 7 أيام المجاني، وتشخيص الأعطال بالذكاء الاصطناعي والرؤية الحاسوبية.
+</p>
+
+<div class="callout">
+  <div class="callout-title">الالتزام الصارم بمعمارية Clean Architecture ومبادئ SOLID:</div>
+  تم بناء موديول العميل دون أي تعديل أو مساس بالمعمارية القائمة، مع الالتزام الصارم بمبدأ فصل الواجهات (Interface Segregation Principle - ISP) عبر 6 واجهات تخصصية، واعتماد المتحكمات النحيفة (Thin Controllers) حيث تقتصر مسؤولية <code>CustomerController</code> على استقبال الطلبات والتحقق من صحتها وتفويض منطق الأعمال بالكامل للخدمات، مع حظر استعلامات قواعد البيانات المباشرة واستخدام <code>AsNoTracking()</code> لجميع استعلامات القراءة لضمان أعلى أداء.
+</div>
+
+<!-- ========================================================================= -->
+<!-- SECTION 2 -->
+<!-- ========================================================================= -->
+<h1>2. آلية التبديل بين الأدوار في الهيدر (Unified Role Switcher)</h1>
+<p>
+تنفيذاً لتوجيهات المستخدم الصريحة، تم توحيد ودعم التبديل السلس بين الأدوار الثلاثة في أعلى التطبيق (Header Navigation) دون أي كسر للبوابات السابقة:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>الدور / البوابة</th>
+      <th>الرابط / المسار</th>
+      <th>المسؤولية وطريقة العمل</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge badge-emerald">👤 بوابة العميل (Customer)</span></td>
+      <td><code>/Customer/Index</code></td>
+      <td>سوق الخدمات، حجز الفنيين، سداد العربون، الفواتير، الضمان والمساعد الذكي، مع محدد للتبديل بين 3 عملاء تجريبيين (كريم، سارة، عمر) عبر Cookie.</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-amber">🔧 بوابة الصنايعي (Technician)</span></td>
+      <td><code>/Technician/Dashboard</code></td>
+      <td>استقبال طلبات الحجز، إدارة جدول المواعيد، رفع الفواتير، طلب مصاريف إضافية، وسحب الأرباح من المحفظة.</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-purple">👑 بوابة الأدمن (Admin Portal)</span></td>
+      <td><code>/Admin/Dashboard</code></td>
+      <td>اللوحة المركزية، فحص الفنيين، فض الشكاوى والنزاعات، تدقيق السحوبات المالية، وإدارة الكتالوج وتسعير الكشوفات الموحدة.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ========================================================================= -->
+<!-- SECTION 3 -->
+<!-- ========================================================================= -->
+<div class="page-break"></div>
+<h1>3. التوثيق الشامل لصفحات وواجهات العميل (14 صفحة ومكون)</h1>
+
+<h2>3.1 الصفحة الرئيسية وسوق الخدمات (Index)</h2>
+<p>
+<strong>المسار:</strong> <code>/Customer/Index</code> | <strong>النموذج:</strong> <code>CustomerHomeVm</code> | <strong>ملف العرض:</strong> <code>Views/Customer/Index.cshtml</code>
+</p>
+<p>
+<strong>المكونات والوظائف:</strong>
+</p>
+<ul>
+  <li><strong>البنر الترويجي للبحث (Hero Search):</strong> شريط بحث ذكي يتيح البحث الفوري باسم الحرفة أو الخدمة أو المشكلة، وينقل العميل مباشرة لصفحة البحث المفلترة.</li>
+  <li><strong>شارات الثقة والضمان:</strong> إبراز معايير الأمان المعتمدة في صنعتي (فحص أمني جنائي، ضمان 7 أيام معتمد، تسعير عادل بدون مفاجآت، دعم فني 24/7).</li>
+  <li><strong>بنر المساعد الذكي (AI Teaser):</strong> مدخل ترويجي بارز يدعو العميل لتجربة تشخيص العطل بالصور عبر الذكاء الاصطناعي مع توجيه مباشر لـ <code>Assistant</code>.</li>
+  <li><strong>شبكة التخصصات والخدمات (Categories Grid):</strong> بطاقات تفاعلية لتخصصات السباكة، الكهرباء، التكييف، النجارة، النقاشة، مع عرض عدد الفنيين المتاحين وسعر الكشف المبدئي لكل حرفة.</li>
+  <li><strong>أعلى الفنيين تقييماً (Top Rated Technicians):</strong> بطاقات لأبرز الفنيين المعتمدين الحاصلين على أعلى تقييمات، مع شارة التوثيق، سنوات الخبرة، وعربون الكشف، وزر الحجز المباشر.</li>
+  <li><strong>كيف تعمل صنعتي (How It Works):</strong> شرح في 4 خطوات مبسطة للعميل: (1) اختر الفني، (2) ادفع عربون الكشف، (3) الكشف والإصلاح، (4) سداد الفاتورة وضمان 7 أيام.</li>
+</ul>
+
+<h2>3.2 دليل وبحث الفنيين مع الفلاتر المتعددة (Search)</h2>
+<p>
+<strong>المسار:</strong> <code>/Customer/Search</code> | <strong>النموذج:</strong> <code>TechnicianSearchFilterVm</code> | <strong>ملف العرض:</strong> <code>Views/Customer/Search.cshtml</code>
+</p>
+<p>
+<strong>المكونات والوظائف:</strong>
+</p>
+<ul>
+  <li><strong>شريط الفلترة المتقدم:</strong> تصفية حسب كلمة البحث، التخصص المهني، الحد الأدنى للتقييم بالنجوم (3.5+، 4.0+، 4.5+)، ومحدد "متاح لخدمة عاجلة اليوم فقط".</li>
+  <li><strong>بطاقات نتائج الفنيين (Technician Cards):</strong> عرض الصورة الشخصية، الاسم، التخصص، سنوات الخبرة، متوسط التقييم وعدد التقييمات، شارات التوثيق الأمني، مناطق التغطية، وقيمة عربون الكشف المعتمد.</li>
+  <li><strong>حالة عدم العثور على نتائج:</strong> شاشة توجيهية جذابة في حال عدم مطابقة أي فني للفلاتر مع زر سريع لإعادة ضبط معايير البحث.</li>
+</ul>
+
+<h2>3.3 الملف المهني العام للفني (TechnicianProfile)</h2>
+<p>
+<strong>المسار:</strong> <code>/Customer/TechnicianProfile?id={id}</code> | <strong>النموذج:</strong> <code>CustomerPublicTechProfileVm</code> | <strong>ملف العرض:</strong> <code>Views/Customer/TechnicianProfile.cshtml</code>
+</p>
+<p>
+<strong>المكونات والوظائف:</strong>
+</p>
+<ul>
+  <li><strong>الهيدر التعريفي للفني:</strong> صورة الملف الشخصي، شارة الاعتماد الأمني الرسمية، سنوات الخبرة، والنبذة المهنية.</li>
+  <li><strong>بطاقة الحجز الثابتة (Booking Card):</strong> إبراز قيمة عربون الكشف بوضوح، مع التأكيد على خصمه بالكامل من الفاتورة النهائية، وزر الانتقال المباشر لنموذج الحجز.</li>
+  <li><strong>مناطق التغطية والخدمة:</strong> قائمة الأحياء والمناطق التي يقدم الفني خدماته فيها.</li>
+  <li><strong>معرض الأعمال السابقة (Portfolio):</strong> صور حية لأعمال وإصلاحات سابقة أنجزها الفني بنجاح.</li>
+  <li><strong>آراء وتقييمات العملاء الموثقة:</strong> مراجعات حقيقية لعملاء سبق لهم التعامل مع الفني مع تقييم النجوم وتاريخ الخدمة.</li>
+  <li><strong>تنبيه سياسة الإلغاء (REQ-4.1):</strong> إيضاح حق العميل في الإلغاء المجاني واسترداد العربون قبل موعد الزيارة بساعتين على الأقل.</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>3.4 نموذج طلب حجز موعد كشف وصيانة (Book - Step 1)</h2>
+<p>
+<strong>المسار:</strong> <code>/Customer/Book?technicianId={id}</code> | <strong>النموذج:</strong> <code>CreateBookingVm</code> | <strong>ملف العرض:</strong> <code>Views/Customer/Book.cshtml</code>
+</p>
+<p>
+<strong>المكونات والوظائف:</strong>
+</p>
+<ul>
+  <li><strong>محدد الخطوات (Step Indicator):</strong> مؤشر الخطوة 1 من 2 لبيانات الطلب والموعد.</li>
+  <li><strong>ملخص الفني والتكلفة:</strong> بطاقة مختصرة توضح اسم الفني، التخصص، وقيمة العربون المطلوب سداده.</li>
+  <li><strong>بيانات عنوان الزيارة:</strong> اختيار المحافظة، الحي / المنطقة، وتفاصيل العنوان الدقيقة (رقم العمارة والدور والشقة).</li>
+  <li><strong>وصف العطل والصور:</strong> حقل نصي تفصيلي لشرح المشكلة مع إمكانية إرفاق رابط صورة توضيحية.</li>
+  <li><strong>محدد المواعيد المتاحة (Slot Picker):</strong> قائمة بالمواعيد والفترات المتاحة في جدول الفني لاختيار الأنسب منها مباشرة عبر Radio Buttons.</li>
+  <li><strong>التنبيه الأمني للحجز المؤقت:</strong> تنبيه العميل بأن الموعد سيُحجز مؤقتاً لمدة 10 دقائق (Soft Lock) في الخطوة التالية لسداد العربون.</li>
+</ul>
+
+<h2>3.5 سداد عربون الكشف والـ Soft Lock (Checkout - Step 2)</h2>
+<p>
+<strong>المسار:</strong> <code>/Customer/Checkout?bookingId={id}</code> | <strong>النموذج:</strong> <code>BookingCheckoutVm</code> | <strong>ملف العرض:</strong> <code>Views/Customer/Checkout.cshtml</code>
+</p>
+<p>
+<strong>المكونات والوظائف:</strong>
+</p>
+<ul>
+  <li><strong>عداد التنازلي التفاعلي (10-Minute Countdown Timer):</strong> عداد حي بالثواني والدقائق ينفذ قاعدة (REQ-4.1) لحجز الفترة مؤقتاً ومنع حجزها من عميل آخر أثناء الدفع.</li>
+  <li><strong>تفاصيل الطلب والعربون:</strong> رقم الطلب، الفني، التخصص، موعد الزيارة، ومبلغ العربون (150 ج.م) مع إيضاح خصمه من الفاتورة النهائية.</li>
+  <li><strong>خيارات الدفع الإلكتروني المعتمدة:</strong>
+    <ul>
+      <li>البطاقة البنكية (فيزا / ماستركارد / ميزة) مشفرة 100%.</li>
+      <li>المحافظ الإلكترونية (فودافون كاش، اتصالات كاش، أورنج كاش، وي باي).</li>
+      <li>فوري باي (Fawry Pay) بكود دفع فوري.</li>
+    </ul>
+  </li>
+  <li><strong>زر التأكيد والسداد:</strong> ينفذ طلب POST محمي بـ CSRF Token ويحول حالة الحجز إلى مؤكد ويشعر الفني.</li>
+</ul>
+
+<h2>3.6 شاشة المتابعة الحية ومراحل الطلب (BookingDetails)</h2>
+<p>
+<strong>المسار:</strong> <code>/Customer/BookingDetails?id={id}</code> | <strong>النموذج:</strong> <code>BookingTrackingVm</code> | <strong>ملف العرض:</strong> <code>Views/Customer/BookingDetails.cshtml</code>
+</p>
+<p>
+<strong>المكونات والوظائف:</strong>
+</p>
+<ul>
+  <li><strong>مؤشر المراحل التفاعلي خماسي الخطوات (5-Step Stepper):</strong>
+    <ol>
+      <li>سداد العربون وتأكيد الحجز.</li>
+      <li>قبول الفني للموعد.</li>
+      <li>الفني في الطريق إليك (مع نبض مرئي Pulse).</li>
+      <li>جاري الكشف والإصلاح الميداني.</li>
+      <li>اكتمال الخدمة وبدء سريان الضمان.</li>
+    </ol>
+  </li>
+  <li><strong>تنبيه المصاريف الإضافية المعلقة:</strong> بنر تحذيري يظهر تلقائياً فور طلب الفني لأي قطع غيار مع زر لمراجعتها واعتمادها.</li>
+  <li><strong>تنبيه صدور الفاتورة النهائية:</strong> إشعار فوري عند صدور الفاتورة لسداد المتبقي وتفعيل شهادة الضمان.</li>
+  <li><strong>بطاقة اتصال الفني:</strong> زر اتصال مباشر برقم هاتف الفني المعتمد.</li>
+  <li><strong>زر الإلغاء المجاني (REQ-4.1):</strong> يظهر فقط عندما يكون الإلغاء متاحاً ومطابقاً للائحة، ويعيد كامل العربون لمحفظة العميل فوراً.</li>
+  <li><strong>زر تقديم شكوى:</strong> رابط سريع لتصعيد أي ملاحظة أو نزاع لإدارة صنعتي.</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>3.7 مراجعة واعتماد التكلفة الإضافية (ExtraCost)</h2>
+<p>
+<strong>المسار:</strong> <code>/Customer/ExtraCost?bookingId={id}</code> | <strong>النموذج:</strong> <code>ReviewExtraCostVm</code> | <strong>ملف العرض:</strong> <code>Views/Customer/ExtraCost.cshtml</code>
+</p>
+<p>
+<strong>المكونات والوظائف:</strong>
+</p>
+<ul>
+  <li><strong>إبراز قيمة التكلفة الإضافية:</strong> بنر واضح بقيمة المبلغ المطلوب لقطع الغيار والمستلزمات.</li>
+  <li><strong>شرح ومبررات الفني:</strong> الملاحظات الفنية المكتوبة التي سجلها الفني لتبرير شراء القطعة.</li>
+  <li><strong>صورة إثبات القطعة أو الفاتورة:</strong> معاينة صورة القطعة التالفة أو فاتورة الشراء لضمان الشفافية.</li>
+  <li><strong>إقرار سياسة الشفافية (REQ-4.2):</strong> تذكير العميل بأنه لا يتم فرض أي مبلغ دون موافقته الصريحة.</li>
+  <li><strong>زري القرار:</strong>
+    <ul>
+      <li>زر "موافقة وسداد التكلفة الإضافية": يعتمد المبلغ ويسدده ويشعر الفني بمتابعة العمل.</li>
+      <li>زر "رفض التكلفة الإضافية": يرفض الشراء ويقصر العمل على الفحص الأساسي دون أي تكلفة إضافية.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>3.8 الفاتورة الرسمية وتسوية المتبقي وتفعيل الضمان (Invoice)</h2>
+<p>
+<strong>المسار:</strong> <code>/Customer/Invoice?bookingId={id}</code> | <strong>النموذج:</strong> <code>CustomerInvoiceVm</code> | <strong>ملف العرض:</strong> <code>Views/Customer/Invoice.cshtml</code>
+</p>
+<p>
+<strong>المكونات والوظائف:</strong>
+</p>
+<ul>
+  <li><strong>ترويسة الفاتورة الرسمية:</strong> شعار صنعتي، رقم الطلب، التاريخ، اسم الفني، وحالة الفاتورة (مطلوب السداد / مسددة بالكامل).</li>
+  <li><strong>جدول البنود التفصيلي (Line Items):</strong> تفنيد كل بند، تصنيفه (مصنعية / قطع غيار)، الكمية، سعر الوحدة، والإجمالي.</li>
+  <li><strong>حسابات التسوية وخصم العربون:</strong>
+    <ul>
+      <li>إجمالي قيمة الأعمال والقطع.</li>
+      <li>يخصم: عربون الكشف المسدد مسبقاً (-150 ج.م).</li>
+      <li>يخصم: تكلفة قطع الغيار المسددة أثناء الزيارة.</li>
+      <li>المتبقي النهائي المطلوب سداده بدقة.</li>
+    </ul>
+  </li>
+  <li><strong>ختم شهادة الضمان المعتمد (REQ-5.6):</strong> وثيقة ضمان 7 أيام شاملة تبدأ لحظياً فور اكتمال السداد.</li>
+  <li><strong>نموذج السداد الإلكتروني:</strong> اختيار البطاقة أو المحفظة أو فوري وسداد المتبقي بضغطة واحدة، وتوزيع عمولة المنصة (15%) وصافي الفني في المحافظ تلقائياً.</li>
+</ul>
+
+<h2>3.9 تقييم خدمة الصيانة (RateBooking)</h2>
+<p>
+<strong>المسار:</strong> <code>/Customer/RateBooking?bookingId={id}</code> | <strong>النموذج:</strong> <code>SubmitReviewVm</code> | <strong>ملف العرض:</strong> <code>Views/Customer/RateBooking.cshtml</code>
+</p>
+<p>
+<strong>المكونات والوظائف:</strong>
+</p>
+<ul>
+  <li><strong>محدد النجوم التفاعلي:</strong> تقييم من 1 إلى 5 نجوم يحدده العميل.</li>
+  <li><strong>صندوق الملاحظات التفصيلية:</strong> كتابة رأي العميل حول جودة الإصلاح، الالتزام بالمواعيد، ونظافة المكان.</li>
+  <li><strong>تحديث متوسط تقييم الفني تلقائياً:</strong> ينعكس التقييم لحظياً على الملف المهني للفني ونتائج البحث.</li>
+</ul>
+
+<h2>3.10 طلب تفعيل المعاينة المجانية بموجب الضمان (WarrantyRequest)</h2>
+<p>
+<strong>المسار:</strong> <code>/Customer/WarrantyRequest?invoiceItemId={id}</code> | <strong>النموذج:</strong> <code>SubmitWarrantyClaimVm</code> | <strong>ملف العرض:</strong> <code>Views/Customer/WarrantyRequest.cshtml</code>
+</p>
+<p>
+<strong>المكونات والوظائف:</strong>
+</p>
+<ul>
+  <li><strong>مؤشر صلاحية الضمان (REQ-5.6):</strong> يوضح البند المشمول بالضمان، وعدد الأيام المتبقية من الـ 7 أيام.</li>
+  <li><strong>شرح المشكلة المتكررة:</strong> حقل تفصيلي لوصف تكرار العطل بعد الإصلاح مع إمكانية إرفاق صورة للمشكلة الحالية.</li>
+  <li><strong>الإلزام الفوري:</strong> يُلزم النظام الفني بالزيارة والمعاينة المجانية وإعادة الإصلاح دون أي تكلفة إضافية.</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>3.11 تصعيد الشكاوى والنزاعات لإدارة المنصة (FileComplaint)</h2>
+<p>
+<strong>المسار:</strong> <code>/Customer/FileComplaint?bookingId={id}</code> | <strong>النموذج:</strong> <code>SubmitComplaintVm</code> | <strong>ملف العرض:</strong> <code>Views/Customer/FileComplaint.cshtml</code>
+</p>
+<p>
+<strong>المكونات والوظائف:</strong>
+</p>
+<ul>
+  <li><strong>تصنيف الشكوى المعتمد:</strong> (تأخير غير مبرر، مغالاة في الأسعار، سوء سلوك، جودة رديئة، عدم حضور الفني No-Show).</li>
+  <li><strong>رقم هاتف المتابعة وتفاصيل الواقعة:</strong> تسجيل رقم مباشر للتواصل من فريق فض المنازعات بالمنصة.</li>
+  <li><strong>التكامل مع موديول الأدمن:</strong> تظهر الشكوى فوراً في لوحة تحكم الإدارة (<code>Admin/Complaints</code>) لاتخاذ القرارات الإدارية والتعويضية.</li>
+</ul>
+
+<h2>3.12 أرشيف الحجوزات والطلبات (MyBookings)</h2>
+<p>
+<strong>المسار:</strong> <code>/Customer/MyBookings</code> | <strong>النموذج:</strong> <code>CustomerBookingsListVm</code> | <strong>ملف العرض:</strong> <code>Views/Customer/MyBookings.cshtml</code>
+</p>
+<p>
+<strong>المكونات والوظائف:</strong>
+</p>
+<ul>
+  <li><strong>تبويبات الفرز السريع:</strong> (الكل، الطلبات النشطة والقادمة، الطلبات المكتملة والخاضعة للضمان، الطلبات الملغاة).</li>
+  <li><strong>بطاقات الطلبات:</strong> رقم الطلب، الفني، التخصص، موعد الزيارة، شارة الحالة، وأزرار الإجراءات السريعة (متابعة، سداد الفاتورة، تقييم، أو طلب ضمان).</li>
+</ul>
+
+<h2>3.13 الملف الشخصي ودفتر العناوين المحفوظة (Profile)</h2>
+<p>
+<strong>المسار:</strong> <code>/Customer/Profile</code> | <strong>النموذج:</strong> <code>CustomerProfileVm</code> | <strong>ملف العرض:</strong> <code>Views/Customer/Profile.cshtml</code>
+</p>
+<p>
+<strong>المكونات والوظائف:</strong>
+</p>
+<ul>
+  <li><strong>البيانات الشخصية الأساسية:</strong> تعديل الاسم، رقم الهاتف، البريد الإلكتروني، المحافظة والحي الرئيسي.</li>
+  <li><strong>دفتر العناوين المحفوظة (Address Book):</strong> إدارة عناوين متعددة (المنزل، العمل، شقة الوالدة) مع إضافة وحذف العناوين لتسريع الحجز المستقبلي.</li>
+</ul>
+
+<h2>3.14 المساعد الذكي لتشخيص الأعطال بالذكاء الاصطناعي (Assistant)</h2>
+<p>
+<strong>المسار:</strong> <code>/Customer/Assistant</code> | <strong>النموذج:</strong> <code>AiDiagnosisVm</code> | <strong>ملف العرض:</strong> <code>Views/Customer/Assistant.cshtml</code>
+</p>
+<p>
+<strong>المكونات والوظائف:</strong>
+</p>
+<ul>
+  <li><strong>محاكي الرؤية الحاسوبية (Computer Vision AI):</strong> فحص صورة العطل مع دعم حالات تجريبية سريعة (تسريب مياه بالحمام، شورت سيركت بقاطع الكهرباء، عطل تبريد تكييف).</li>
+  <li><strong>تحليل وتشخيص العطل:</strong> عنوان دقيق للمشكلة مع شرح أسبابها المحتملة بنسبة دقة تصل إلى 96%.</li>
+  <li><strong>التخصص المقترح والتكلفة التقديرية:</strong> اقتراح الحرفة المناسبة وحساب النطاق التقديري لتكلفة الإصلاح وقطع الغيار بالجنيه المصري.</li>
+  <li><strong>نصائح الأمان العاجلة (Safety Tips):</strong> تعليمات وإجراءات طارئة لحماية المنزل والمستخدم فوراً لحين وصول الفني (مثل غلق المحبس العمومي أو فصل القاطع).</li>
+  <li><strong>التوجيه للحجز المباشر:</strong> زر مباشر للانتقال لدليل الفنيين المتخصصين في هذا العطل المكتشف.</li>
+</ul>
+
+<!-- ========================================================================= -->
+<!-- SECTION 4 -->
+<!-- ========================================================================= -->
+<div class="page-break"></div>
+<h1>4. توثيق طبقة العرض والتحكم (Web & Controller Layer)</h1>
+
+<h2>4.1 الفئة: <code>CustomerController</code></h2>
+<p>
+<strong>المسار:</strong> <code>src/San3ty.Web/Controllers/CustomerController.cs</code> | <strong>المساحة:</strong> <code>San3ty.Web.Controllers</code>
+</p>
+<p>
+تعتمد الفئة على <strong>Primary Constructor</strong> لحقن 6 واجهات تخصصية وفقاً لمبدأ ISP:
+</p>
+
+<pre><code>public class CustomerController(
+    ICustomerCatalogService catalogService,
+    ICustomerBookingService bookingService,
+    ICustomerInvoiceService invoiceService,
+    ICustomerSupportService supportService,
+    ICustomerProfileService profileService,
+    ICustomerMockService mockService,
+    IStringLocalizer&lt;SharedResource&gt; localizer) : Controller</code></pre>
+
+<h3>مصفوفة أكشنات المتحكم (Controller Actions Matrix):</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Action Method</th>
+      <th>HTTP</th>
+      <th>المدخلات (Parameters)</th>
+      <th>الوظيفة والمسؤولية</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Index()</code></td>
+      <td>GET</td>
+      <td>-</td>
+      <td>سوق الخدمات، الفنيين المميزين، وتصنيفات الحرف</td>
+    </tr>
+    <tr>
+      <td><code>Search(...)</code></td>
+      <td>GET</td>
+      <td><code>specialty, governorate, district, maxFee, minRating, availableToday, query</code></td>
+      <td>دليل الفنيين مع الفلاتر المتعددة</td>
+    </tr>
+    <tr>
+      <td><code>TechnicianProfile(int id)</code></td>
+      <td>GET</td>
+      <td><code>int id</code></td>
+      <td>عرض الملف المهني والتقييمات للفني</td>
+    </tr>
+    <tr>
+      <td><code>Book(int technicianId)</code></td>
+      <td>GET</td>
+      <td><code>int technicianId</code></td>
+      <td>تحضير وعرض نموذج الحجز والمواعيد</td>
+    </tr>
+    <tr>
+      <td><code>Book(CreateBookingVm input)</code></td>
+      <td>POST</td>
+      <td><code>CreateBookingVm input</code></td>
+      <td>تسجيل الحجز والتحويل لشاشة الدفع مع Soft Lock</td>
+    </tr>
+    <tr>
+      <td><code>Checkout(int bookingId)</code></td>
+      <td>GET</td>
+      <td><code>int bookingId</code></td>
+      <td>شاشة سداد العربون مع عداد الـ 10 دقائق</td>
+    </tr>
+    <tr>
+      <td><code>ConfirmDepositPayment(...)</code></td>
+      <td>POST</td>
+      <td><code>int bookingId, string paymentMethod</code></td>
+      <td>تأكيد سداد العربون بمحفظة الضمان وتثبيت الموعد</td>
+    </tr>
+    <tr>
+      <td><code>BookingDetails(int id)</code></td>
+      <td>GET</td>
+      <td><code>int id</code></td>
+      <td>شاشة المتابعة الحية، المراحل الخمس، والتواصل</td>
+    </tr>
+    <tr>
+      <td><code>CancelBooking(...)</code></td>
+      <td>POST</td>
+      <td><code>int bookingId, string reason</code></td>
+      <td>إلغاء الحجز المجاني واسترداد العربون (REQ-4.1)</td>
+    </tr>
+    <tr>
+      <td><code>ExtraCost(int bookingId)</code></td>
+      <td>GET</td>
+      <td><code>int bookingId</code></td>
+      <td>مراجعة طلب التكلفة الإضافية لقطع الغيار</td>
+    </tr>
+    <tr>
+      <td><code>RespondToExtraCost(...)</code></td>
+      <td>POST</td>
+      <td><code>int bookingId, bool approve</code></td>
+      <td>اعتماد وسداد أو رفض التكلفة الإضافية (REQ-4.2)</td>
+    </tr>
+    <tr>
+      <td><code>Invoice(int bookingId)</code></td>
+      <td>GET</td>
+      <td><code>int bookingId</code></td>
+      <td>عرض الفاتورة الرسمية وتفاصيل الخصومات</td>
+    </tr>
+    <tr>
+      <td><code>PayInvoice(...)</code></td>
+      <td>POST</td>
+      <td><code>int bookingId, string paymentMethod</code></td>
+      <td>سداد متبقي الفاتورة وبدء سريان ضمان 7 أيام</td>
+    </tr>
+    <tr>
+      <td><code>RateBooking(int bookingId)</code></td>
+      <td>GET</td>
+      <td><code>int bookingId</code></td>
+      <td>تحضير شاشة تقييم الفني بالنجوم</td>
+    </tr>
+    <tr>
+      <td><code>RateBooking(SubmitReviewVm input)</code></td>
+      <td>POST</td>
+      <td><code>SubmitReviewVm input</code></td>
+      <td>حفظ التقييم ونشره وتحديث متوسط الفني</td>
+    </tr>
+    <tr>
+      <td><code>WarrantyRequest(...)</code></td>
+      <td>GET / POST</td>
+      <td><code>SubmitWarrantyClaimVm input</code></td>
+      <td>طلب المعاينة والإصلاح المجاني بالضمان (REQ-5.6)</td>
+    </tr>
+    <tr>
+      <td><code>FileComplaint(...)</code></td>
+      <td>GET / POST</td>
+      <td><code>SubmitComplaintVm input</code></td>
+      <td>تصعيد الشكوى أو النزاع لإدارة المنصة (REQ-6.1)</td>
+    </tr>
+    <tr>
+      <td><code>MyBookings(...)</code></td>
+      <td>GET</td>
+      <td><code>BookingStatus? status</code></td>
+      <td>أرشيف الحجوزات والطلبات السابقة والحالية</td>
+    </tr>
+    <tr>
+      <td><code>Profile() / Profile(input)</code></td>
+      <td>GET / POST</td>
+      <td><code>CustomerProfileVm input</code></td>
+      <td>إدارة البيانات الشخصية للعميل</td>
+    </tr>
+    <tr>
+      <td><code>AddAddress / DeleteAddress</code></td>
+      <td>POST</td>
+      <td><code>CustomerAddressVm input</code></td>
+      <td>إدارة دفتر العناوين المحفوظة</td>
+    </tr>
+    <tr>
+      <td><code>Assistant() / Diagnose(...)</code></td>
+      <td>GET / POST</td>
+      <td><code>string? imageUrl, string? desc</code></td>
+      <td>فحص وتشخيص العطل بالذكاء الاصطناعي</td>
+    </tr>
+    <tr>
+      <td><code>SwitchCustomer(int id)</code></td>
+      <td>GET</td>
+      <td><code>int id</code></td>
+      <td>التبديل بين العملاء التجريبيين عبر Cookie</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ========================================================================= -->
+<!-- SECTION 5 -->
+<!-- ========================================================================= -->
+<div class="page-break"></div>
+<h1>5. توثيق طبقة التطبيق والواجهات المنفصلة (Application Layer & ISP)</h1>
+<p>
+<strong>المسار:</strong> <code>src/San3ty.Application/Interfaces/Customer/</code>
+</p>
+<p>
+تطبيقاً لمبدأ فصل الواجهات (ISP)، تم تقسيم العمليات الخاصة بالعميل إلى 6 واجهات مستقلة، بحيث تعتمد كل فئة على ما تحتاجه فقط دون أي تضخم أو اعتماديات غير مبررة:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>الواجهة (Interface)</th>
+      <th>المسؤولية (Responsibility)</th>
+      <th>الدوال والعمليات المعرفة</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>ICustomerCatalogService</code></td>
+      <td>استكشاف السوق والخدمات ودليل الفنيين</td>
+      <td>
+        <code>GetHomeCatalogAsync()</code><br>
+        <code>SearchTechniciansAsync(...)</code><br>
+        <code>GetPublicTechnicianProfileAsync(int technicianId)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>ICustomerBookingService</code></td>
+      <td>إنشاء وتأكيد وتتبع وإلغاء الحجوزات</td>
+      <td>
+        <code>GetBookingFormAsync(int technicianId, int customerId)</code><br>
+        <code>CreateBookingRequestAsync(CreateBookingVm input, int customerId)</code><br>
+        <code>GetCheckoutDetailsAsync(int bookingId, int customerId)</code><br>
+        <code>ConfirmBookingDepositPaymentAsync(...)</code><br>
+        <code>GetBookingTrackingDetailsAsync(int bookingId, int customerId)</code><br>
+        <code>GetCustomerBookingsArchiveAsync(int customerId, BookingStatus? status)</code><br>
+        <code>CancelBookingAsync(int bookingId, string reason, int customerId)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>ICustomerInvoiceService</code></td>
+      <td>الفواتير والمصاريف الإضافية والتسوية</td>
+      <td>
+        <code>GetInvoiceDetailsAsync(int bookingId, int customerId)</code><br>
+        <code>PayInvoiceRemainingBalanceAsync(...)</code><br>
+        <code>GetExtraCostDetailsAsync(int bookingId, int customerId)</code><br>
+        <code>RespondToExtraCostAsync(int bookingId, bool approve, int customerId)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>ICustomerSupportService</code></td>
+      <td>التقييمات، مطالبات الضمان، والشكاوى</td>
+      <td>
+        <code>GetReviewFormAsync(int bookingId, int customerId)</code><br>
+        <code>SubmitReviewAsync(SubmitReviewVm input, int customerId)</code><br>
+        <code>GetWarrantyClaimFormAsync(int invoiceItemId, int customerId)</code><br>
+        <code>SubmitWarrantyClaimAsync(SubmitWarrantyClaimVm input, int customerId)</code><br>
+        <code>GetComplaintFormAsync(int bookingId, int customerId)</code><br>
+        <code>SubmitComplaintAsync(SubmitComplaintVm input, int customerId)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>ICustomerProfileService</code></td>
+      <td>الملف الشخصي ودفتر العناوين وفحص الذكاء الاصطناعي</td>
+      <td>
+        <code>GetCustomerProfileAsync(int customerId)</code><br>
+        <code>UpdateProfileAsync(CustomerProfileVm input, int customerId)</code><br>
+        <code>AddSavedAddressAsync(CustomerAddressVm input, int customerId)</code><br>
+        <code>DeleteSavedAddressAsync(int customerId, string addressTitle)</code><br>
+        <code>DiagnoseProblemAsync(string imageUrl, string userDescription)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>ICustomerMockService</code></td>
+      <td>إدارة العملاء التجريبيين للتبديل والتجربة</td>
+      <td>
+        <code>GetAllMockCustomersAsync()</code><br>
+        <code>GetCurrentMockCustomerAsync(int customerId)</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ========================================================================= -->
+<!-- SECTION 6 -->
+<!-- ========================================================================= -->
+<div class="page-break"></div>
+<h1>6. توثيق طبقة البنية التحتية (Infrastructure & CustomerService)</h1>
+<p>
+<strong>المسار:</strong> <code>src/San3ty.Infrastructure/Services/CustomerService.cs</code> | <strong>المساحة:</strong> <code>San3ty.Infrastructure.Services</code>
+</p>
+<p>
+تنفذ الفئة <code>CustomerService</code> الواجهات الست السابقة معاً، مع الالتزام الصارم بالقواعد الهندسية التالية:
+</p>
+<ul>
+  <li><strong>حقن الاعتماديات الصريح (Constructor Injection):</strong> حقن <code>AppDbContext</code> و <code>IMapper</code> فقط.</li>
+  <li><strong>حظر التتبع في استعلامات القراءة (No-Tracking Queries):</strong> استخدام <code>AsNoTracking()</code> لجميع استعلامات القراءة والعرض لتقليل استهلاك الذاكرة وتسريع الاستجابة.</li>
+  <li><strong>إدارة المعاملات المالية (Financial Transactions & Wallets):</strong> توثيق كل حركة مالية بسجل في جدول <code>FinancialTransactions</code>، بما في ذلك سداد العربون، خصم العمولة (15%)، إضافة صافي أجر الفني لمحفظته، وتسجيل رد العربون في حال الإلغاء.</li>
+  <li><strong>توليد أرقام الطلبات الذكية (Smart Order Numbers):</strong> توليد كود حجز فريد ومنظم بصيغة <code>SN3-YYYYMMDD-XXXX</code> لتسهيل المتابعة والتواصل.</li>
+</ul>
+
+<h3>مخطط حركة الأموال والتسوية المالية (Financial Flow):</h3>
+<pre><code>[ العميل ] 
+    │  سداد عربون الكشف (150 ج.م)
+    ▼
+[ محفظة الضمان بالمنصة (Escrow) ]
+    │  تنفيذ الصيانة وإصدار الفاتورة واعتمادها
+    ▼
+[ الفاتورة الإجمالية = مصنعية + قطع غيار ]
+    │  يخصم العربون المسدد
+    ▼
+[ سداد باقي الفاتورة إلكترونياً ]
+    ├──► 15% عمولة المنصة (PlatformCommission Transaction)
+    ├──► 85% صافي مستحقات الفني (Credit Wallet + Earning Transaction)
+    └──► تفعيل شهادة ضمان 7 أيام مجانية (REQ-5.6)</code></pre>
+
+<!-- ========================================================================= -->
+<!-- SECTION 7 -->
+<!-- ========================================================================= -->
+<h1>7. توثيق قواعد الأعمال الصارمة (Business Rules Implementation)</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>كود القاعدة</th>
+      <th>نص المتطلب واللائحة</th>
+      <th>كيف تم تنفيذها برمجياً في الكود؟</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>REQ-4.1</strong></td>
+      <td>سياسة الإلغاء المجاني واسترداد العربون</td>
+      <td>
+        يسمح بإلغاء الحجز واسترداد كامل العربون لمحفظة العميل إذا تم الإلغاء قبل موعد الزيارة بساعتين أو قبل تحرك الفني باتجاه العنوان. في حال الإلغاء المتأخر يسجل النظام مخالفة.
+      </td>
+    </tr>
+    <tr>
+      <td><strong>REQ-4.2</strong></td>
+      <td>حظر التكاليف الخفية لقطع الغيار</td>
+      <td>
+        لا يبدأ الفني بشراء أي قطع غيار أو تنفيذ أعمال إضافية إلا بعد إنشاء طلب <code>ExtraCostRequest</code> رسمي بالمنصة، واعتماده وسداده الصريح من قبل العميل عبر صفحة <code>ExtraCost</code>.
+      </td>
+    </tr>
+    <tr>
+      <td><strong>REQ-5.5</strong></td>
+      <td>عمولة المنصة والتسوية المالية</td>
+      <td>
+        تقتطع المنصة نسبة 15% عمولة رسمية من إجمالي الفاتورة وتودع الـ 85% المتبقية في محفظة الفني (<code>Wallet.Credit</code>) مع توليد سجلين ماليين منفصلين.
+      </td>
+    </tr>
+    <tr>
+      <td><strong>REQ-5.6</strong></td>
+      <td>ضمان 7 أيام معتمد ملزم للفني</td>
+      <td>
+        يسري ضمان مجاني 7 أيام على جميع بنود الفاتورة يبدأ من لحظة السداد. في حال عودة العطل، يتيح النظام تقديم طلب ضمان ملزم للفني بالمعاينة والإصلاح مجاناً.
+      </td>
+    </tr>
+    <tr>
+      <td><strong>REQ-6.1</strong></td>
+      <td>حماية حقوق العميل وفض المنازعات</td>
+      <td>
+        يتيح نموذج الشكاوى رفع نزاع رسمي محمي ببيانات الحجز ورقم الهاتف، مع ربطها بلوحة تحكم الأدمن المركزية لاتخاذ القرارات الإدارية والتعويضات.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ========================================================================= -->
+<!-- SECTION 8 -->
+<!-- ========================================================================= -->
+<div class="page-break"></div>
+<h1>8. مصفوفة النماذج والتحويلات المعتمدة (ViewModels & AutoMapper)</h1>
+<p>
+<strong>ملف التعيين:</strong> <code>src/San3ty.Application/Mapping/CustomerMappingProfile.cs</code> | <strong>الاختبارات:</strong> <code>tests/San3ty.Application.UnitTests/CustomerMappingProfileTests.cs</code>
+</p>
+<p>
+تم بناء بروفايل التحويلات <code>CustomerMappingProfile</code> لضمان العزل التام لكيانات الدومين ومنع هجمات Over-Posting:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>كيان المصدر (Domain Entity)</th>
+      <th>النموذج الهدف (ViewModel)</th>
+      <th>قواعد التعيين الخاصة (Custom Mapping Logic)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Service</code></td>
+      <td><code>ServiceCardVm</code></td>
+      <td>حساب عدد الفنيين المعتمدين والمفعلين المرتبطين بالخدمة.</td>
+    </tr>
+    <tr>
+      <td><code>Technician</code></td>
+      <td><code>FeaturedTechnicianVm</code></td>
+      <td>استخراج اسم الخدمة والمحافظة والحي وحساب التقييم بدقة.</td>
+    </tr>
+    <tr>
+      <td><code>Technician</code></td>
+      <td><code>TechnicianSearchResultVm</code></td>
+      <td>استخراج مناطق التغطية وعدد التقييمات وتحديد الإتاحة اليومية.</td>
+    </tr>
+    <tr>
+      <td><code>Technician</code></td>
+      <td><code>CustomerPublicTechProfileVm</code></td>
+      <td>تضمين التقييمات المعتمدة، معرض الأعمال السابقة، ومناطق التغطية.</td>
+    </tr>
+    <tr>
+      <td><code>Booking</code></td>
+      <td><code>BookingCheckoutVm</code></td>
+      <td>حساب الوقت المتبقي لحجز الـ Soft Lock (600 ثانية).</td>
+    </tr>
+    <tr>
+      <td><code>Booking</code></td>
+      <td><code>BookingTrackingVm</code></td>
+      <td>فحص وجود مصاريف إضافية معلقة، صدور فاتورة، وإمكانية الإلغاء.</td>
+    </tr>
+    <tr>
+      <td><code>Booking</code></td>
+      <td><code>CustomerBookingItemVm</code></td>
+      <td>فحص وجود فاتورة وإمكانية التقييم أو المطالبة بالضمان.</td>
+    </tr>
+    <tr>
+      <td><code>Invoice</code></td>
+      <td><code>CustomerInvoiceVm</code></td>
+      <td>حساب المتبقي بعد خصم العربون وتحديد الأهلية للضمان.</td>
+    </tr>
+    <tr>
+      <td><code>Customer</code></td>
+      <td><code>CustomerProfileVm</code></td>
+      <td>تحويل بيانات الحساب ودفتر العناوين المحفوظة.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout" style="margin-top: 30px;">
+  <div class="callout-title">خاتمة التوثيق والجاهزية الإنتاجية:</div>
+  تم فحص وبناء المشروع بالكامل عبر <code>dotnet build San3ty.slnx</code> بنجاح تام مع <strong>0 تحذيرات و 0 أخطاء</strong>. جميع الصفحات الـ 14 جاهزة للاستخدام الحي والتنقل السلس عبر الهيدر الموحد <code>[ 👑 الإدارة | 🔧 الصنايعي | 👤 العميل ]</code>.
+</div>
+
+</body>
+</html>

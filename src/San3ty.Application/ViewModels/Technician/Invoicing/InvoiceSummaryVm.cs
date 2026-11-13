@@ -1,8 +1,8 @@
-using San3ty.Domain.Enums;
+﻿using San3ty.Domain.Enums;
 
 namespace San3ty.Application.ViewModels.Technician;
 
-public class InvoiceSummaryVm
+public class InvoiceSummaryViewModel
 {
     public int Id { get; set; }
     public decimal InspectionFee { get; set; }
@@ -17,5 +17,5 @@ public class InvoiceSummaryVm
     public string? TechnicalNotes { get; set; }
     public InvoicePaymentStatus PaymentStatus { get; set; }
     public DateTime IssuedAt { get; set; }
-    public List<InvoiceItemDetailVm> Items { get; set; } = [];
+    public List<InvoiceItemDetailViewModel> Items { get; set; } = [];
 }

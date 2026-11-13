@@ -1,4 +1,4 @@
-@model IssueInvoiceVm
+﻿@model IssueInvoiceViewModel
 @{
     ViewData["Title"] = $"{Loc["IssueInvoiceTitle"]} - {Model.OrderNumber}";
     var currency = Loc["EgyptianPound"].Value;
@@ -72,13 +72,13 @@
                     <!-- Default Initial Row -->
                     <div class="flex items-center gap-3 item-row">
                         <div class="flex-1">
-                            <input asp-for="Items[0].Description" placeholder="@Loc["ItemDescriptionPlaceholder"]" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20" />
+                            <input name="Items[0].Description" id="Items_0__Description" value="@(Model.Items.Count > 0 ? Model.Items[0].Description : "")" placeholder="@Loc["ItemDescriptionPlaceholder"]" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20" />
                         </div>
                         <div class="w-32 relative">
-                            <input asp-for="Items[0].Amount" type="number" step="10" min="0" placeholder="@Loc["Amount"]" class="w-full text-xs font-mono font-bold rounded-xl border border-slate-300 p-2.5 rtl:pl-8 ltr:pr-8 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20 item-amount" oninput="calculateTotals()" />
+                            <input name="Items[0].Amount" id="Items_0__Amount" value="@(Model.Items.Count > 0 && Model.Items[0].Amount > 0 ? Model.Items[0].Amount.ToString() : "")" type="number" step="10" min="0" placeholder="@Loc["Amount"]" class="w-full text-xs font-mono font-bold rounded-xl border border-slate-300 p-2.5 rtl:pl-8 ltr:pr-8 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20 item-amount" oninput="calculateTotals()" />
                             <span class="absolute rtl:left-2.5 ltr:right-2.5 top-2.5 text-[11px] font-bold text-slate-400">@currency</span>
                         </div>
-                        <input type="hidden" asp-for="Items[0].ItemType" value="@ItemType.SparePart" />
+                        <input type="hidden" name="Items[0].ItemType" id="Items_0__ItemType" value="@ItemType.SparePart" />
                     </div>
                 </div>
             </div>
@@ -100,39 +100,47 @@
             </div>
 
             <!-- Financial Calculation Preview Box -->
-            <div class="p-5 rounded-2xl bg-slate-50 border-2 border-slate-200 space-y-2.5 text-xs">
-                <h4 class="font-black text-slate-900 text-sm mb-3 flex items-center gap-1.5">
+            <div class="p-5 rounded-2xl bg-slate-50 border-2 border-slate-200 space-y-3.5 text-xs">
+                <h4 class="font-black text-slate-900 text-sm flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-secondary text-lg">calculate</span>
                     <span>@Loc["InvoiceSummaryTitle"]</span>
                 </h4>
 
-                <div class="flex justify-between text-slate-600 font-semibold">
-                    <span>@Loc["TotalInvoice"]:</span>
-                    <span class="font-bold font-mono text-slate-900 text-sm" id="lblTotal">@Model.InspectionFee.ToString("N0") @currency</span>
-                </div>
-                <div class="flex justify-between text-emerald-700 font-semibold">
-                    <span>@Loc["PaidDepositLabel"]:</span>
-                    <span class="font-bold font-mono" id="lblDeposit">- @Model.DepositPaid.ToString("N0") @currency</span>
-                </div>
-                @if (Model.ExtraCostPaid > 0)
-                {
-                    <div class="flex justify-between text-blue-700 font-semibold">
-                        <span>@Loc["PaidExtraCostsLabel"]:</span>
-                        <span class="font-bold font-mono">- @Model.ExtraCostPaid.ToString("N0") @currency</span>
+                <!-- 1. Calculation of Net Earnings -->
+                <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+                    <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">أولاً: حساب صافي أرباحك</div>
+                    <div class="flex justify-between text-slate-700">
+                        <span>@Loc["TotalInvoice"]:</span>
+                        <span class="font-bold font-mono text-slate-900 text-sm" id="lblTotal">@Model.InspectionFee.ToString("N0") @currency</span>
                     </div>
-                }
-                <div class="flex justify-between text-slate-900 font-black text-sm pt-2 border-t border-slate-200">
-                    <span>@Loc["RemainingToCollect"]:</span>
-                    <span class="font-mono text-orange-600 text-base font-black" id="lblRemaining">0 @currency</span>
+                    <div class="flex justify-between text-rose-600 font-semibold">
+                        <span>@Loc["PlatformCommission"]:</span>
+                        <span class="font-bold font-mono" id="lblCommission">- 0 @currency</span>
+                    </div>
+                    <div class="flex justify-between text-emerald-800 font-black text-sm pt-2 border-t border-slate-100">
+                        <span>@Loc["NetPayout"] (إجمالي أرباحك من الطلب):</span>
+                        <span class="font-mono text-emerald-600 text-base font-black" id="lblNet">0 @currency</span>
+                    </div>
                 </div>
 
-                <div class="mt-3 pt-2.5 border-t border-dashed border-slate-300 flex justify-between text-slate-500 font-medium">
-                    <span>@Loc["PlatformCommission"]:</span>
-                    <span class="font-mono" id="lblCommission">0 @currency</span>
-                </div>
-                <div class="flex justify-between text-emerald-700 font-bold">
-                    <span>@Loc["NetPayout"]:</span>
-                    <span class="font-mono text-sm font-black" id="lblNet">0 @currency</span>
+                <!-- 2. Collection & Wallet Settlement -->
+                <div class="p-4 rounded-xl bg-orange-50/70 border border-orange-200/80 space-y-2.5">
+                    <div class="text-[11px] font-bold text-orange-900 uppercase tracking-wider mb-1">ثانياً: آلية استلام المستحقات</div>
+                    <div class="flex justify-between items-center text-slate-900">
+                        <div>
+                            <span class="font-black text-xs text-slate-900 block">💵 @Loc["RemainingToCollect"] (نقداً في يدك):</span>
+                            <span class="text-[10px] text-slate-500 font-normal">بعد خصم العربون المسدد مسبقاً (@Model.DepositPaid.ToString("N0") @currency)</span>
+                        </div>
+                        <span class="font-mono text-orange-600 text-base font-black" id="lblRemaining">0 @currency</span>
+                    </div>
+
+                    <div class="pt-2 border-t border-orange-200/60 flex justify-between items-center">
+                        <div>
+                            <span class="font-black text-xs text-slate-900 block" id="lblWalletTitle">💳 تسوية المحفظة:</span>
+                            <span class="text-[10px] text-slate-500 font-normal" id="lblWalletSub">المتبقي من العربون بعد استقطاع العمولة</span>
+                        </div>
+                        <span class="font-mono text-sm font-black" id="lblWalletDelta">0 @currency</span>
+                    </div>
                 </div>
             </div>
 
@@ -153,7 +161,7 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        const currencySuffix = ' ' + '@currency';
+        const currencySuffix = ' ' + '@Html.Raw(currency)';
         let rowCount = 1;
         function addItemRow() {
             const container = document.getElementById('itemsContainer');
@@ -192,11 +200,31 @@
             const remaining = Math.max(0, total - deposit - extraPaid);
             const commission = Math.round(total * 0.15);
             const net = total - commission;
+            const walletDelta = deposit - commission;
 
             document.getElementById('lblTotal').innerText = total.toLocaleString() + currencySuffix;
-            document.getElementById('lblRemaining').innerText = remaining.toLocaleString() + currencySuffix;
-            document.getElementById('lblCommission').innerText = commission.toLocaleString() + currencySuffix;
+            document.getElementById('lblCommission').innerText = '- ' + commission.toLocaleString() + currencySuffix;
             document.getElementById('lblNet').innerText = net.toLocaleString() + currencySuffix;
+            document.getElementById('lblRemaining').innerText = remaining.toLocaleString() + currencySuffix;
+
+            const lblWalletDelta = document.getElementById('lblWalletDelta');
+            const lblWalletTitle = document.getElementById('lblWalletTitle');
+            const lblWalletSub = document.getElementById('lblWalletSub');
+
+            if (lblWalletDelta) {
+                if (walletDelta >= 0) {
+                    lblWalletDelta.className = 'font-mono text-sm font-black text-emerald-600';
+                    lblWalletDelta.innerText = '+ ' + walletDelta.toLocaleString() + currencySuffix;
+                    lblWalletTitle.innerText = '💳 يُضاف لمحفظتك:';
+                    lblWalletSub.innerText = 'المتبقي من العربون بعد استقطاع عمولة المنصة';
+                } else {
+                    const owed = Math.abs(walletDelta);
+                    lblWalletDelta.className = 'font-mono text-sm font-black text-rose-600';
+                    lblWalletDelta.innerText = '- ' + owed.toLocaleString() + currencySuffix;
+                    lblWalletTitle.innerText = '💳 يُخصم من محفظتك:';
+                    lblWalletSub.innerText = 'استكمال عمولة المنصة لعدم كفاية العربون';
+                }
+            }
         }
 
         document.addEventListener('DOMContentLoaded', calculateTotals);

@@ -1,0 +1,303 @@
+﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
+using San3ty.Application.Mapping;
+using San3ty.Application.ViewModels.Admin;
+using San3ty.Application.ViewModels.Customer;
+using San3ty.Application.ViewModels.Technician;
+using San3ty.Domain.Entities.Models;
+using San3ty.Domain.Enums;
+using San3ty.Infrastructure.Data;
+using San3ty.Infrastructure.Services;
+using Xunit;
+
+namespace San3ty.Application.UnitTests;
+
+/// <summary>
+/// End-to-End Real Integration Tests verifying that Customer, Technician, and Admin modules
+/// operate as one unified, synchronized system connected through EF Core and the actual database.
+/// </summary>
+public class EndToEndWorkflowIntegrationTests
+{
+    private readonly IMapper _mapper;
+
+    public EndToEndWorkflowIntegrationTests()
+    {
+        var config = new MapperConfiguration(cfg =>
+        {
+            cfg.AddProfile<TechnicianMappingProfile>();
+            cfg.AddProfile<AdminMappingProfile>();
+            cfg.AddProfile<CustomerMappingProfile>();
+        });
+        _mapper = config.CreateMapper();
+    }
+
+    private AppDbContext CreateTestDbContext()
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(databaseName: $"San3tyWorkflowDb_{Guid.NewGuid()}")
+            .Options;
+
+        var context = new AppDbContext(options);
+        DbSeeder.Seed(context, includeDemoData: true);
+        return context;
+    }
+
+    [Fact]
+    public async Task ScenarioA_CustomerCreatesBooking_PersistsInDb_AndReceivedByAssignedTechnicianAndAdmin()
+    {
+        // Arrange
+        using var context = CreateTestDbContext();
+        var customerService = new CustomerService(context, _mapper);
+        var technicianService = new TechnicianService(context, _mapper);
+        var adminService = new AdminService(context, _mapper);
+
+        var customer = await context.Customers.FirstAsync();
+        var assignedTech = await context.Technicians.FirstAsync();
+        var otherTech = await context.Technicians.Skip(1).FirstAsync();
+
+        var customerId = customer.Id;
+        var assignedTechId = assignedTech.Id;
+        var otherTechId = otherTech.Id;
+
+        // Act 1: Customer creates booking
+        var bookingInput = new CreateBookingViewModel
+        {
+            TechnicianId = assignedTechId,
+            PreferredDate = DateTime.UtcNow.AddDays(2),
+            ProblemDescription = "تسريب مياه في حوض المطبخ وصوت تنقيط",
+            Governorate = "القاهرة",
+            District = "مدينة نصر",
+            AddressDetails = "شارع عباس العقاد، عمارة 10، الدور الثالث"
+        };
+
+        var bookingId = await customerService.CreateBookingRequestAsync(bookingInput, customerId);
+        Assert.True(bookingId > 0, "Booking ID should be generated and persisted.");
+
+        // Act 2: Customer confirms deposit payment
+        var depositPaid = await customerService.ConfirmBookingDepositPaymentAsync(bookingId, "CreditCard", customerId);
+        Assert.True(depositPaid, "Deposit payment should succeed.");
+
+        // Assert 1: Database persistence
+        var dbBooking = await context.Bookings
+            .Include(b => b.Customer)
+            .Include(b => b.Technician)
+            .Include(b => b.Payments)
+            .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+        Assert.NotNull(dbBooking);
+        Assert.Equal(customerId, dbBooking.CustomerId);
+        Assert.Equal(assignedTechId, dbBooking.TechnicianId);
+        Assert.Equal(BookingStatus.Pending, dbBooking.Status);
+        Assert.Single(dbBooking.Payments);
+        Assert.Equal(PaymentStatus.Succeeded, dbBooking.Payments.First().Status);
+
+        // Assert 2: Assigned Technician receives it in incoming queue
+        var assignedIncoming = await technicianService.GetIncomingBookingsAsync(assignedTechId);
+        Assert.Contains(assignedIncoming, b => b.Id == bookingId);
+
+        // Assert 3: Other Technician does NOT receive it (Isolation)
+        var otherIncoming = await technicianService.GetIncomingBookingsAsync(otherTechId);
+        Assert.DoesNotContain(otherIncoming, b => b.Id == bookingId);
+
+        // Assert 4: Admin sees the request in platform live feed
+        var adminDashboard = await adminService.GetDashboardDataAsync();
+        Assert.Contains(adminDashboard.RecentBookings, b => b.Id == bookingId);
+        var adminBooking = adminDashboard.RecentBookings.First(b => b.Id == bookingId);
+        Assert.Equal(dbBooking.OrderNumber, adminBooking.OrderNumber);
+        Assert.Equal(dbBooking.Customer!.FullName, adminBooking.CustomerName);
+        Assert.Equal(dbBooking.Technician!.FullName, adminBooking.TechnicianName);
+        Assert.Equal(BookingStatus.Pending, adminBooking.Status);
+    }
+
+    [Fact]
+    public async Task ScenarioB_TechnicianResponds_StatusSynchronizedAcrossCustomerAndAdmin()
+    {
+        // Arrange
+        using var context = CreateTestDbContext();
+        var customerService = new CustomerService(context, _mapper);
+        var technicianService = new TechnicianService(context, _mapper);
+        var adminService = new AdminService(context, _mapper);
+
+        var customer = await context.Customers.Skip(1).FirstAsync();
+        var tech = await context.Technicians.FirstAsync();
+        var customerId = customer.Id;
+        var techId = tech.Id;
+
+        var bookingId = await customerService.CreateBookingRequestAsync(new CreateBookingViewModel
+        {
+            TechnicianId = techId,
+            PreferredDate = DateTime.UtcNow.AddDays(1),
+            ProblemDescription = "عطل قاطع كهرباء رئيسي",
+            Governorate = "القاهرة",
+            District = "المعادي",
+            AddressDetails = "شارع دجلة 25"
+        }, customerId);
+
+        await customerService.ConfirmBookingDepositPaymentAsync(bookingId, "VodafoneCash", customerId);
+
+        // Act: Technician accepts booking
+        var accepted = await technicianService.AcceptBookingAsync(bookingId, techId);
+        Assert.True(accepted, "Technician should successfully accept the pending booking.");
+
+        // Assert: Database state
+        var dbBooking = await context.Bookings.FindAsync(bookingId);
+        Assert.NotNull(dbBooking);
+        Assert.Equal(BookingStatus.Accepted, dbBooking.Status);
+
+        // Assert: Customer views updated status
+        var customerTracking = await customerService.GetBookingTrackingDetailsAsync(bookingId, customerId);
+        Assert.NotNull(customerTracking);
+        Assert.Equal(BookingStatus.Accepted, customerTracking.Status);
+
+        // Assert: Admin views updated status
+        var adminDashboard = await adminService.GetDashboardDataAsync();
+        var adminBooking = adminDashboard.RecentBookings.FirstOrDefault(b => b.Id == bookingId);
+        Assert.NotNull(adminBooking);
+        Assert.Equal(BookingStatus.Accepted, adminBooking.Status);
+    }
+
+    [Fact]
+    public async Task ScenarioC_CompleteLifecycle_Progress_ExtraCost_Invoice_Commission_Warranty_AndRating()
+    {
+        // Arrange
+        using var context = CreateTestDbContext();
+        var customerService = new CustomerService(context, _mapper);
+        var technicianService = new TechnicianService(context, _mapper);
+        var adminService = new AdminService(context, _mapper);
+
+        var customer = await context.Customers.FirstAsync();
+        var tech = await context.Technicians.FirstAsync();
+        var customerId = customer.Id;
+        var techId = tech.Id;
+
+        // 1. Create booking & pay deposit
+        var bookingId = await customerService.CreateBookingRequestAsync(new CreateBookingViewModel
+        {
+            TechnicianId = techId,
+            PreferredDate = DateTime.UtcNow.AddDays(1),
+            ProblemDescription = "صيانة شاملة لخلاط مياه المطبخ والوصلات",
+            Governorate = "القاهرة",
+            District = "مدينة نصر",
+            AddressDetails = "شارع الطيران"
+        }, customerId);
+        await customerService.ConfirmBookingDepositPaymentAsync(bookingId, "CreditCard", customerId);
+
+        // 2. Technician accepts
+        await technicianService.AcceptBookingAsync(bookingId, techId);
+
+        // 3. Technician starts field service
+        var started = await technicianService.StartServiceAsync(bookingId, techId);
+        Assert.True(started, "Technician should be able to start service.");
+
+        var customerTracking = await customerService.GetBookingTrackingDetailsAsync(bookingId, customerId);
+        Assert.Equal(BookingStatus.InProgress, customerTracking!.Status);
+
+        // 4. Technician requests extra cost
+        var extraCostRequested = await technicianService.RequestExtraCostAsync(new RequestExtraCostViewModel
+        {
+            BookingId = bookingId,
+            Amount = 300m,
+            Description = "محبس نحاسي إيطالي الصنع",
+            ImageUrl = "/samples/part.jpg"
+        }, techId);
+        Assert.True(extraCostRequested);
+
+        // 5. Customer approves extra cost
+        var extraCostApproved = await customerService.RespondToExtraCostAsync(bookingId, approve: true, customerId);
+        Assert.True(extraCostApproved);
+
+        var dbExtra = await context.ExtraCostRequests.FirstOrDefaultAsync(e => e.BookingId == bookingId);
+        Assert.NotNull(dbExtra);
+        Assert.Equal(ExtraCostStatus.Paid, dbExtra.Status);
+
+        // 6. Technician issues final invoice
+        var invoiceIssued = await technicianService.IssueInvoiceAsync(new IssueInvoiceViewModel
+        {
+            BookingId = bookingId,
+            InspectionFee = 150m,
+            RepairCost = 250m,
+            DepositPaid = 150m,
+            ExtraCostPaid = 300m,
+            TechnicalNotes = "تم إنجاز العمل واختبار التوصيلات بنجاح"
+        }, techId);
+        Assert.True(invoiceIssued);
+
+        // 7. Customer pays remaining balance
+        var remainingPaid = await customerService.PayInvoiceRemainingBalanceAsync(bookingId, "CreditCard", customerId);
+        Assert.True(remainingPaid);
+
+        // 8. Assert Completion, Commission and Warranty
+        var completedBooking = await context.Bookings
+            .Include(b => b.Invoice)
+            .Include(b => b.Technician)
+                .ThenInclude(t => t!.Wallet)
+            .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+        Assert.NotNull(completedBooking);
+        Assert.Equal(BookingStatus.Completed, completedBooking.Status);
+        Assert.NotNull(completedBooking.CompletedAt);
+        Assert.Equal(InvoicePaymentStatus.Paid, completedBooking.Invoice!.PaymentStatus);
+        Assert.True(completedBooking.IsWarrantyActive(DateTime.UtcNow));
+
+        // 9. Customer rates technician
+        var reviewed = await customerService.SubmitReviewAsync(new SubmitReviewViewModel
+        {
+            BookingId = bookingId,
+            Rating = 5,
+            Comment = "خدمة ممتازة وفني محترف جداً، أنصح به."
+        }, customerId);
+        Assert.True(reviewed);
+
+        var dbReview = await context.Reviews.FirstOrDefaultAsync(r => r.BookingId == bookingId);
+        Assert.NotNull(dbReview);
+        Assert.Equal(5, dbReview.Rating);
+
+        // 10. Admin verifies updated metrics
+        var adminDash = await adminService.GetDashboardDataAsync();
+        Assert.True(adminDash.TotalCompletedBookingsCount > 0);
+        Assert.True(adminDash.TotalPlatformCommissions > 0);
+    }
+
+    [Fact]
+    public async Task ScenarioD_CustomerFilesComplaint_AdminManagesAndResolvesDispute()
+    {
+        // Arrange
+        using var context = CreateTestDbContext();
+        var customerService = new CustomerService(context, _mapper);
+        var adminService = new AdminService(context, _mapper);
+
+        var existingBooking = await context.Bookings.Include(b => b.Customer).FirstAsync();
+        var customerId = existingBooking.CustomerId;
+        var admin = await context.Admins.FirstAsync();
+
+        // Act 1: Customer files complaint
+        var complaintFiled = await customerService.SubmitComplaintAsync(new SubmitComplaintViewModel
+        {
+            BookingId = existingBooking.Id,
+            ComplaintType = "تأخير غير مبرر وعدم الالتزام بالموعد",
+            Details = "الفني تأخر أكثر من ساعتين دون إبلاغي هاتفياً",
+            ContactPhone = "01012345678"
+        }, customerId);
+        Assert.True(complaintFiled);
+
+        // Act 2: Admin checks complaints
+        var adminComplaints = await adminService.GetComplaintsListAsync(ComplaintStatus.Open);
+        Assert.Contains(adminComplaints.Complaints, c => c.BookingId == existingBooking.Id);
+
+        var complaint = adminComplaints.Complaints.First(c => c.BookingId == existingBooking.Id);
+
+        // Act 3: Admin resolves complaint
+        var resolved = await adminService.ResolveComplaintAsync(new ResolveComplaintInputViewModel
+        {
+            ComplaintId = complaint.Id,
+            ResolutionType = ResolutionType.FreeReplacementVisit,
+            AdminNotes = "تم التواصل مع الفني وتوجيه إنذار رسمي وتأكيد الالتزام بالمواعيد"
+        }, adminId: admin.Id);
+        Assert.True(resolved);
+
+        // Assert: Complaint status updated in DB
+        var dbComplaint = await context.Complaints.FindAsync(complaint.Id);
+        Assert.NotNull(dbComplaint);
+        Assert.Equal(ComplaintStatus.Resolved, dbComplaint.Status);
+    }
+}

@@ -1,8 +1,8 @@
-using San3ty.Domain.Enums;
+﻿using San3ty.Domain.Enums;
 
 namespace San3ty.Application.ViewModels.Technician;
 
-public class ViolationVm
+public class ViolationViewModel
 {
     public int Id { get; set; }
     public ViolationType ViolationType { get; set; }

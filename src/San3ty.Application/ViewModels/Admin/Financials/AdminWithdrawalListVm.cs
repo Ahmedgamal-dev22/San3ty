@@ -1,19 +1,19 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using San3ty.Domain.Enums;
 
 namespace San3ty.Application.ViewModels.Admin;
 
-public class AdminWithdrawalListVm
+public class AdminWithdrawalListViewModel
 {
     public WithdrawalStatus? SelectedStatus { get; set; }
-    public List<AdminWithdrawalItemVm> Withdrawals { get; set; } = [];
+    public List<AdminWithdrawalItemViewModel> Withdrawals { get; set; } = [];
     public int PendingCount { get; set; }
     public int ApprovedCount { get; set; }
     public int RejectedCount { get; set; }
-    public PlatformFinancialSummaryVm FinancialSummary { get; set; } = new();
+    public PlatformFinancialSummaryViewModel FinancialSummary { get; set; } = new();
 }
 
-public class AdminWithdrawalItemVm
+public class AdminWithdrawalItemViewModel
 {
     public int Id { get; set; }
     public int WalletId { get; set; }
@@ -28,7 +28,7 @@ public class AdminWithdrawalItemVm
     public DateTime? ReviewedAt { get; set; }
 }
 
-public class PlatformFinancialSummaryVm
+public class PlatformFinancialSummaryViewModel
 {
     public decimal TotalPlatformCommissions { get; set; }
     public decimal CurrentCommissionRate { get; set; }
@@ -37,7 +37,7 @@ public class PlatformFinancialSummaryVm
     public decimal TotalWithdrawalsApproved { get; set; }
 }
 
-public class ReviewWithdrawalInputVm
+public class ReviewWithdrawalInputViewModel
 {
     [Required]
     public int WithdrawalRequestId { get; set; }
