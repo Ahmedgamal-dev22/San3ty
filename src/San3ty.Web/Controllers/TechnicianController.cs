@@ -1,14 +1,19 @@
 ﻿using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using San3ty.Application.Interfaces;
 using San3ty.Application.Interfaces.Technicians;
 using San3ty.Application.ViewModels.Technician;
+using San3ty.Domain.Entities.Models;
 using San3ty.Domain.Enums;
+using San3ty.Infrastructure.Data;
 using San3ty.Web.Resources;
 
 namespace San3ty.Web.Controllers;
 
+[Authorize(Roles = IdentitySeeder.RoleProvider)]
 public class TechnicianController(
     ITechnicianDashboardService dashboardService,
     IBookingService bookingService,
@@ -20,6 +25,7 @@ public class TechnicianController(
     ITechnicianRegistrationService registrationService,
     ITechnicianMockService mockService,
     IStringLocalizer<SharedResource> localizer,
+    UserManager<ApplicationUser>? userManager = null,
     IValidator<CreateTechnicianViewModel>? createTechnicianValidator = null,
     IValidator<IssueInvoiceViewModel>? issueInvoiceValidator = null,
     IValidator<RequestExtraCostViewModel>? requestExtraCostValidator = null,
@@ -31,6 +37,15 @@ public class TechnicianController(
 
     private async Task<int> GetCurrentTechnicianIdAsync()
     {
+        if (User.Identity?.IsAuthenticated == true && userManager != null)
+        {
+            var user = await userManager.GetUserAsync(User);
+            if (user?.TechnicianId.HasValue == true)
+            {
+                return user.TechnicianId.Value;
+            }
+        }
+
         if (Request.Cookies.TryGetValue(TechCookieName, out var cookieVal) && int.TryParse(cookieVal, out var id))
         {
             return id;
@@ -45,6 +60,7 @@ public class TechnicianController(
         ViewBag.CurrentTechId = currentTechId;
     }
 
+    // قائمة التبديل السريع بين حسابات الفنيين (للتجربة والعرض التجريبي)
     public async Task<IActionResult> SwitchTechnician(int id)
     {
         Response.Cookies.Append(TechCookieName, id.ToString(), new CookieOptions
@@ -56,7 +72,9 @@ public class TechnicianController(
         return RedirectToAction(nameof(Dashboard));
     }
 
+    // صفحة تسجيل فني وصنايعي جديد ورفع المستندات
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> RegisterTechnician()
     {
         var techId = await GetCurrentTechnicianIdAsync();
@@ -65,7 +83,9 @@ public class TechnicianController(
         return View(new CreateTechnicianViewModel());
     }
 
+    // زرار إرسال طلب تسجيل وانضمام الفني الجديد
     [HttpPost]
+    [AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RegisterTechnician(CreateTechnicianViewModel model)
     {
@@ -105,6 +125,7 @@ public class TechnicianController(
         return View(model);
     }
 
+    // صفحة لوحة تحكم الفني الرئيسية وإحصائيات العمل
     public async Task<IActionResult> Dashboard()
     {
         var techId = await GetCurrentTechnicianIdAsync();
@@ -113,6 +134,7 @@ public class TechnicianController(
         return View(vm);
     }
 
+    // صفحة طلبات الحجز الجديدة الواردة للفني
     public async Task<IActionResult> IncomingBookings()
     {
         var techId = await GetCurrentTechnicianIdAsync();
@@ -121,6 +143,7 @@ public class TechnicianController(
         return View(list);
     }
 
+    // صفحة أرشيف وسجل الحجوزات السابقة للفني
     public async Task<IActionResult> BookingHistory(BookingStatus? status)
     {
         var techId = await GetCurrentTechnicianIdAsync();
@@ -130,6 +153,7 @@ public class TechnicianController(
         return View(list);
     }
 
+    // صفحة تفاصيل الحجز وموقع العميل ومراحل الشغل
     public async Task<IActionResult> BookingDetails(int id)
     {
         var techId = await GetCurrentTechnicianIdAsync();
@@ -139,6 +163,7 @@ public class TechnicianController(
         return View(details);
     }
 
+    // زرار قبول طلب الحجز الوارد
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AcceptBooking(int id)
@@ -153,6 +178,7 @@ public class TechnicianController(
         return RedirectToAction(nameof(BookingDetails), new { id });
     }
 
+    // زرار رفض طلب الحجز الوارد مع ذكر السبب
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RejectBooking(int id, string reason)
@@ -167,6 +193,7 @@ public class TechnicianController(
         return RedirectToAction(nameof(IncomingBookings));
     }
 
+    // زرار اقتراح ميعاد بديل للحجز وتأجيل الزيارة
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ProposeReschedule(int id, DateTime newDate, TimeSlot newSlot)
@@ -181,6 +208,7 @@ public class TechnicianController(
         return RedirectToAction(nameof(BookingDetails), new { id });
     }
 
+    // زرار بدء تنفيذ المعاينة والصيانة في موقع العميل
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> StartService(int id)
@@ -195,6 +223,7 @@ public class TechnicianController(
         return RedirectToAction(nameof(BookingDetails), new { id });
     }
 
+    // صفحة نموذج طلب تكلفة إضافية لقطع الغيار أو مصاريف غير متوقعة
     [HttpGet]
     public async Task<IActionResult> RequestExtraCost(int id)
     {
@@ -205,6 +234,7 @@ public class TechnicianController(
         return View(model);
     }
 
+    // زرار إرسال طلب التكلفة الإضافية للعميل للموافقة عليها
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RequestExtraCost(RequestExtraCostViewModel model)
@@ -238,6 +268,7 @@ public class TechnicianController(
         return View(model);
     }
 
+    // صفحة إعداد وتفقيط بنود الفاتورة الرقمية النهائية
     [HttpGet]
     public async Task<IActionResult> IssueInvoice(int id)
     {
@@ -248,6 +279,7 @@ public class TechnicianController(
         return View(model);
     }
 
+    // زرار إصدار الفاتورة الرقمية الرسمية وإرسالها للعميل
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> IssueInvoice(IssueInvoiceViewModel model)
@@ -281,6 +313,7 @@ public class TechnicianController(
         return View(model);
     }
 
+    // صفحة اعتذار وإلغاء الحجز من قِبل الفني
     [HttpGet]
     public async Task<IActionResult> CancelBooking(int id)
     {
@@ -291,6 +324,7 @@ public class TechnicianController(
         return View(model);
     }
 
+    // زرار تأكيد إلغاء الفني للحجز مع تسجيل السبب
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CancelBooking(CancelBookingViewModel model)
@@ -328,6 +362,7 @@ public class TechnicianController(
         return View(model);
     }
 
+    // صفحة جدول المواعيد وساعات التفرغ الأسبوعية للفني
     public async Task<IActionResult> Calendar()
     {
         var techId = await GetCurrentTechnicianIdAsync();
@@ -336,6 +371,7 @@ public class TechnicianController(
         return View(vm);
     }
 
+    // زرار إضافة فترة عمل وتفرغ جديدة في الجدول
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddSlot(AddSlotInputViewModel newSlot)
@@ -364,6 +400,7 @@ public class TechnicianController(
         return RedirectToAction(nameof(Calendar));
     }
 
+    // زرار حذف وإلغاء فترة عمل من جدول المواعيد
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteSlot(int slotId)
@@ -374,6 +411,7 @@ public class TechnicianController(
         return RedirectToAction(nameof(Calendar));
     }
 
+    // صفحة المحفظة المالية ورصيد الأرباح المتاحة للفني
     public async Task<IActionResult> Wallet()
     {
         var techId = await GetCurrentTechnicianIdAsync();
@@ -382,6 +420,7 @@ public class TechnicianController(
         return View(vm);
     }
 
+    // زرار طلب سحب وتحويل الأرباح لحساب الفني
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RequestWithdrawal(decimal newWithdrawalAmount)
@@ -396,6 +435,7 @@ public class TechnicianController(
         return RedirectToAction(nameof(Wallet));
     }
 
+    // صفحة تقييمات وآراء العملاء في جودة شغل الفني
     public async Task<IActionResult> Reviews()
     {
         var techId = await GetCurrentTechnicianIdAsync();
@@ -404,6 +444,7 @@ public class TechnicianController(
         return View(vm);
     }
 
+    // صفحة الملف الشخصي للفني وتعديل مناطق التغطية ورسوم الكشف
     public async Task<IActionResult> Profile()
     {
         var techId = await GetCurrentTechnicianIdAsync();
@@ -412,6 +453,7 @@ public class TechnicianController(
         return View(vm);
     }
 
+    // زرار حفظ وتحديث بيانات البروفايل المهني
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateProfile(TechnicianProfileViewModel model)
@@ -446,6 +488,7 @@ public class TechnicianController(
         return RedirectToAction(nameof(Profile));
     }
 
+    // زرار إضافة منطقة ومحافظة جديدة لنطاق خدمة الفني
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddServiceArea(string governorate, string district)
@@ -460,6 +503,7 @@ public class TechnicianController(
         return RedirectToAction(nameof(Profile));
     }
 
+    // زرار إزالة منطقة من نطاق خدمة الفني
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteServiceArea(int areaId)
@@ -470,6 +514,7 @@ public class TechnicianController(
         return RedirectToAction(nameof(Profile));
     }
 
+    // صفحة حالة الحساب ومتابعة توثيق الأوراق والتحقق الإداري
     public async Task<IActionResult> AccountStatus()
     {
         var techId = await GetCurrentTechnicianIdAsync();

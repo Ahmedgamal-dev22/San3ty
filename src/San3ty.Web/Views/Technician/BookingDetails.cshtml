@@ -326,6 +326,25 @@
                         <span class="font-medium text-slate-600">@Model.AddressDetails</span>
                     </p>
                 </div>
+
+                @if (Model.Latitude.HasValue && Model.Longitude.HasValue)
+                {
+                    <div class="pt-3 border-t border-slate-100 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-500 font-bold text-[11px] flex items-center gap-1">
+                                <span class="material-symbols-outlined text-xs text-orange-600">pin_drop</span>
+                                <span>موقع العميل على الخريطة (Leaflet):</span>
+                            </span>
+                            <a href="https://www.google.com/maps/dir/?api=1&destination=@Model.Latitude.Value,@Model.Longitude.Value" 
+                               target="_blank" rel="noopener noreferrer"
+                               class="text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200 transition-colors flex items-center gap-1 shadow-2xs">
+                                <span class="material-symbols-outlined text-xs">navigation</span>
+                                <span>فتح في Google Maps</span>
+                            </a>
+                        </div>
+                        <div id="techBookingMap" class="w-full h-44 rounded-xl border border-slate-200 overflow-hidden z-0 shadow-inner"></div>
+                    </div>
+                }
             </div>
         </div>
 
@@ -379,3 +398,32 @@
         }
     </div>
 </div>
+
+@if (Model.Latitude.HasValue && Model.Longitude.HasValue)
+{
+    @section Scripts {
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const lat = @Model.Latitude.Value;
+                const lng = @Model.Longitude.Value;
+                const map = L.map('techBookingMap').setView([lat, lng], 14);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(map);
+
+                L.marker([lat, lng])
+                    .addTo(map)
+                    .bindPopup("<b>موقع العميل:</b><br>@Model.CustomerName<br>@Model.AddressDetails")
+                    .openPopup();
+
+                setTimeout(function () {
+                    map.invalidateSize();
+                }, 300);
+            });
+        </script>
+    }
+}

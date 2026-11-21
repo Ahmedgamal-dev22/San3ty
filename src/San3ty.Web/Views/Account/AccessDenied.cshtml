@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "غير مصرح بالدخول";
+}
+
+<div class="max-w-md mx-auto py-12 sm:py-20 text-center space-y-6">
+    <div class="inline-flex p-4 rounded-3xl bg-red-100 text-red-600 shadow-xs">
+        <span class="material-symbols-outlined text-6xl">gpp_maybe</span>
+    </div>
+
+    <div class="space-y-2">
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900">غير مصرح لك بالوصول (403)</h1>
+        <p class="text-xs sm:text-sm text-slate-500 font-semibold max-w-sm mx-auto">
+            عفواً، حسابك الحالي لا يمتلك الصلاحيات الإدارية أو التصريح المطلوب لعرض هذه الصفحة أو المورد.
+        </p>
+    </div>
+
+    <div class="pt-4 flex items-center justify-center gap-3">
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="Admin" asp-action="Dashboard" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs transition-colors shadow-sm">
+                العودة للوحة الإدارة
+            </a>
+        }
+        else if (User.IsInRole("Provider"))
+        {
+            <a asp-controller="Technician" asp-action="Dashboard" class="px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs transition-colors shadow-sm">
+                العودة للوحة الفني
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Customer" asp-action="Index" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs transition-colors shadow-sm">
+                العودة لبوابة العميل
+            </a>
+        }
+
+        <form asp-controller="Account" asp-action="Logout" method="post" class="inline">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-black text-xs transition-colors">
+                تسجيل الدخول بحساب آخر
+            </button>
+        </form>
+    </div>
+</div>

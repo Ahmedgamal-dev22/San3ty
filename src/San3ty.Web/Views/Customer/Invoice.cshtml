@@ -6,13 +6,26 @@
 }
 
 <div class="max-w-3xl mx-auto space-y-8 pb-20">
-    <!-- Breadcrumb -->
-    <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
-        <a asp-controller="Customer" asp-action="Index" class="hover:text-emerald-700">@Loc["HomeNav"]</a>
-        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
-        <a asp-controller="Customer" asp-action="BookingDetails" asp-route-id="@Model.BookingId" class="hover:text-emerald-700">#@Model.OrderNumber</a>
-        <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
-        <span class="text-slate-900">@Loc["CustomerInvoiceTitle"]</span>
+    <!-- Breadcrumb & Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+            <a asp-controller="Customer" asp-action="Index" class="hover:text-emerald-700">@Loc["HomeNav"]</a>
+            <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+            <a asp-controller="Customer" asp-action="BookingDetails" asp-route-id="@Model.BookingId" class="hover:text-emerald-700">#@Model.OrderNumber</a>
+            <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">chevron_left</span>
+            <span class="text-slate-900">@Loc["CustomerInvoiceTitle"]</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="window.print()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs rounded-xl shadow-xs transition-all flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">print</span>
+                <span>طباعة الإيصال الرسمي</span>
+            </button>
+            <button type="button" onclick="copyInvoiceCode('#@Model.OrderNumber', this)" class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm copy-inv-icon">content_copy</span>
+                <span class="copy-text">نسخ رقم الطلب</span>
+            </button>
+        </div>
     </div>
 
     <!-- Official Invoice Container -->
@@ -115,16 +128,36 @@
             </div>
         </div>
 
-        <!-- 7-Day Warranty Guarantee Stamp -->
-        <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-5 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black shrink-0">
-                <span class="material-symbols-outlined text-2xl">verified</span>
+        <!-- 7-Day Warranty Guarantee Stamp & Terms Accordion -->
+        <div class="border border-emerald-200 rounded-2xl overflow-hidden">
+            <div class="bg-gradient-to-r from-emerald-50 to-teal-50 p-5 flex items-center justify-between cursor-pointer" onclick="toggleAccordion('warrantyTerms')">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black shrink-0 shadow-xs">
+                        <span class="material-symbols-outlined text-2xl">verified</span>
+                    </div>
+                    <div class="space-y-0.5">
+                        <h4 class="text-xs font-black text-emerald-950">@Loc["Feature_Warranty7Days"]</h4>
+                        <p class="text-[11px] text-emerald-800 font-medium">
+                            @Loc["WarrantyNotice"]
+                        </p>
+                    </div>
+                </div>
+                <span class="material-symbols-outlined text-emerald-700 transition-transform duration-200" id="warrantyTermsIcon">expand_more</span>
             </div>
-            <div class="space-y-0.5">
-                <h4 class="text-xs font-black text-emerald-950">@Loc["Feature_Warranty7Days"]</h4>
-                <p class="text-[11px] text-emerald-800 font-medium">
-                    @Loc["WarrantyNotice"]
-                </p>
+            
+            <div id="warrantyTerms" class="hidden bg-white p-5 border-t border-emerald-100 text-xs text-slate-600 space-y-2">
+                <div class="flex items-start gap-2">
+                    <span class="material-symbols-outlined text-emerald-600 text-base shrink-0 mt-0.5">check_circle</span>
+                    <span>يشمل الضمان إعادة الكشف والإصلاح مجاناً في حال تكرار نفس العطل خلال 7 أيام من تاريخ انتهاء الخدمة.</span>
+                </div>
+                <div class="flex items-start gap-2">
+                    <span class="material-symbols-outlined text-emerald-600 text-base shrink-0 mt-0.5">check_circle</span>
+                    <span>في حال عدم حل المشكلة من قبل الفني، تضمن منصة صنعتي استرداد أموالك كاملة أو إرسال فني خبير بديل.</span>
+                </div>
+                <div class="flex items-start gap-2">
+                    <span class="material-symbols-outlined text-amber-500 text-base shrink-0 mt-0.5">info</span>
+                    <span>لا يشمل الضمان الأعطال الناتجة عن سوء الاستخدام أو التدخل من فني غير معتمد خارج منصة صنعتي.</span>
+                </div>
             </div>
         </div>
 
@@ -151,6 +184,45 @@
                     </label>
                 </div>
 
+                <!-- Stripe Card Details Container (Invoice settlement) -->
+                <div id="stripeInvoiceContainer" class="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <span class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-sm text-emerald-600">lock</span>
+                            <span>سداد متبقي الفاتورة بالفيزا (Stripe Payment)</span>
+                        </span>
+                        <button type="button" id="btnFillStripeInvoice" class="text-[10px] font-bold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 px-2 py-0.5 rounded border border-emerald-300 transition-colors">
+                            ملء كارت Stripe Test
+                        </button>
+                    </div>
+                    <div class="space-y-2">
+                        <div>
+                            <label class="text-[11px] font-bold text-slate-600 block mb-0.5">رقم البطاقة</label>
+                            <input type="text" id="invCardNumber" placeholder="4242 •••• •••• 4242" maxlength="19"
+                                   class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl border border-slate-300 focus:border-emerald-600 outline-none bg-white ltr" />
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[11px] font-bold text-slate-600 block mb-0.5">تاريخ الانتهاء</label>
+                                <input type="text" id="invCardExpiry" placeholder="12/28" maxlength="5"
+                                       class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl border border-slate-300 focus:border-emerald-600 outline-none bg-white ltr text-center" />
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-bold text-slate-600 block mb-0.5">رمز الأمان (CVC)</label>
+                                <input type="password" id="invCardCvc" placeholder="123" maxlength="3"
+                                       class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl border border-slate-300 focus:border-emerald-600 outline-none bg-white ltr text-center" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 font-bold pt-1">
+                        <span class="flex items-center gap-1">
+                            <span class="material-symbols-outlined text-xs text-emerald-600">verified</span>
+                            <span>مشفر ومؤمن بالكامل عبر بوابة Stripe العالمية</span>
+                        </span>
+                        <span class="font-mono text-slate-500">256-bit SSL</span>
+                    </div>
+                </div>
+
                 <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
                     <span class="material-symbols-outlined text-base">check_circle</span>
                     <span>@Loc["PayAndConfirmBtn"] (@Model.RemainingBalance.ToString("N0") @currency)</span>
@@ -173,3 +245,63 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function toggleAccordion(id) {
+            const el = document.getElementById(id);
+            const icon = document.getElementById(id + 'Icon');
+            if (el) {
+                el.classList.toggle('hidden');
+                if (icon) {
+                    icon.classList.toggle('rotate-180');
+                }
+            }
+        }
+
+        function copyInvoiceCode(text, btn) {
+            navigator.clipboard.writeText(text).then(() => {
+                const icon = btn.querySelector('.copy-inv-icon');
+                const label = btn.querySelector('.copy-text');
+                if (icon && label) {
+                    const originalText = label.textContent;
+                    icon.textContent = 'check';
+                    icon.classList.add('text-emerald-600');
+                    label.textContent = 'تم النسخ!';
+                    setTimeout(() => {
+                        icon.textContent = 'content_copy';
+                        icon.classList.remove('text-emerald-600');
+                        label.textContent = originalText;
+                    }, 2000);
+                }
+            });
+        }
+
+        const radioInvs = document.querySelectorAll('input[name="paymentMethod"]');
+        const stripeInv = document.getElementById('stripeInvoiceContainer');
+        const fillInvBtn = document.getElementById('btnFillStripeInvoice');
+        const invCardNum = document.getElementById('invCardNumber');
+        const invCardExp = document.getElementById('invCardExpiry');
+        const invCardCvc = document.getElementById('invCardCvc');
+
+        if (radioInvs && stripeInv) {
+            radioInvs.forEach(r => {
+                r.addEventListener('change', function () {
+                    if (this.value === 'CreditCard') {
+                        stripeInv.style.display = 'block';
+                    } else {
+                        stripeInv.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        if (fillInvBtn) {
+            fillInvBtn.addEventListener('click', function () {
+                invCardNum.value = '4242 4242 4242 4242';
+                invCardExp.value = '12/28';
+                invCardCvc.value = '123';
+            });
+        }
+    </script>
+}

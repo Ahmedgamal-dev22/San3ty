@@ -17,6 +17,8 @@ public class Booking
     public string Governorate { get; set; } = string.Empty;
     public string District { get; set; } = string.Empty;
     public string AddressDetails { get; set; } = string.Empty;
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? PreferredDate { get; set; }

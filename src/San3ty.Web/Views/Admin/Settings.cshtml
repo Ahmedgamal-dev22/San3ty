@@ -101,18 +101,30 @@
                                 <span class="text-base font-black text-orange-600">@s.InspectionFee.ToString("N0")</span> <span class="text-xs text-slate-500 font-bold">ج.م</span>
                             </td>
                             <td class="py-4 px-4">
-                                @if (s.IsActive)
-                                {
-                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300">
-                                        مفعلة
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-200 text-slate-600">
-                                        معطلة
-                                    </span>
-                                }
+                                <div class="flex items-center gap-2">
+                                    @if (s.IsActive)
+                                    {
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300">
+                                            مفعلة
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-200 text-slate-600">
+                                            معطلة
+                                        </span>
+                                    }
+
+                                    <form asp-action="UpdateServiceFee" method="post" class="inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="ServiceId" value="@s.Id" />
+                                        <input type="hidden" name="InspectionFee" value="@s.InspectionFee" />
+                                        <input type="hidden" name="IsActive" value="@(s.IsActive ? "false" : "true")" />
+                                        <button type="submit" class="px-2 py-0.5 rounded-lg text-[10px] font-black transition-colors @(s.IsActive ? "text-rose-600 hover:bg-rose-50 border border-rose-200" : "text-emerald-700 hover:bg-emerald-50 border border-emerald-200")" title="@(s.IsActive ? "تعطيل الخدمة" : "تفعيل الخدمة")">
+                                            @(s.IsActive ? "تعطيل" : "تفعيل")
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                             <td class="py-4 px-6 text-center">
                                 <form asp-action="UpdateServiceFee" method="post" class="flex items-center justify-center gap-2">

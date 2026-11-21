@@ -42,6 +42,13 @@ public interface ITechnicianRepository
         string? searchTerm = null,
         string? sortBy = null,
         bool isAscending = false);
+    Task<(List<Technician> Items, int TotalCount)> GetPagedWithLoadingAsync(
+        VerificationStatus? status = null,
+        string? searchTerm = null,
+        string? sortBy = null,
+        bool isAscending = false,
+        int pageNumber = 1,
+        int pageSize = 10);
 
     // =========================================================================
     // 5. Aggregate & Domain Operations (Replaces TechnicianBL)

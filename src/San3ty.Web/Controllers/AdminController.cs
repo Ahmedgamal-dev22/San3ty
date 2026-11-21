@@ -1,17 +1,20 @@
 ﻿using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using San3ty.Application.Interfaces.Admin;
 using San3ty.Application.ViewModels.Admin;
 using San3ty.Domain.Enums;
+using San3ty.Infrastructure.Data;
 using San3ty.Web.Resources;
 
 namespace San3ty.Web.Controllers;
 
 /// <summary>
 /// Controller for the Central Administration Portal.
-/// Manages verification, dispute resolution, financial withdrawals, user governance, and catalog configurations.
+/// Protected by Role-based Authorization: Only Administrators can access these endpoints.
 /// </summary>
+[Authorize(Roles = IdentitySeeder.RoleAdmin)]
 public class AdminController(
     IAdminDashboardService dashboardService,
     IAdminTechnicianService technicianService,
@@ -33,6 +36,7 @@ public class AdminController(
     // =========================================================================
     // 1. Dashboard
     // =========================================================================
+    // صفحة لوحة تحكم الإدارة ومؤشرات الأداء العامة (KPIs)
     [HttpGet]
     public async Task<IActionResult> Dashboard()
     {
@@ -43,13 +47,21 @@ public class AdminController(
     // =========================================================================
     // 2. Technician Verification
     // =========================================================================
+    // صفحة فحص ومراجعة واعتماد أوراق الفنيين الجدد
     [HttpGet]
-    public async Task<IActionResult> Technicians(VerificationStatus? status, string? searchTerm, string? sortBy, bool isAscending = false)
+    public async Task<IActionResult> Technicians(
+        VerificationStatus? status,
+        string? searchTerm,
+        string? sortBy,
+        bool isAscending = false,
+        int page = 1)
     {
-        var vm = await technicianService.GetTechniciansListAsync(status, searchTerm, sortBy, isAscending);
+        if (page < 1) page = 1;
+        var vm = await technicianService.GetTechniciansListAsync(status, searchTerm, sortBy, isAscending, pageNumber: page, pageSize: 10);
         return View(vm);
     }
 
+    // صفحة مراجعة المستندات والفيش الجنائي والبطاقة لفني محدد
     [HttpGet]
     public async Task<IActionResult> TechnicianDetails(int id)
     {
@@ -62,6 +74,7 @@ public class AdminController(
         return View(vm);
     }
 
+    // زرار اعتماد أو رفض الفني مع تسجيل قرار الإدارة والسبب
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> VerifyTechnician(VerifyTechnicianInputViewModel model)
@@ -100,6 +113,7 @@ public class AdminController(
     // =========================================================================
     // 3. Complaints & Disputes Management
     // =========================================================================
+    // صفحة إدارة وفض الشكاوى والنزاعات بين العملاء والفنيين
     [HttpGet]
     public async Task<IActionResult> Complaints(ComplaintStatus? status)
     {
@@ -107,6 +121,7 @@ public class AdminController(
         return View(vm);
     }
 
+    // زرار حل الشكوى وتحديد نوع التعويض (زيارة مجانية / استرداد / فحص)
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResolveComplaint(ResolveComplaintInputViewModel model)
@@ -143,6 +158,7 @@ public class AdminController(
     // =========================================================================
     // 4. Financial & Withdrawals Management
     // =========================================================================
+    // صفحة مراجعة طلبات سحب الأرباح والتحويلات المالية للفنيين
     [HttpGet]
     public async Task<IActionResult> Withdrawals(WithdrawalStatus? status)
     {
@@ -150,6 +166,7 @@ public class AdminController(
         return View(vm);
     }
 
+    // زرار الموافقة على تحويل الأرباح أو رفض الطلب
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ReviewWithdrawal(ReviewWithdrawalInputViewModel model)
@@ -188,6 +205,7 @@ public class AdminController(
     // =========================================================================
     // 5. User & Suspension Management
     // =========================================================================
+    // صفحة إدارة حسابات المستخدمين والتحكم في حالات الحسابات
     [HttpGet]
     public async Task<IActionResult> Users(string? search, string? role, AccountStatus? status, string? sortBy = "date", bool isAscending = false)
     {
@@ -195,6 +213,7 @@ public class AdminController(
         return View(vm);
     }
 
+    // زرار تجميد أو إعادة تفعيل حساب مستخدم (عميل أو فني)
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ChangeUserStatus(UserStatusChangeInputViewModel model)
@@ -231,6 +250,7 @@ public class AdminController(
     // =========================================================================
     // 6. Platform & Service Catalog Settings
     // =========================================================================
+    // صفحة إعدادات المنصة وإدارة تصنيفات الخدمات ونسبة العمولة
     [HttpGet]
     public async Task<IActionResult> Settings()
     {
@@ -238,6 +258,7 @@ public class AdminController(
         return View(vm);
     }
 
+    // زرار تعديل رسم المعاينة الأساسي لخدمة معينة
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateServiceFee(UpdateServiceFeeInputViewModel model)
@@ -271,6 +292,7 @@ public class AdminController(
         return RedirectToAction(nameof(Settings));
     }
 
+    // زرار إضافة تخصص وخدمة صيانة جديدة في المنصة
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateService(CreateServiceInputViewModel model)
@@ -304,6 +326,7 @@ public class AdminController(
         return RedirectToAction(nameof(Settings));
     }
 
+    // زرار تحديث نسبة عمولة المنصة العامة (Commission Rate)
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateCommission(UpdateCommissionInputViewModel model)

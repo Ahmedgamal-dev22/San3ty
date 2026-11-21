@@ -21,7 +21,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="AppName" xml:space="preserve"><value>San3ty</value></data>
-  <data name="AppSubtitle" xml:space="preserve"><value>Certified Technicians Portal</value></data>
+  <data name="AppSubtitle" xml:space="preserve"><value>The Craft at Your Doorstep</value></data>
   <data name="BrandNameFull" xml:space="preserve"><value>San3ty | Home Services</value></data>
   <data name="Technician" xml:space="preserve"><value>Technician:</value></data>
   <data name="NewTechnician" xml:space="preserve"><value>New Technician</value></data>

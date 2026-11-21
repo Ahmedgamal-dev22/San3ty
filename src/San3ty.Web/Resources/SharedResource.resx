@@ -21,7 +21,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="AppName" xml:space="preserve"><value>صنعتي</value></data>
-  <data name="AppSubtitle" xml:space="preserve"><value>بوابة الفنيين المعتمدين</value></data>
+  <data name="AppSubtitle" xml:space="preserve"><value>الصنعة عندك.</value></data>
   <data name="BrandNameFull" xml:space="preserve"><value>صنعتي | San3ty</value></data>
   <data name="Technician" xml:space="preserve"><value>الصنايعي:</value></data>
   <data name="NewTechnician" xml:space="preserve"><value>فني جديد</value></data>

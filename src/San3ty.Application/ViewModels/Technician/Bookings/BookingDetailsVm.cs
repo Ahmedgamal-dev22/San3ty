@@ -11,6 +11,8 @@ public class BookingDetailsViewModel
     public string Governorate { get; set; } = string.Empty;
     public string District { get; set; } = string.Empty;
     public string AddressDetails { get; set; } = string.Empty;
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
     public string ProblemDescription { get; set; } = string.Empty;
     public DateTime? PreferredDate { get; set; }
     public TimeSlot PreferredTimeSlot { get; set; }

@@ -28,6 +28,9 @@ public class CreateBookingViewModel
     [Required(ErrorMessage = "تفاصيل العنوان ورقم العمارة والشقة مطلوبة")]
     public string AddressDetails { get; set; } = string.Empty;
 
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+
     public string? AttachmentUrl { get; set; }
 
     public List<DateTime> AvailableSlots { get; set; } = [];
@@ -57,6 +60,8 @@ public class BookingTrackingViewModel
     public string ServiceName { get; set; } = string.Empty;
     public DateTime? ScheduledDateTime { get; set; }
     public string AddressDetails { get; set; } = string.Empty;
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
     public string ProblemDescription { get; set; } = string.Empty;
     public decimal DepositPaid { get; set; }
 
@@ -70,6 +75,8 @@ public class BookingTrackingViewModel
 public class CustomerBookingsListViewModel
 {
     public BookingStatus? SelectedFilter { get; set; }
+    public string? FilterGroup { get; set; }
+    public string? SearchQuery { get; set; }
     public List<CustomerBookingItemViewModel> Bookings { get; set; } = [];
     public int ActiveCount { get; set; }
     public int CompletedCount { get; set; }

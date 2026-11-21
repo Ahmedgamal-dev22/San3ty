@@ -44,10 +44,19 @@ public class TechnicianSearchFilterViewModel
     public decimal? MinRating { get; set; }
     public bool AvailableTodayOnly { get; set; }
     public string? SearchQuery { get; set; }
+    public string? SortBy { get; set; } = "rating_desc";
 
+    public int PageNumber { get; set; } = 1;
+    public int PageSize { get; set; } = 9;
+    public int TotalCount { get; set; }
+    public int TotalPages => (int)Math.Ceiling((double)TotalCount / (PageSize > 0 ? PageSize : 9));
+    public bool HasPreviousPage => PageNumber > 1;
+    public bool HasNextPage => PageNumber < TotalPages;
+
+    public List<string> AvailableGovernorates { get; set; } = [];
     public List<ServiceCardViewModel> AvailableServices { get; set; } = [];
     public List<TechnicianSearchResultViewModel> Results { get; set; } = [];
-    public int TotalResultsCount => Results.Count;
+    public int TotalResultsCount => TotalCount > 0 ? TotalCount : Results.Count;
 }
 
 public class TechnicianSearchResultViewModel

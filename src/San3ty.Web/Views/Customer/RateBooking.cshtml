@@ -14,15 +14,15 @@
     </div>
 
     <!-- Rating Card -->
-    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs text-center">
-        <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-500 border border-amber-200 mx-auto flex items-center justify-center">
-            <span class="material-symbols-outlined text-3xl">star</span>
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 space-y-6 shadow-sm text-center">
+        <div class="w-20 h-20 rounded-3xl bg-amber-50 text-amber-500 border border-amber-200 mx-auto flex items-center justify-center shadow-xs">
+            <span class="material-symbols-outlined text-4xl">hotel_class</span>
         </div>
 
         <div class="space-y-1">
             <h1 class="text-2xl font-black text-slate-900">@string.Format(Loc["RateExperienceHeader"].Value, Model.TechnicianName)</h1>
             <p class="text-xs text-slate-500 font-bold">
-                @Loc["RateExperienceSub"]
+                رأيك يساعدنا في الحفاظ على أعلى معايير الجودة ومكافأة الفنيين المتميزين
             </p>
         </div>
 
@@ -30,37 +30,99 @@
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="BookingId" />
             <input type="hidden" asp-for="TechnicianName" />
+            <input type="hidden" asp-for="Rating" id="selectedRatingInput" value="@(Model.Rating > 0 ? Model.Rating : 5)" />
 
             <div asp-validation-summary="ModelOnly" class="text-rose-600 text-xs font-bold bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
 
-            <!-- Star Rating Selection -->
-            <div class="space-y-2">
-                <label class="text-xs font-black text-slate-700 block">@Loc["SelectOverallRating"]</label>
-                <div class="flex items-center justify-center gap-2 text-3xl text-amber-400">
-                    @for (int i = 5; i >= 1; i--)
+            <!-- Interactive Star Rating Selection -->
+            <div class="space-y-3 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                <label class="text-xs font-black text-slate-700 block">اضغط لتحديد تقييمك العام:</label>
+                
+                <div class="flex items-center justify-center gap-2" id="starContainer" dir="ltr">
+                    @for (int i = 1; i <= 5; i++)
                     {
-                        <label class="cursor-pointer hover:scale-125 transition-transform">
-                            <input type="radio" asp-for="Rating" value="@i" class="sr-only peer" />
-                            <span class="material-symbols-outlined text-3xl peer-checked:text-amber-500 peer-checked:fill-1 text-slate-300">star</span>
-                        </label>
+                        <button type="button" class="star-btn p-1 text-slate-300 hover:scale-125 transition-all duration-200 focus:outline-none" data-value="@i">
+                            <span class="material-symbols-outlined text-4xl fill-1">star</span>
+                        </button>
                     }
                 </div>
-                <span asp-validation-for="Rating" class="text-rose-600 text-[10px] font-bold"></span>
+
+                <!-- Live Rating Feedback Label -->
+                <div id="ratingFeedback" class="text-xs font-black text-amber-700 bg-amber-100/70 border border-amber-200 py-1.5 px-4 rounded-xl inline-block shadow-xs transition-all">
+                    ⭐⭐⭐⭐⭐ 5 نجوم: خدمة أسطورية وممتازة جداً!
+                </div>
+                
+                <span asp-validation-for="Rating" class="text-rose-600 text-[10px] font-bold block"></span>
             </div>
 
             <!-- Comments Area -->
             <div class="space-y-1 rtl:text-right ltr:text-left">
                 <label asp-for="Comment" class="text-xs font-black text-slate-700 block">@Loc["RateDetailedComment"]</label>
-                <textarea asp-for="Comment" rows="4" placeholder="@Loc["RateCommentPlaceholder"]" 
-                          class="w-full px-3.5 py-2.5 text-xs font-bold rounded-2xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none"></textarea>
+                <textarea asp-for="Comment" rows="4" placeholder="شاركنا تفاصيل تجربتك، مدى التزام الفني بالموعد، ونظافة العمل..." 
+                          class="w-full px-4 py-3 text-xs font-bold rounded-2xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none transition-all"></textarea>
                 <span asp-validation-for="Comment" class="text-rose-600 text-[10px] font-bold"></span>
             </div>
 
             <!-- Submit -->
-            <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+            <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
                 <span class="material-symbols-outlined text-base">send</span>
                 <span>@Loc["SubmitRatingAndPublishBtn"]</span>
             </button>
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const starBtns = document.querySelectorAll('.star-btn');
+            const ratingInput = document.getElementById('selectedRatingInput');
+            const feedback = document.getElementById('ratingFeedback');
+
+            const descriptions = {
+                1: '⭐ نجمة واحدة: تجربة سيئة وغير مرضية',
+                2: '⭐⭐ نجمتان: دون المستوى وبحاجة لتحسين',
+                3: '⭐⭐⭐ 3 نجوم: جيدة ومقبولة بشكل عام',
+                4: '⭐⭐⭐⭐ 4 نجوم: ممتازة جداً وملتزمة',
+                5: '⭐⭐⭐⭐⭐ 5 نجوم: أسطورية وفوق التوقعات!'
+            };
+
+            function updateStars(val) {
+                starBtns.forEach(btn => {
+                    const btnVal = parseInt(btn.getAttribute('data-value'));
+                    const icon = btn.querySelector('.material-symbols-outlined');
+                    if (btnVal <= val) {
+                        icon.classList.remove('text-slate-300');
+                        icon.classList.add('text-amber-500');
+                    } else {
+                        icon.classList.remove('text-amber-500');
+                        icon.classList.add('text-slate-300');
+                    }
+                });
+                feedback.textContent = descriptions[val] || '';
+            }
+
+            // Initial state
+            updateStars(parseInt(ratingInput.value) || 5);
+
+            starBtns.forEach(btn => {
+                btn.addEventListener('mouseenter', () => {
+                    const val = parseInt(btn.getAttribute('data-value'));
+                    updateStars(val);
+                });
+
+                btn.addEventListener('click', () => {
+                    const val = parseInt(btn.getAttribute('data-value'));
+                    ratingInput.value = val;
+                    updateStars(val);
+                });
+            });
+
+            document.getElementById('starContainer').addEventListener('mouseleave', () => {
+                const currentVal = parseInt(ratingInput.value) || 5;
+                updateStars(currentVal);
+            });
+        });
+    </script>
+}

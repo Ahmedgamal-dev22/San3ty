@@ -3,51 +3,6 @@
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 }
 
-@section HeaderCenter {
-    <!-- Demo Helper: Switch Mock Technician -->
-    <div class="hidden lg:flex items-center gap-2">
-        <div class="bg-slate-100 border border-slate-300 rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs">
-            <span class="material-symbols-outlined text-slate-600 text-sm">switch_account</span>
-            <span class="text-slate-700 font-bold">@Loc["Technician"]</span>
-            <div class="flex items-center gap-1">
-                @if (ViewBag.AllTechnicians is List<Technician> allTechs && allTechs.Any())
-                {
-                    foreach (var tech in allTechs)
-                    {
-                        <a asp-controller="Technician" asp-action="SwitchTechnician" asp-route-id="@tech.Id" 
-                           class="px-2.5 py-1 rounded-lg text-xs font-black transition-all @(ViewBag.CurrentTechId == tech.Id ? "bg-orange-600 text-white shadow-sm" : "bg-white text-slate-800 hover:bg-orange-50 hover:text-orange-600 border border-slate-300")">
-                            @tech.FullName
-                        </a>
-                    }
-                }
-            </div>
-            <a asp-controller="Technician" asp-action="RegisterTechnician" 
-               class="px-2.5 py-1 rounded-lg text-xs font-black text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-400 flex items-center gap-0.5 transition-colors" 
-               title="@Loc["NewTechnician"]">
-                <span class="material-symbols-outlined text-xs">add</span>
-                <span>@Loc["NewTechnician"]</span>
-            </a>
-        </div>
-
-        <!-- Admin Portal Quick Switcher (Testing & Demo) -->
-        <a asp-controller="Admin" asp-action="Dashboard" 
-           class="bg-slate-900 hover:bg-orange-600 text-white border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5 text-xs font-black shadow-sm transition-all group"
-           title="الانتقال إلى صفحات وبوابة الإدارة (تجربة)">
-            <span class="material-symbols-outlined text-orange-400 group-hover:text-white text-sm">shield_person</span>
-            <span>بوابة الأدمن</span>
-        </a>
-
-        <!-- Customer Portal Quick Switcher (Testing & Demo) -->
-        <a asp-controller="Customer" asp-action="Index" 
-           class="bg-emerald-700 hover:bg-emerald-800 text-white border border-emerald-600 rounded-xl px-3 py-1.5 flex items-center gap-1.5 text-xs font-black shadow-sm transition-all group"
-           title="الانتقال إلى بوابة العميل (تجربة / Test)">
-            <span class="material-symbols-outlined text-emerald-200 group-hover:text-white text-sm">person</span>
-            <span>بوابة العميل</span>
-            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-        </a>
-    </div>
-}
-
 @section HeaderRight {
     <!-- Verified Badge -->
     <a asp-controller="Technician" asp-action="AccountStatus" 
@@ -59,7 +14,9 @@
     <!-- Profile Badge -->
     <a asp-controller="Technician" asp-action="Profile" 
        class="flex items-center gap-2 px-2.5 py-1.5 rounded-full hover:bg-slate-200 border border-slate-300 transition-colors bg-white">
-        <img src="https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&q=80&w=120" alt="Avatar" class="w-7 h-7 rounded-full object-cover border border-slate-300" />
+        <div class="w-7 h-7 rounded-full bg-orange-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+            <span class="material-symbols-outlined text-sm">handyman</span>
+        </div>
         <span class="text-xs font-bold text-slate-900 hidden md:inline">@Loc["Profile"]</span>
     </a>
 }

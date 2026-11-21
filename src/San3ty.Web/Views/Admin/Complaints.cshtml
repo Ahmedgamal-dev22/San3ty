@@ -18,30 +18,38 @@
         </div>
     </div>
 
-    <!-- Status Filter Tabs -->
-    <div class="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1">
-        <a asp-action="Complaints" asp-route-status="" 
-           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(!selectedStatus.HasValue ? "bg-slate-900 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-300")">
-            <span>كافة الشكاوى</span>
-        </a>
+    <!-- Status Filter Tabs & Search Bar -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1 w-full sm:w-auto">
+            <a asp-action="Complaints" asp-route-status="" 
+               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(!selectedStatus.HasValue ? "bg-slate-900 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-300")">
+                <span>كافة الشكاوى</span>
+            </a>
 
-        <a asp-action="Complaints" asp-route-status="@ComplaintStatus.Open" 
-           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == ComplaintStatus.Open ? "bg-red-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-red-50 border border-slate-300")">
-            <span>مفتوحة</span>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == ComplaintStatus.Open ? "bg-red-800 text-red-100" : "bg-red-100 text-red-900")">@Model.OpenCount</span>
-        </a>
+            <a asp-action="Complaints" asp-route-status="@ComplaintStatus.Open" 
+               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == ComplaintStatus.Open ? "bg-red-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-red-50 border border-slate-300")">
+                <span>مفتوحة</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == ComplaintStatus.Open ? "bg-red-800 text-red-100" : "bg-red-100 text-red-900")">@Model.OpenCount</span>
+            </a>
 
-        <a asp-action="Complaints" asp-route-status="@ComplaintStatus.UnderReview" 
-           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == ComplaintStatus.UnderReview ? "bg-amber-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-amber-50 border border-slate-300")">
-            <span>قيد المراجعة</span>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == ComplaintStatus.UnderReview ? "bg-amber-800 text-amber-100" : "bg-amber-100 text-amber-900")">@Model.UnderReviewCount</span>
-        </a>
+            <a asp-action="Complaints" asp-route-status="@ComplaintStatus.UnderReview" 
+               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == ComplaintStatus.UnderReview ? "bg-amber-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-amber-50 border border-slate-300")">
+                <span>قيد المراجعة</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == ComplaintStatus.UnderReview ? "bg-amber-800 text-amber-100" : "bg-amber-100 text-amber-900")">@Model.UnderReviewCount</span>
+            </a>
 
-        <a asp-action="Complaints" asp-route-status="@ComplaintStatus.Resolved" 
-           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == ComplaintStatus.Resolved ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-emerald-50 border border-slate-300")">
-            <span>تم الفصل والحل</span>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == ComplaintStatus.Resolved ? "bg-emerald-800 text-emerald-100" : "bg-emerald-100 text-emerald-900")">@Model.ResolvedCount</span>
-        </a>
+            <a asp-action="Complaints" asp-route-status="@ComplaintStatus.Resolved" 
+               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == ComplaintStatus.Resolved ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-emerald-50 border border-slate-300")">
+                <span>تم الفصل والحل</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == ComplaintStatus.Resolved ? "bg-emerald-800 text-emerald-100" : "bg-emerald-100 text-emerald-900")">@Model.ResolvedCount</span>
+            </a>
+        </div>
+
+        <div class="relative w-full sm:w-72">
+            <span class="material-symbols-outlined absolute rtl:right-3 ltr:left-3 top-2.5 text-slate-400 text-lg">search</span>
+            <input type="text" id="complaintsSearchInput" onkeyup="filterComplaintsCards()" placeholder="ابحث برقم الشكوى، اسم العميل، أو الفني..." 
+                   class="w-full rtl:pr-10 rtl:pl-3 ltr:pl-10 ltr:pr-3 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-slate-800 focus:ring-1 focus:ring-slate-800 outline-none transition-all" />
+        </div>
     </div>
 
     <!-- Complaints Cards / Table -->
@@ -52,7 +60,7 @@
             {
                 var isSevere = complaint.Severity == Severity.Severe;
 
-                <div class="bg-white rounded-2xl border-2 @(isSevere ? "border-red-300 shadow-sm" : "border-slate-200") p-5 sm:p-6 transition-all space-y-4">
+                <div class="complaint-card bg-white rounded-2xl border-2 @(isSevere ? "border-red-300 shadow-sm" : "border-slate-200") p-5 sm:p-6 transition-all space-y-4">
                     <!-- Top Bar -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                         <div class="flex items-center gap-3">
@@ -198,4 +206,23 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function filterComplaintsCards() {
+            const input = document.getElementById('complaintsSearchInput');
+            const filter = input.value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.complaint-card');
+
+            cards.forEach(card => {
+                const text = card.textContent || card.innerText;
+                if (text.toLowerCase().indexOf(filter) > -1) {
+                    card.style.display = "";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        }
+    </script>
+}
 

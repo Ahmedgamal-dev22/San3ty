@@ -183,21 +183,27 @@ public class AdminService :
         VerificationStatus? status,
         string? searchTerm = null,
         string? sortBy = null,
-        bool isAscending = false)
+        bool isAscending = false,
+        int pageNumber = 1,
+        int pageSize = 10)
     {
+        var (items, totalCount) = await technicianRepository.GetPagedWithLoadingAsync(
+            status, searchTerm, sortBy, isAscending, pageNumber, pageSize);
+
         var vm = new AdminTechnicianListViewModel
         {
             SelectedStatus = status,
             SearchTerm = searchTerm,
             SortBy = sortBy,
             IsAscending = isAscending,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount,
             PendingCount = await technicianRepository.CountByStatusAsync(VerificationStatus.Pending),
             VerifiedCount = await technicianRepository.CountByStatusAsync(VerificationStatus.Verified),
-            RejectedCount = await technicianRepository.CountByStatusAsync(VerificationStatus.Rejected)
+            RejectedCount = await technicianRepository.CountByStatusAsync(VerificationStatus.Rejected),
+            Technicians = mapper.Map<List<AdminTechnicianItemViewModel>>(items)
         };
-
-        var list = await technicianRepository.GetAllWithLoadingAsync(status, searchTerm, sortBy, isAscending);
-        vm.Technicians = mapper.Map<List<AdminTechnicianItemViewModel>>(list);
 
         return vm;
     }

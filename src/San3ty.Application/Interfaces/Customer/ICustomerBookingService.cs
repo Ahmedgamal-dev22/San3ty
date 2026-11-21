@@ -10,6 +10,6 @@ public interface ICustomerBookingService
     Task<BookingCheckoutViewModel?> GetCheckoutDetailsAsync(int bookingId, int customerId);
     Task<bool> ConfirmBookingDepositPaymentAsync(int bookingId, string paymentMethod, int customerId);
     Task<BookingTrackingViewModel?> GetBookingTrackingDetailsAsync(int bookingId, int customerId);
-    Task<CustomerBookingsListViewModel> GetCustomerBookingsArchiveAsync(int customerId, BookingStatus? status);
+    Task<CustomerBookingsListViewModel> GetCustomerBookingsArchiveAsync(int customerId, BookingStatus? status = null, string? filterGroup = null, string? searchQuery = null);
     Task<bool> CancelBookingAsync(int bookingId, string reason, int customerId);
 }

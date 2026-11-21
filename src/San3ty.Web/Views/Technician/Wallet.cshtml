@@ -175,13 +175,41 @@
                 <div>
                     <label asp-for="NewWithdrawalAmount" class="block text-xs font-bold text-slate-800 mb-1.5">@Loc["WithdrawalAmountLabel"]</label>
                     <div class="relative">
-                        <input asp-for="NewWithdrawalAmount" type="number" min="100" max="@Model.Balance" step="50" class="w-full text-sm font-bold font-mono rounded-xl border border-slate-300 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20 p-3 rtl:pl-12 ltr:pr-12 text-slate-900" />
+                        <input asp-for="NewWithdrawalAmount" id="withdrawalAmountInput" type="number" min="100" max="@Model.Balance" step="50" class="w-full text-sm font-bold font-mono rounded-xl border border-slate-300 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20 p-3 rtl:pl-12 ltr:pr-12 text-slate-900" />
                         <span class="absolute rtl:left-4 ltr:right-4 top-3 text-xs font-bold text-slate-500">@Loc["EgyptianPound"]</span>
                     </div>
                     <span asp-validation-for="NewWithdrawalAmount" class="text-red-500 text-xs mt-1 block font-semibold"></span>
+
+                    <!-- Quick Preset Pills -->
+                    <div class="flex items-center gap-1.5 pt-2 flex-wrap text-[11px] font-bold">
+                        <span class="text-slate-400">مبالغ سريعة:</span>
+                        <button type="button" onclick="setWithdrawalAmount(100)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-100 hover:text-orange-700 text-slate-700 border border-slate-200 transition-colors">100 ج.م</button>
+                        <button type="button" onclick="setWithdrawalAmount(250)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-100 hover:text-orange-700 text-slate-700 border border-slate-200 transition-colors">250 ج.م</button>
+                        <button type="button" onclick="setWithdrawalAmount(500)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-100 hover:text-orange-700 text-slate-700 border border-slate-200 transition-colors">500 ج.م</button>
+                        @if (Model.Balance >= 100)
+                        {
+                            <button type="button" onclick="setWithdrawalAmount(@((int)Model.Balance))" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 transition-colors">الكل (@Model.Balance.ToString("N0") ج.م)</button>
+                        }
+                    </div>
                 </div>
 
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 mt-4" @(Model.Balance < 100 ? "disabled" : "")>
+                <!-- Payout Destination Details -->
+                <div class="space-y-2 pt-2 border-t border-slate-100">
+                    <label class="block text-xs font-bold text-slate-800">طريقة استلام الأرباح:</label>
+                    <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                        <label class="p-2.5 rounded-xl border border-slate-200 has-[:checked]:border-orange-600 has-[:checked]:bg-orange-50 cursor-pointer flex items-center gap-2">
+                            <input type="radio" name="payoutMethod" value="InstaPay" checked class="text-orange-600" />
+                            <span>إنستاباي (InstaPay)</span>
+                        </label>
+                        <label class="p-2.5 rounded-xl border border-slate-200 has-[:checked]:border-orange-600 has-[:checked]:bg-orange-50 cursor-pointer flex items-center gap-2">
+                            <input type="radio" name="payoutMethod" value="VodafoneCash" class="text-orange-600" />
+                            <span>فودافون كاش</span>
+                        </label>
+                    </div>
+                    <input type="text" name="payoutAccount" placeholder="أدخل معرف إنستاباي (user@instapay) أو رقم المحفظة" class="w-full text-xs font-bold rounded-xl border border-slate-300 p-2.5 focus:border-orange-600 outline-none" required />
+                </div>
+
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-all shadow-xs hover:shadow-md flex items-center justify-center gap-1.5 mt-4" @(Model.Balance < 100 ? "disabled" : "")>
                     <span class="material-symbols-outlined text-sm">outbox</span>
                     <span>@Loc["BtnRequestWithdrawal"]</span>
                 </button>
@@ -192,4 +220,12 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        function setWithdrawalAmount(val) {
+            const input = document.getElementById('withdrawalAmountInput');
+            if (input) {
+                input.value = val;
+            }
+        }
+    </script>
 }

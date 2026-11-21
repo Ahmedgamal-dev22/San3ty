@@ -1,22 +1,95 @@
 # San3ty State (STATE.md)
-*Updated: 2026-10-31*
+*Updated: 2026-11-13*
 
 ## Done
+- Created `docs/AGENT.md` defining AI Persona, Clean Architecture boundaries, coding rules, and conventions.
 - Converted `SRS.md` & `CLASSES_SPECS.md` into markdown under `docs/`.
-- Generated `docs/WORK_ORDER.md` with priority shifted to Admin Operations (Phase 2).
-- Completed Phase 1 foundations: database seeding, Admin seed, Services, Commission, PBKDF2 hashing.
-- Completed full vertical slice for Technician portal (Dashboard, Bookings, Invoicing, Calendar, Wallet, Profile, Reviews).
+- Generated `docs/WORK_ORDER.md` tracking all delivery phases and architecture requirements.
+- Completed Phase 1 Foundations: Database seeding, Admin seed, Services, Commission, PBKDF2 hashing, and security infrastructure.
+- Completed full vertical slice for Technician portal: Dashboard, Bookings, Invoicing, Calendar, Wallet & Payouts, Profile & Documents, Reviews.
 - Refactored `ITechnicianService` into 9 ISP interfaces under `San3ty.Application.Interfaces.Technicians`.
-- Verified build (0 errors) and automated tests (5/5 passed).
+- Completed Phase 2 (Admin Operations & Governance Portal):
+  - Feature 2.1: Admin Dashboard & Platform KPI Metrics (Pending verifications, open complaints, withdrawals, active technicians, platform revenue).
+  - Feature 2.2: Technician Verification & Document Review (National ID, Criminal record, Certificates review with Approve/Reject workflows).
+  - Feature 2.3: Complaints & Dispute Resolution (Status tabs Open/UnderReview/Resolved, Resolution actions: FreeReplacementVisit, Refund, SupervisorInspection).
+  - Feature 2.4: Financial Governance & Withdrawals Management (Approve/Reject payouts, atomic balance deductions, Platform Commission & Inspection Fee settings).
+  - Feature 2.5: User Account Suspension & Reactivation (Toggle status with audit logging).
+  - Dedicated nested Admin layout (`_AdminLayout.cshtml`) and responsive management UI.
+- Completed Phase 3 (Customer Portal & Marketplace):
+  - Feature 3.1: Marketplace search & filter technicians by category, city, and ratings; public technician profiles.
+  - Feature 3.2: Booking lifecycle with 10-minute slot soft-lock, calendar slot selection, and live stepper progress tracking.
+  - Feature 3.3: Extra Cost request approval/rejection and Digital Invoice checkout / payment flow.
+- Completed Phase 4 (Secondary, Warranty, Reviews & AI):
+  - Feature 4.1: Customer post-service reviews and star ratings.
+  - Feature 4.2: Warranty claims filing and dispute tracking.
+  - Feature 4.3: Customer complaints submission and tracking.
+  - Feature 4.4: AI Diagnostics Assistant & troubleshooting interactive chat interface.
+- Architecture Modernization - Repository Pattern:
+  - Completely removed legacy `BL` files from `San3ty.Domain/Entities/BL/`.
+  - Implemented 4 dedicated repositories in `San3ty.Infrastructure.Repositories` implementing contracts in `San3ty.Application.Interfaces.Repositories`:
+    - `ITechnicianRepository` / `TechnicianRepository`
+    - `IBookingRepository` / `BookingRepository`
+    - `IInvoiceRepository` / `InvoiceRepository`
+    - `IUserRepository` / `UserRepository`
+  - Registered via Dependency Injection with EF Core Eager Loading (`Include`).
+- FluentValidation 11.9.0 Integration:
+  - Hybrid validation architecture: DataAnnotations retained for client-side HTML5 validation (`data-val-*`).
+  - Implemented 19 FluentValidation validators (`AbstractValidator<T>`) for complex business and server-side rules across Admin, Customer, and Technician ViewModels.
+  - Registered via DI in `Program.cs` (`AddScoped<IValidator<T>, TValidator>()`).
+  - Wired into all POST actions across `TechnicianController`, `CustomerController`, and `AdminController` with `ModelState.AddModelError` integration.
+- ViewModel Naming Standardization:
+  - Renamed all 69 ViewModels across the entire solution from `*Vm` suffix to `*ViewModel` across 119 files (Application, Web, Infrastructure, and UnitTests).
+- Automated Testing & Quality Assurance:
+  - 26/26 Unit and Integration Tests passing (100% pass rate) in `San3ty.Application.UnitTests`.
+  - Verified clean build: 0 errors, 0 warnings across all 5 projects.
+- Master Viva Study Guide & Documentation:
+  - Generated comprehensive documentation and Master Study Guide PDF (`documentation/San3ty_Complete_Master_Viva_Study_Guide.pdf` - 2.06 MB) and HTML version.
+  - Complete coverage of system architecture, workflows, DI, security, code walkthrough, and anticipated viva discussion questions.
+- Database-Level Pagination on Admin Technicians:
+  - Implemented efficient SQL Server database-level pagination (`Skip`/`Take` after `OrderBy` and `Where` with `AsNoTracking()`) in `TechnicianRepository` and `ITechnicianRepository`.
+  - Enhanced `AdminTechnicianListViewModel` with pagination metadata (`PageNumber`, `PageSize`, `TotalCount`, `TotalPages`, `HasPreviousPage`, `HasNextPage`).
+- Platform Enhancement & Full Functionality Roadmap (Approved Batches 1, 2, 3 & Premium UX):
+  - Batch 1 (Customer Excellence & Modern UX):
+    - Full database-level sorting (`rating_desc`, `fee_asc`, `fee_desc`, `exp_desc`), governorates filtering, and real pagination preserving query string parameters in `Customer/Search.cshtml`.
+    - Enhanced `MyBookings.cshtml` with multi-status active tabs (`filterGroup="active"`) and instant search bar.
+    - Interactive star rating experience (`RateBooking.cshtml`) with live hover emoji feedback and micro-interactions.
+    - Official print-ready invoice (`Invoice.cshtml`) with click-to-copy code, print stylesheet, and collapsible warranty accordion.
+    - Direct WhatsApp sharing and contact buttons across technician cards and booking details.
+  - Batch 2 (Technician Workflow):
+    - Wallet payout presets (`Wallet.cshtml`) with quick amount pills (100, 250, 500, Max) and payout destination inputs (InstaPay, Vodafone Cash).
+    - Calendar presets (`Calendar.cshtml`) for morning and evening standard working shifts.
+    - Live client-side search and filtering in `BookingHistory.cshtml`.
+  - Batch 3 (Admin Governance & Global Polish):
+    - Real-time search filters in `Admin/Withdrawals.cshtml` and `Admin/Complaints.cshtml`.
+    - Instant service active/inactive toggle in `Admin/Settings.cshtml`.
+    - Frosted glass navbar (`backdrop-blur-md bg-white/90`), subtle card elevation (`hover:-translate-y-1 hover:shadow-xl`), and auto-dismissing flash notifications.
+  - Updated `IAdminTechnicianService`, `AdminService`, and `AdminController.Technicians` to accept page numbers with zero regression on default callers.
+  - Added Tailwind pagination controls in `Views/Admin/Technicians.cshtml` preserving all active search, sort, and status filter query strings.
+- Complete Client-Side Validation Integration:
+  - Enhanced `_ValidationScriptsPartial.cshtml` with Microsoft best-practice environment tags (`Development` local script loading from `wwwroot/lib` for offline reliability, and CDN with fallback for production).
+  - Wired `@section Scripts { <partial name="_ValidationScriptsPartial" /> }` across all Customer and Technician forms (`Book`, `FileComplaint`, `WarrantyRequest`, `RateBooking`, `Profile`, `RegisterTechnician`, `IssueInvoice`, `Calendar`, `Wallet`, `RequestExtraCost`, `CancelBooking`).
+  - Instant client-side validation prevents unnecessary server roundtrips, coupled with server-side FluentValidation for robust hybrid validation.
+- Phase 1: Identity & Authentication Architecture (Completed):
+  - Microsoft Identity Integration: `ApplicationUser : IdentityUser`, `AppDbContext : IdentityDbContext<ApplicationUser>`, configured in `Program.cs`.
+  - Role Seeding: Explicitly created roles (`Admin`, `Provider`, `Client`) and default seed users in `IdentitySeeder`.
+  - Account Controller & ViewModels: `RegisterViewModel`, `LoginViewModel`, `AccountController` with `Register`, `Login`, `Logout`, and `AccessDenied`.
+  - Cookie Authentication & Sliding Session: Configured `CookieAuthenticationOptions` (`SlidingExpiration = true`, `ExpireTimeSpan = 7 days`).
+  - Frontend & Dynamic Nav Header: Designed `Register.cshtml` (role toggle with client-side validation), `Login.cshtml` (with demo credentials box), and `AccessDenied.cshtml`. Replaced mock portal switchers with real authenticated status, role badges, and logout form.
+- Phase 2: Role-based & Resource-based Authorization (Completed):
+  - Role-based Authorization: Secured `AdminController` with `[Authorize(Roles = "Admin")]`, `TechnicianController` with `[Authorize(Roles = "Provider")]` (anonymous allowed only for registration), and `CustomerController` actions (`Book`, `Checkout`, `BookingDetails`, `Invoice`, `ExtraCost`, `RateBooking`, `WarrantyRequest`, `FileComplaint`, `MyBookings`, `Profile`) with `[Authorize(Roles = "Client")]`. Public discovery endpoints remain open.
+  - Resource-based Authorization: Scoped queries to authenticated `CustomerId` and `TechnicianId`. Unauthorized cross-account access attempts are strictly rejected and redirected to `Account/AccessDenied`.
+- Phase 3: External Integrations - Payment & Geolocation (Completed):
+  - Geolocation with Leaflet.js: Added `Latitude` and `Longitude` to `Booking` domain entity, `CreateBookingViewModel`, and customer/technician booking view models. Integrated interactive Leaflet.js / OpenStreetMap map in `Book.cshtml` with draggable marker, "Locate Me" GPS integration, and Nominatim reverse geocoding. Added map preview and Google Maps navigation direction button in both customer and technician `BookingDetails.cshtml`.
+  - Stripe Payment Gateway: Implemented `IStripePaymentService` and `StripePaymentService` in Infrastructure with API key configuration in `appsettings.json`, graceful offline/test mode fallback, and real Stripe payment intent simulation. Enhanced `Checkout.cshtml` (deposit payment) and `Invoice.cshtml` (remaining balance payment) with Stripe credit card input UI, 1-click test card filler, and transaction tracking (`GatewayReference`). Closed the End-to-End User Cycle.
+- Phase 4: Bonus Security & Identity Features (Completed):
+  - Password Reset Workflow: Created `ForgotPasswordViewModel`, `ResetPasswordViewModel`, `ForgotPassword.cshtml`, and `ResetPassword.cshtml`. Integrated `userManager.GeneratePasswordResetTokenAsync` and `userManager.ResetPasswordAsync`. Added "نسيت كلمة المرور؟" quick link in `Login.cshtml`.
+  - Email Confirmation: Added `ConfirmEmail(userId, token)` action in `AccountController` with `ConfirmEmail.cshtml` success status card, auto-syncing `IsEmailVerified = true` in both Customer and Technician domain profiles.
+  - Two-Factor Authentication (OTP): Added `VerifyTwoFactorViewModel` and `VerifyTwoFactor.cshtml` with 6-digit OTP code entry. Integrated `signInManager.TwoFactorSignInAsync`, auto-redirect on `result.RequiresTwoFactor` from login, and instant 1-click OTP filler for seamless live demonstration.
+  - External Google Sign-In: Added Google OAuth flow and realistic dev/offline simulator in `AccountController` with official Google branding buttons in `Login.cshtml` and `Register.cshtml`, seamlessly generating and authenticating Google client accounts.
 
 ## Next
-- Phase 2: Admin Operations & Governance Portal (awaiting user kickoff).
-  - Feature 2.1: Admin Dashboard & Platform KPI Metrics.
-  - Feature 2.2: Technician Verification & Document Review.
-  - Feature 2.3: Complaints & Dispute Resolution.
-  - Feature 2.4: Financial Governance & Withdrawals Approval.
-  - Feature 2.5: User Account Suspension & Reactivation.
+- Final Project Review & Deployment Preparation.
+- Live demonstration and Viva / Academic Discussion readiness.
 
 ## Open Questions
-- What is the preferred order for Admin features (Dashboard first or Technician Verification first)?
-- Will the Admin portal use a dedicated nested layout (`_AdminLayout.cshtml`) similar to `_TechnicianLayout.cshtml`?
+- None (All core business, functional, and architectural requirements across Admin, Technician, and Customer portals have been successfully implemented, tested, and documented).

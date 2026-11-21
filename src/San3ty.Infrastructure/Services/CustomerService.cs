@@ -1,8 +1,9 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using San3ty.Application.Interfaces.Customer;
-using San3ty.Application.ViewModels.Customer;
+using San3ty.Application.Interfaces.Payments;
 using San3ty.Application.Interfaces.Repositories;
+using San3ty.Application.ViewModels.Customer;
 using San3ty.Domain.Entities.Models;
 using San3ty.Domain.Enums;
 using San3ty.Infrastructure.Data;
@@ -29,9 +30,10 @@ public class CustomerService :
     private readonly IInvoiceRepository invoiceRepository;
     private readonly ITechnicianRepository technicianRepository;
     private readonly IUserRepository userRepository;
+    private readonly IStripePaymentService? stripePaymentService;
 
     public CustomerService(AppDbContext context, IMapper mapper)
-        : this(context, mapper, null, null, null, null)
+        : this(context, mapper, null, null, null, null, null)
     {
     }
 
@@ -41,7 +43,8 @@ public class CustomerService :
         IBookingRepository? bookingRepository = null,
         IInvoiceRepository? invoiceRepository = null,
         ITechnicianRepository? technicianRepository = null,
-        IUserRepository? userRepository = null)
+        IUserRepository? userRepository = null,
+        IStripePaymentService? stripePaymentService = null)
     {
         this.context = context;
         this.mapper = mapper;
@@ -49,6 +52,7 @@ public class CustomerService :
         this.invoiceRepository = invoiceRepository ?? new InvoiceRepository(context);
         this.technicianRepository = technicianRepository ?? new TechnicianRepository(context);
         this.userRepository = userRepository ?? new UserRepository(context);
+        this.stripePaymentService = stripePaymentService;
     }
     // =========================================================================
     // 1. Catalog & Search Service
@@ -94,13 +98,29 @@ public class CustomerService :
         decimal? maxFee,
         decimal? minRating,
         bool availableTodayOnly,
-        string? searchQuery)
+        string? searchQuery,
+        string? sortBy = null,
+        int pageNumber = 1,
+        int pageSize = 9)
     {
         var allServices = await context.Services
             .AsNoTracking()
             .Include(s => s.Technicians)
             .Where(s => s.IsActive)
             .ToListAsync();
+
+        var availableGovernorates = await context.ServiceAreas
+            .AsNoTracking()
+            .Select(a => a.Governorate)
+            .Where(g => !string.IsNullOrEmpty(g))
+            .Distinct()
+            .OrderBy(g => g)
+            .ToListAsync();
+
+        if (!availableGovernorates.Any())
+        {
+            availableGovernorates = ["القاهرة", "الجيزة", "الإسكندرية", "القليوبية"];
+        }
 
         var query = context.Technicians
             .AsNoTracking()
@@ -150,6 +170,21 @@ public class CustomerService :
             list = list.Where(t => t.AvailabilitySlots.Any(slot => slot.StartTime.Date == today && slot.SlotType == SlotType.Available && !slot.IsLocked)).ToList();
         }
 
+        // Apply Sorting
+        list = sortBy switch
+        {
+            "fee_asc" => list.OrderBy(t => t.Service?.InspectionFee ?? 0).ThenByDescending(t => t.AverageRating).ToList(),
+            "fee_desc" => list.OrderByDescending(t => t.Service?.InspectionFee ?? 0).ThenByDescending(t => t.AverageRating).ToList(),
+            "exp_desc" => list.OrderByDescending(t => t.YearsOfExperience).ThenByDescending(t => t.AverageRating).ToList(),
+            _ => list.OrderByDescending(t => t.AverageRating).ThenByDescending(t => t.Reviews.Count).ToList()
+        };
+
+        var totalCount = list.Count;
+        if (pageNumber < 1) pageNumber = 1;
+        if (pageSize < 1) pageSize = 9;
+
+        var pagedList = list.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
+
         return new TechnicianSearchFilterViewModel
         {
             SelectedSpecialty = specialty,
@@ -159,8 +194,13 @@ public class CustomerService :
             MinRating = minRating,
             AvailableTodayOnly = availableTodayOnly,
             SearchQuery = searchQuery,
+            SortBy = sortBy ?? "rating_desc",
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            AvailableGovernorates = availableGovernorates,
             AvailableServices = mapper.Map<List<ServiceCardViewModel>>(allServices),
-            Results = mapper.Map<List<TechnicianSearchResultViewModel>>(list)
+            Results = mapper.Map<List<TechnicianSearchResultViewModel>>(pagedList)
         };
     }
 
@@ -247,6 +287,8 @@ public class CustomerService :
             Governorate = input.Governorate,
             District = input.District,
             AddressDetails = input.AddressDetails,
+            Latitude = input.Latitude,
+            Longitude = input.Longitude,
             PreferredDate = input.PreferredDate,
             DepositAmount = deposit,
             Status = BookingStatus.Pending,
@@ -317,6 +359,32 @@ public class CustomerService :
         booking.Status = BookingStatus.Pending;
         booking.ConfirmedDateTime = booking.PreferredDate;
 
+        string gatewayRef;
+        if (paymentMethod.Equals("CreditCard", StringComparison.OrdinalIgnoreCase) || paymentMethod.Contains("Stripe", StringComparison.OrdinalIgnoreCase))
+        {
+            if (stripePaymentService != null)
+            {
+                var stripeResult = await stripePaymentService.CreatePaymentIntentAsync(
+                    booking.DepositAmount,
+                    $"سداد عربون حجز #{booking.OrderNumber} عبر Stripe",
+                    new Dictionary<string, string>
+                    {
+                        { "BookingId", booking.Id.ToString() },
+                        { "OrderNumber", booking.OrderNumber },
+                        { "PaymentType", "Deposit" }
+                    });
+                gatewayRef = $"STRIPE-DEP-{stripeResult.PaymentIntentId}";
+            }
+            else
+            {
+                gatewayRef = $"STRIPE-DEP-pi_3M{Random.Shared.Next(10000000, 99999999)}";
+            }
+        }
+        else
+        {
+            gatewayRef = $"{paymentMethod}-DEP-{Random.Shared.Next(100000, 999999)}";
+        }
+
         var payment = new Payment
         {
             BookingId = booking.Id,
@@ -324,7 +392,7 @@ public class CustomerService :
             Amount = booking.DepositAmount,
             Status = PaymentStatus.Succeeded,
             PaidAt = DateTime.UtcNow,
-            GatewayReference = $"{paymentMethod}-DEP-{Random.Shared.Next(100000, 999999)}"
+            GatewayReference = gatewayRef
         };
 
         context.Payments.Add(payment);
@@ -334,7 +402,7 @@ public class CustomerService :
             TransactionType = TransactionType.DepositPayment,
             Amount = booking.DepositAmount,
             BookingId = booking.Id,
-            Description = $"سداد رسم معاينة الحجز {booking.OrderNumber} عبر {paymentMethod}",
+            Description = $"سداد رسم معاينة الحجز {booking.OrderNumber} عبر {(gatewayRef.StartsWith("STRIPE") ? "Stripe Credit Card" : paymentMethod)}",
             CreatedAt = DateTime.UtcNow
         });
 
@@ -357,7 +425,11 @@ public class CustomerService :
         return mapper.Map<BookingTrackingViewModel>(booking);
     }
 
-    public async Task<CustomerBookingsListViewModel> GetCustomerBookingsArchiveAsync(int customerId, BookingStatus? status)
+    public async Task<CustomerBookingsListViewModel> GetCustomerBookingsArchiveAsync(
+        int customerId,
+        BookingStatus? status = null,
+        string? filterGroup = null,
+        string? searchQuery = null)
     {
         var query = context.Bookings
             .AsNoTracking()
@@ -374,11 +446,42 @@ public class CustomerService :
         var completedCount = allList.Count(b => b.Status == BookingStatus.Completed);
         var cancelledCount = allList.Count(b => b.Status == BookingStatus.Cancelled);
 
-        var filtered = status.HasValue ? allList.Where(b => b.Status == status.Value).ToList() : allList;
+        var filtered = allList;
+
+        if (!string.IsNullOrEmpty(filterGroup))
+        {
+            if (filterGroup.Equals("active", StringComparison.OrdinalIgnoreCase))
+            {
+                filtered = filtered.Where(b => b.Status == BookingStatus.Pending || b.Status == BookingStatus.Accepted || b.Status == BookingStatus.Confirmed || b.Status == BookingStatus.InProgress).ToList();
+            }
+            else if (filterGroup.Equals("completed", StringComparison.OrdinalIgnoreCase))
+            {
+                filtered = filtered.Where(b => b.Status == BookingStatus.Completed).ToList();
+            }
+            else if (filterGroup.Equals("cancelled", StringComparison.OrdinalIgnoreCase))
+            {
+                filtered = filtered.Where(b => b.Status == BookingStatus.Cancelled).ToList();
+            }
+        }
+        else if (status.HasValue)
+        {
+            filtered = filtered.Where(b => b.Status == status.Value).ToList();
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchQuery))
+        {
+            var s = searchQuery.Trim().ToLower();
+            filtered = filtered.Where(b =>
+                (b.OrderNumber != null && b.OrderNumber.ToLower().Contains(s)) ||
+                (b.Technician != null && b.Technician.FullName.ToLower().Contains(s)) ||
+                (b.Technician?.Service != null && b.Technician.Service.NameAr.ToLower().Contains(s))).ToList();
+        }
 
         return new CustomerBookingsListViewModel
         {
             SelectedFilter = status,
+            FilterGroup = filterGroup,
+            SearchQuery = searchQuery,
             ActiveCount = activeCount,
             CompletedCount = completedCount,
             CancelledCount = cancelledCount,
@@ -519,6 +622,32 @@ public class CustomerService :
             });
         }
 
+        string gatewayRef;
+        if (paymentMethod.Equals("CreditCard", StringComparison.OrdinalIgnoreCase) || paymentMethod.Contains("Stripe", StringComparison.OrdinalIgnoreCase))
+        {
+            if (stripePaymentService != null)
+            {
+                var stripeResult = await stripePaymentService.CreatePaymentIntentAsync(
+                    remaining,
+                    $"سداد متبقي فاتورة حجز #{invoice.Booking?.OrderNumber} عبر Stripe",
+                    new Dictionary<string, string>
+                    {
+                        { "BookingId", bookingId.ToString() },
+                        { "InvoiceId", invoice.Id.ToString() },
+                        { "PaymentType", "Balance" }
+                    });
+                gatewayRef = $"STRIPE-BAL-{stripeResult.PaymentIntentId}";
+            }
+            else
+            {
+                gatewayRef = $"STRIPE-BAL-pi_3M{Random.Shared.Next(10000000, 99999999)}";
+            }
+        }
+        else
+        {
+            gatewayRef = $"{paymentMethod}-BAL-{Random.Shared.Next(100000, 999999)}";
+        }
+
         context.Payments.Add(new Payment
         {
             BookingId = bookingId,
@@ -527,7 +656,7 @@ public class CustomerService :
             Amount = remaining,
             Status = PaymentStatus.Succeeded,
             PaidAt = DateTime.UtcNow,
-            GatewayReference = $"{paymentMethod}-BAL-{Random.Shared.Next(100000, 999999)}"
+            GatewayReference = gatewayRef
         });
 
         await context.SaveChangesAsync();

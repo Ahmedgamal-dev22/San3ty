@@ -106,6 +106,63 @@ public class TechnicianRepository(AppDbContext context) : ITechnicianRepository
         return await query.ToListAsync();
     }
 
+    public async Task<(List<Technician> Items, int TotalCount)> GetPagedWithLoadingAsync(
+        VerificationStatus? status = null,
+        string? searchTerm = null,
+        string? sortBy = null,
+        bool isAscending = false,
+        int pageNumber = 1,
+        int pageSize = 10)
+    {
+        var query = context.Technicians
+            .AsNoTracking()
+            .Include(t => t.Service)
+            .Include(t => t.Documents)
+            .Include(t => t.Reviews)
+            .AsQueryable();
+
+        // 1. Filter by Status
+        if (status.HasValue)
+        {
+            query = query.Where(t => t.VerificationStatus == status.Value);
+        }
+
+        // 2. Search on Database Level (PDF Section 2.1)
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLower();
+            query = query.Where(t =>
+                t.FullName.ToLower().Contains(term) ||
+                t.PhoneNumber.Contains(term) ||
+                t.Email.ToLower().Contains(term) ||
+                (t.Service != null && (t.Service.NameAr.Contains(term) || t.Service.NameEn.Contains(term))));
+        }
+
+        // 3. Count matching records on Database Level before pagination
+        var totalCount = await query.CountAsync();
+
+        // 4. Sort on Database Level: OrderBy/OrderByDescending BEFORE Skip & Take (PDF Section 2.1 & 10.5)
+        query = (sortBy?.ToLower()) switch
+        {
+            "name" => isAscending ? query.OrderBy(t => t.FullName) : query.OrderByDescending(t => t.FullName),
+            "experience" => isAscending ? query.OrderBy(t => t.YearsOfExperience) : query.OrderByDescending(t => t.YearsOfExperience),
+            "rating" => isAscending ? query.OrderBy(t => t.AverageRating) : query.OrderByDescending(t => t.AverageRating),
+            "status" => isAscending ? query.OrderBy(t => t.VerificationStatus) : query.OrderByDescending(t => t.VerificationStatus),
+            _ => isAscending ? query.OrderBy(t => t.CreatedAt) : query.OrderByDescending(t => t.CreatedAt)
+        };
+
+        // 5. Database-level pagination (Skip / Take)
+        if (pageNumber < 1) pageNumber = 1;
+        if (pageSize < 1) pageSize = 10;
+
+        var items = await query
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return (items, totalCount);
+    }
+
     public async Task<int> CountByStatusAsync(VerificationStatus status) =>
         await context.Technicians.CountAsync(t => t.VerificationStatus == status);
 

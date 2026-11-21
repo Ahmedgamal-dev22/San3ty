@@ -5,6 +5,7 @@ namespace San3ty.Web.Controllers;
 
 public class LanguageController : Controller
 {
+    // زرار تبديل لغة الموقع بين العربية والإنجليزية
     [HttpPost]
     [HttpGet]
     public IActionResult SetLanguage(string culture, string returnUrl = "/")

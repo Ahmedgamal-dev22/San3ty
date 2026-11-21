@@ -3,45 +3,6 @@
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 }
 
-@section HeaderCenter {
-    <!-- Customer Portal Role & Demo Switcher -->
-    <div class="hidden lg:flex items-center gap-2">
-        <!-- Mock Customer Switcher -->
-        <div class="bg-slate-100 border border-slate-300 rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs">
-            <span class="material-symbols-outlined text-slate-600 text-sm">switch_account</span>
-            <span class="text-slate-700 font-bold">@Loc["DemoCustomer"]</span>
-            <div class="flex items-center gap-1">
-                @if (ViewBag.AllCustomers is List<San3ty.Domain.Entities.Models.Customer> allCust && allCust.Any())
-                {
-                    foreach (var cust in allCust)
-                    {
-                        <a asp-controller="Customer" asp-action="SwitchCustomer" asp-route-id="@cust.Id" 
-                           class="px-2.5 py-1 rounded-lg text-xs font-black transition-all @(ViewBag.CurrentCustomerId == cust.Id ? "bg-emerald-600 text-white shadow-sm" : "bg-white text-slate-800 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-300")">
-                            @cust.FullName
-                        </a>
-                    }
-                }
-            </div>
-        </div>
-
-        <!-- Quick Switcher to Technician Portal -->
-        <a asp-controller="Technician" asp-action="Dashboard" 
-           class="bg-white hover:bg-orange-50 text-slate-800 hover:text-orange-600 border border-slate-300 rounded-xl px-3 py-1.5 flex items-center gap-1.5 text-xs font-black shadow-xs transition-all"
-           title="@Loc["GoToTechnicianPortal"]">
-            <span class="material-symbols-outlined text-orange-600 text-sm">handyman</span>
-            <span>@Loc["TechnicianPortal"]</span>
-        </a>
-
-        <!-- Quick Switcher to Admin Portal -->
-        <a asp-controller="Admin" asp-action="Dashboard" 
-           class="bg-slate-900 hover:bg-orange-600 text-white border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5 text-xs font-black shadow-xs transition-all group"
-           title="@Loc["GoToAdminPortal"]">
-            <span class="material-symbols-outlined text-orange-400 group-hover:text-white text-sm">shield_person</span>
-            <span>@Loc["AdminPortal"]</span>
-        </a>
-    </div>
-}
-
 @section HeaderRight {
     <!-- AI Diagnostic Assistant Quick Action -->
     <a asp-controller="Customer" asp-action="Assistant" 

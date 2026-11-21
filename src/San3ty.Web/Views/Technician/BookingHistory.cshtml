@@ -35,32 +35,37 @@
     </div>
 </div>
 
-<!-- Filter Pills -->
-<div class="flex items-center gap-2 overflow-x-auto pb-3 mb-6 scrollbar-none text-xs">
-    <a asp-action="BookingHistory" 
-       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(!currentFilter.HasValue ? "bg-orange-600 text-white shadow-sm" : "bg-white border-2 border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
-        @Loc["FilterAll"] (@Model.Count)
-    </a>
-    <a asp-action="BookingHistory" asp-route-status="@BookingStatus.InProgress" 
-       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.InProgress ? "bg-orange-600 text-white shadow-sm" : "bg-white border-2 border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
-        @Loc["Status_InProgress"]
-    </a>
-    <a asp-action="BookingHistory" asp-route-status="@BookingStatus.Confirmed" 
-       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Confirmed ? "bg-orange-600 text-white shadow-sm" : "bg-white border-2 border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
-        @Loc["Status_Confirmed"]
-    </a>
-    <a asp-action="BookingHistory" asp-route-status="@BookingStatus.Pending" 
-       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Pending ? "bg-orange-600 text-white shadow-sm" : "bg-white border-2 border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
-        @Loc["Status_Pending"]
-    </a>
-    <a asp-action="BookingHistory" asp-route-status="@BookingStatus.Completed" 
-       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Completed ? "bg-orange-600 text-white shadow-sm" : "bg-white border-2 border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
-        @Loc["Status_Completed"]
-    </a>
-    <a asp-action="BookingHistory" asp-route-status="@BookingStatus.Cancelled" 
-       class="px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Cancelled ? "bg-orange-600 text-white shadow-sm" : "bg-white border-2 border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
-        @Loc["Status_Cancelled"]
-    </a>
+<!-- Search & Filter Bar -->
+<div class="bg-white rounded-2xl border-2 border-slate-200 p-4 shadow-sm mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="relative w-full sm:w-96">
+        <span class="material-symbols-outlined absolute rtl:right-3 ltr:left-3 top-2.5 text-slate-400 text-lg">search</span>
+        <input type="text" id="techBookingSearch" onkeyup="filterBookingsTable()" placeholder="ابحث برقم الطلب، اسم العميل، أو رقم الهاتف..." 
+               class="w-full rtl:pr-10 rtl:pl-3 ltr:pl-10 ltr:pr-3 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-orange-600 focus:ring-1 focus:ring-orange-600 outline-none transition-all" />
+    </div>
+
+    <!-- Filter Pills -->
+    <div class="flex items-center gap-2 overflow-x-auto scrollbar-none text-xs w-full sm:w-auto">
+        <a asp-action="BookingHistory" 
+           class="px-3.5 py-1.5 rounded-xl font-bold transition-all whitespace-nowrap @(!currentFilter.HasValue ? "bg-orange-600 text-white shadow-sm" : "bg-white border border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
+            @Loc["FilterAll"] (@Model.Count)
+        </a>
+        <a asp-action="BookingHistory" asp-route-status="@BookingStatus.InProgress" 
+           class="px-3.5 py-1.5 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.InProgress ? "bg-orange-600 text-white shadow-sm" : "bg-white border border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
+            @Loc["Status_InProgress"]
+        </a>
+        <a asp-action="BookingHistory" asp-route-status="@BookingStatus.Confirmed" 
+           class="px-3.5 py-1.5 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Confirmed ? "bg-orange-600 text-white shadow-sm" : "bg-white border border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
+            @Loc["Status_Confirmed"]
+        </a>
+        <a asp-action="BookingHistory" asp-route-status="@BookingStatus.Completed" 
+           class="px-3.5 py-1.5 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Completed ? "bg-orange-600 text-white shadow-sm" : "bg-white border border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
+            @Loc["Status_Completed"]
+        </a>
+        <a asp-action="BookingHistory" asp-route-status="@BookingStatus.Cancelled" 
+           class="px-3.5 py-1.5 rounded-xl font-bold transition-all whitespace-nowrap @(currentFilter == BookingStatus.Cancelled ? "bg-orange-600 text-white shadow-sm" : "bg-white border border-slate-200 text-slate-800 hover:bg-orange-50 hover:text-orange-600")">
+            @Loc["Status_Cancelled"]
+        </a>
+    </div>
 </div>
 
 @if (!Model.Any())
@@ -145,4 +150,25 @@ else
             </table>
         </div>
     </div>
+}
+
+@section Scripts {
+    <script>
+        function filterBookingsTable() {
+            const input = document.getElementById('techBookingSearch');
+            const filter = input.value.toLowerCase().trim();
+            const table = document.querySelector('tbody');
+            if (!table) return;
+            const rows = table.getElementsByTagName('tr');
+
+            for (let i = 0; i < rows.length; i++) {
+                const text = rows[i].textContent || rows[i].innerText;
+                if (text.toLowerCase().indexOf(filter) > -1) {
+                    rows[i].style.display = "";
+                } else {
+                    rows[i].style.display = "none";
+                }
+            }
+        }
+    </script>
 }

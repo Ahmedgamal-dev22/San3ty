@@ -65,30 +65,38 @@
         </div>
     </div>
 
-    <!-- Status Filter Tabs -->
-    <div class="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1">
-        <a asp-action="Withdrawals" asp-route-status="" 
-           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(!selectedStatus.HasValue ? "bg-slate-900 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-300")">
-            <span>كافة الطلبات</span>
-        </a>
+    <!-- Status Filter Tabs & Live Search -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1 w-full sm:w-auto">
+            <a asp-action="Withdrawals" asp-route-status="" 
+               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(!selectedStatus.HasValue ? "bg-slate-900 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-300")">
+                <span>كافة الطلبات</span>
+            </a>
 
-        <a asp-action="Withdrawals" asp-route-status="@WithdrawalStatus.Pending" 
-           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == WithdrawalStatus.Pending ? "bg-amber-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-amber-50 border border-slate-300")">
-            <span>قيد المراجعة</span>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == WithdrawalStatus.Pending ? "bg-amber-800 text-amber-100" : "bg-amber-100 text-amber-900")">@Model.PendingCount</span>
-        </a>
+            <a asp-action="Withdrawals" asp-route-status="@WithdrawalStatus.Pending" 
+               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == WithdrawalStatus.Pending ? "bg-amber-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-amber-50 border border-slate-300")">
+                <span>قيد المراجعة</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == WithdrawalStatus.Pending ? "bg-amber-800 text-amber-100" : "bg-amber-100 text-amber-900")">@Model.PendingCount</span>
+            </a>
 
-        <a asp-action="Withdrawals" asp-route-status="@WithdrawalStatus.Approved" 
-           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == WithdrawalStatus.Approved ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-emerald-50 border border-slate-300")">
-            <span>تم الصرف</span>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == WithdrawalStatus.Approved ? "bg-emerald-800 text-emerald-100" : "bg-emerald-100 text-emerald-900")">@Model.ApprovedCount</span>
-        </a>
+            <a asp-action="Withdrawals" asp-route-status="@WithdrawalStatus.Approved" 
+               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == WithdrawalStatus.Approved ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-emerald-50 border border-slate-300")">
+                <span>تم الصرف</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == WithdrawalStatus.Approved ? "bg-emerald-800 text-emerald-100" : "bg-emerald-100 text-emerald-900")">@Model.ApprovedCount</span>
+            </a>
 
-        <a asp-action="Withdrawals" asp-route-status="@WithdrawalStatus.Rejected" 
-           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == WithdrawalStatus.Rejected ? "bg-red-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-red-50 border border-slate-300")">
-            <span>مرفوض</span>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == WithdrawalStatus.Rejected ? "bg-red-800 text-red-100" : "bg-red-100 text-red-900")">@Model.RejectedCount</span>
-        </a>
+            <a asp-action="Withdrawals" asp-route-status="@WithdrawalStatus.Rejected" 
+               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 @(selectedStatus == WithdrawalStatus.Rejected ? "bg-red-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-red-50 border border-slate-300")">
+                <span>مرفوض</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold @(selectedStatus == WithdrawalStatus.Rejected ? "bg-red-800 text-red-100" : "bg-red-100 text-red-900")">@Model.RejectedCount</span>
+            </a>
+        </div>
+
+        <div class="relative w-full sm:w-72">
+            <span class="material-symbols-outlined absolute rtl:right-3 ltr:left-3 top-2.5 text-slate-400 text-lg">search</span>
+            <input type="text" id="withdrawalSearchInput" onkeyup="filterWithdrawalsTable()" placeholder="ابحث برقم الطلب أو اسم الفني..." 
+                   class="w-full rtl:pr-10 rtl:pl-3 ltr:pl-10 ltr:pr-3 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-slate-800 focus:ring-1 focus:ring-slate-800 outline-none transition-all" />
+        </div>
     </div>
 
     <!-- Withdrawals Table -->
@@ -206,4 +214,25 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function filterWithdrawalsTable() {
+            const input = document.getElementById('withdrawalSearchInput');
+            const filter = input.value.toLowerCase().trim();
+            const table = document.querySelector('tbody');
+            if (!table) return;
+            const rows = table.getElementsByTagName('tr');
+
+            for (let i = 0; i < rows.length; i++) {
+                const text = rows[i].textContent || rows[i].innerText;
+                if (text.toLowerCase().indexOf(filter) > -1) {
+                    rows[i].style.display = "";
+                } else {
+                    rows[i].style.display = "none";
+                }
+            }
+        }
+    </script>
+}
 

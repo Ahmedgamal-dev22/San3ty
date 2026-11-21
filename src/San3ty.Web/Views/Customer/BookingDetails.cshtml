@@ -31,6 +31,9 @@
             <div>
                 <div class="flex items-center gap-3">
                     <h1 class="text-2xl font-black text-slate-900">@Loc["OrderNumber"] #@Model.OrderNumber</h1>
+                    <button type="button" onclick="copyOrderCode('#@Model.OrderNumber', this)" class="p-1.5 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-colors" title="نسخ رقم الطلب">
+                        <span class="material-symbols-outlined text-sm copy-btn-icon">content_copy</span>
+                    </button>
                     @switch (Model.Status)
                     {
                         case BookingStatus.Pending:
@@ -184,10 +187,17 @@
             {
                 <div class="pt-3 border-t border-slate-100 space-y-2">
                     <span class="text-[11px] text-slate-400 font-bold block">@Loc["PhoneNumber"]:</span>
-                    <a href="tel:@Model.TechnicianPhone" class="flex items-center justify-center gap-2 w-full py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-black rounded-xl border border-emerald-200 transition-colors">
-                        <span class="material-symbols-outlined text-sm">call</span>
-                        <span dir="ltr">@Model.TechnicianPhone</span>
-                    </a>
+                    <div class="grid grid-cols-2 gap-2">
+                        <a href="tel:@Model.TechnicianPhone" class="flex items-center justify-center gap-1.5 w-full py-2 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-black rounded-xl border border-slate-200 transition-colors">
+                            <span class="material-symbols-outlined text-sm">call</span>
+                            <span>اتصال</span>
+                        </a>
+                        <a href="https://wa.me/2@(Model.TechnicianPhone.StartsWith("0") ? Model.TechnicianPhone.Substring(1) : Model.TechnicianPhone)?text=@Uri.EscapeDataString($"مرحباً كابتن {Model.TechnicianName}، أنا بخصوص الطلب رقم #{Model.OrderNumber} على منصة صنعتي.")" target="_blank"
+                           class="flex items-center justify-center gap-1.5 w-full py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-black rounded-xl border border-emerald-200 transition-colors">
+                            <span class="material-symbols-outlined text-sm text-emerald-600">chat</span>
+                            <span>واتساب</span>
+                        </a>
+                    </div>
                 </div>
             }
         </div>
@@ -212,6 +222,25 @@
                 </p>
             </div>
 
+            @if (Model.Latitude.HasValue && Model.Longitude.HasValue)
+            {
+                <div class="space-y-2 pt-4 border-t border-slate-100">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] text-slate-500 font-bold flex items-center gap-1">
+                            <span class="material-symbols-outlined text-xs text-emerald-600">pin_drop</span>
+                            <span>موقع الزيارة على الخريطة (Leaflet Geolocation):</span>
+                        </span>
+                        <a href="https://www.google.com/maps/dir/?api=1&destination=@Model.Latitude.Value,@Model.Longitude.Value" 
+                           target="_blank" rel="noopener noreferrer"
+                           class="text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded-lg border border-blue-200 transition-colors flex items-center gap-1 shadow-2xs">
+                            <span class="material-symbols-outlined text-xs">navigation</span>
+                            <span>الاتجاهات في Google Maps</span>
+                        </a>
+                    </div>
+                    <div id="trackingMap" class="w-full h-48 rounded-xl border border-slate-200 overflow-hidden z-0 shadow-inner"></div>
+                </div>
+            }
+
             <!-- Cancellation Option -->
             @if (Model.CanCancel)
             {
@@ -234,3 +263,48 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function copyOrderCode(text, btn) {
+            navigator.clipboard.writeText(text).then(() => {
+                const icon = btn.querySelector('.copy-btn-icon');
+                if (icon) {
+                    icon.textContent = 'check';
+                    icon.classList.add('text-emerald-600');
+                    setTimeout(() => {
+                        icon.textContent = 'content_copy';
+                        icon.classList.remove('text-emerald-600');
+                    }, 2000);
+                }
+            });
+        }
+    </script>
+
+    @if (Model.Latitude.HasValue && Model.Longitude.HasValue)
+    {
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const lat = @Model.Latitude.Value;
+                const lng = @Model.Longitude.Value;
+                const map = L.map('trackingMap').setView([lat, lng], 14);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(map);
+
+                L.marker([lat, lng])
+                    .addTo(map)
+                    .bindPopup("<b>موقع زيارة العميل</b><br>@Model.AddressDetails")
+                    .openPopup();
+
+                setTimeout(function () {
+                    map.invalidateSize();
+                }, 300);
+            });
+        </script>
+    }
+}

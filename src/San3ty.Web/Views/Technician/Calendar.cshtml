@@ -89,6 +89,19 @@
             <form asp-action="AddSlot" method="post" class="space-y-4">
                 <div asp-validation-summary="ModelOnly" class="text-red-600 text-xs font-semibold"></div>
 
+                <!-- Quick Presets -->
+                <div class="space-y-1.5 p-3 rounded-xl bg-orange-50/60 border border-orange-200 text-xs">
+                    <span class="font-bold text-orange-900 block">⚡ قوالب مواعيد سريعة:</span>
+                    <div class="grid grid-cols-2 gap-2 pt-1 font-bold">
+                        <button type="button" onclick="setSlotPreset(9, 13, 'فترة صباحية')" class="py-1.5 px-2 bg-white hover:bg-orange-100 text-orange-800 border border-orange-200 rounded-lg text-[11px] transition-colors">
+                            صباحاً (9ص - 1م)
+                        </button>
+                        <button type="button" onclick="setSlotPreset(14, 18, 'فترة مسائية')" class="py-1.5 px-2 bg-white hover:bg-orange-100 text-orange-800 border border-orange-200 rounded-lg text-[11px] transition-colors">
+                            مساءً (2م - 6م)
+                        </button>
+                    </div>
+                </div>
+
                 <div>
                     <label asp-for="NewSlot.SlotType" class="block text-xs font-bold text-slate-800 mb-1.5">@Loc["SlotTypeLabel"]</label>
                     <select asp-for="NewSlot.SlotType" asp-items="@(new SelectList(new[] { new { Value = SlotType.Available, Text = Loc["SlotAvailable"].Value }, new { Value = SlotType.Blocked, Text = Loc["SlotBlocked"].Value } }, "Value", "Text"))" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20"></select>
@@ -97,19 +110,19 @@
 
                 <div>
                     <label asp-for="NewSlot.StartTime" class="block text-xs font-bold text-slate-800 mb-1.5">@Loc["SlotStartTime"]</label>
-                    <input asp-for="NewSlot.StartTime" type="datetime-local" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20" />
+                    <input asp-for="NewSlot.StartTime" id="slotStartTime" type="datetime-local" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20" />
                     <span asp-validation-for="NewSlot.StartTime" class="text-red-500 text-xs mt-1 block"></span>
                 </div>
 
                 <div>
                     <label asp-for="NewSlot.EndTime" class="block text-xs font-bold text-slate-800 mb-1.5">@Loc["SlotEndTime"]</label>
-                    <input asp-for="NewSlot.EndTime" type="datetime-local" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20" />
+                    <input asp-for="NewSlot.EndTime" id="slotEndTime" type="datetime-local" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20" />
                     <span asp-validation-for="NewSlot.EndTime" class="text-red-500 text-xs mt-1 block"></span>
                 </div>
 
                 <div>
                     <label asp-for="NewSlot.Reason" class="block text-xs font-bold text-slate-800 mb-1.5">@Loc["SlotReasonLabel"]</label>
-                    <input asp-for="NewSlot.Reason" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20" />
+                    <input asp-for="NewSlot.Reason" id="slotReason" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20" />
                     <span asp-validation-for="NewSlot.Reason" class="text-red-500 text-xs mt-1 block"></span>
                 </div>
 
@@ -124,4 +137,23 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        function setSlotPreset(startH, endH, reason) {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+
+            const startStr = `${year}-${month}-${day}T${String(startH).padStart(2, '0')}:00`;
+            const endStr = `${year}-${month}-${day}T${String(endH).padStart(2, '0')}:00`;
+
+            const startEl = document.getElementById('slotStartTime');
+            const endEl = document.getElementById('slotEndTime');
+            const reasonEl = document.getElementById('slotReason');
+
+            if (startEl) startEl.value = startStr;
+            if (endEl) endEl.value = endStr;
+            if (reasonEl) reasonEl.value = reason;
+        }
+    </script>
 }

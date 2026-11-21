@@ -9,25 +9,53 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
         <div>
             <h1 class="text-2xl font-black text-slate-900">@Loc["MyBookingsTitle"]</h1>
-            <p class="text-xs sm:text-sm text-slate-500 font-bold mt-1">@Loc["SearchDirectorySub"]</p>
+            <p class="text-xs sm:text-sm text-slate-500 font-bold mt-1">تتبع مسار كافة طلباتك ومواعيد الفنيين السابقة والحالية</p>
         </div>
 
         <a asp-controller="Customer" asp-action="Search" 
-           class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 shrink-0">
+           class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-1.5 shrink-0">
             <span class="material-symbols-outlined text-sm">add</span>
             <span>@Loc["BookAppointmentTitle"]</span>
         </a>
     </div>
 
+    <!-- Search & Filter Bar -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <form asp-controller="Customer" asp-action="MyBookings" method="get" class="flex flex-col sm:flex-row items-center gap-3">
+            <input type="hidden" name="filterGroup" value="@Model.FilterGroup" />
+            <input type="hidden" name="status" value="@Model.SelectedFilter" />
+
+            <div class="relative flex-1 w-full">
+                <span class="material-symbols-outlined absolute rtl:right-3 ltr:left-3 top-2.5 text-slate-400 text-lg">search</span>
+                <input type="text" name="searchQuery" value="@Model.SearchQuery" 
+                       placeholder="ابحث برقم الحجز # أو اسم الفني أو الخدمة..." 
+                       class="w-full rtl:pr-10 rtl:pl-4 ltr:pl-10 ltr:pr-4 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none transition-all" />
+            </div>
+
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <button type="submit" class="w-full sm:w-auto px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-black rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-sm">search</span>
+                    <span>بحث</span>
+                </button>
+                @if (!string.IsNullOrEmpty(Model.SearchQuery))
+                {
+                    <a asp-action="MyBookings" class="px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-black transition-colors shrink-0">
+                        إلغاء البحث
+                    </a>
+                }
+            </div>
+        </form>
+    </div>
+
     <!-- Filter Tabs & Stats -->
     <div class="flex items-center gap-2 overflow-x-auto scrollbar-none pb-2 text-xs font-black">
         <a asp-controller="Customer" asp-action="MyBookings" 
-           class="px-4 py-2.5 rounded-xl transition-all whitespace-nowrap @(!Model.SelectedFilter.HasValue ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200")">
+           class="px-4 py-2.5 rounded-xl transition-all whitespace-nowrap @(!Model.SelectedFilter.HasValue && string.IsNullOrEmpty(Model.FilterGroup) ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200")">
             @Loc["AllBookings"] (@Model.Bookings.Count)
         </a>
 
-        <a asp-controller="Customer" asp-action="MyBookings" asp-route-status="@BookingStatus.Accepted" 
-           class="px-4 py-2.5 rounded-xl transition-all whitespace-nowrap @(Model.SelectedFilter == BookingStatus.Accepted ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200")">
+        <a asp-controller="Customer" asp-action="MyBookings" asp-route-filterGroup="active" 
+           class="px-4 py-2.5 rounded-xl transition-all whitespace-nowrap @(Model.FilterGroup == "active" || Model.SelectedFilter == BookingStatus.Accepted || Model.SelectedFilter == BookingStatus.InProgress ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200")">
             @Loc["ActiveBookings"] (@Model.ActiveCount)
         </a>
 
@@ -53,7 +81,7 @@
                 <h3 class="font-black text-slate-800 text-lg">@Loc["NoBookingsFound"]</h3>
                 <p class="text-xs text-slate-500 font-bold">@Loc["BookFirstService"]</p>
             </div>
-            <a asp-controller="Customer" asp-action="Search" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-black shadow-xs hover:bg-emerald-700">
+            <a asp-controller="Customer" asp-action="Search" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-black shadow-xs hover:bg-emerald-700 transition-all">
                 <span class="material-symbols-outlined text-sm">search</span>
                 <span>@Loc["BrowseTechnicians"]</span>
             </a>
@@ -64,25 +92,39 @@
         <div class="space-y-4">
             @foreach (var b in Model.Bookings)
             {
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs hover:border-emerald-300 transition-all flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="group bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs hover:shadow-lg hover:border-emerald-300 transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <!-- Left: Booking Meta -->
                     <div class="space-y-2">
                         <div class="flex items-center gap-2.5 flex-wrap">
                             <span class="text-base font-black text-slate-900">#@b.OrderNumber</span>
                             
+                            <!-- Click to Copy Button -->
+                            <button type="button" onclick="copyText('@b.OrderNumber', this)" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" title="نسخ رقم الطلب">
+                                <span class="material-symbols-outlined text-sm copy-icon">content_copy</span>
+                            </button>
+
                             @switch (b.Status)
                             {
                                 case BookingStatus.Pending:
                                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-300">@Loc["StepPending"]</span>
                                     break;
                                 case BookingStatus.Accepted:
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300">@Loc["StepConfirmed"]</span>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                                        <span>@Loc["StepConfirmed"]</span>
+                                    </span>
                                     break;
                                 case BookingStatus.Confirmed:
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-purple-100 text-purple-800 border border-purple-300">@Loc["StepOnTheWay"]</span>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-purple-100 text-purple-800 border border-purple-300">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse"></span>
+                                        <span>@Loc["StepOnTheWay"]</span>
+                                    </span>
                                     break;
                                 case BookingStatus.InProgress:
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-indigo-100 text-indigo-800 border border-indigo-300">@Loc["StepInService"]</span>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-indigo-100 text-indigo-800 border border-indigo-300">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse"></span>
+                                        <span>@Loc["StepInService"]</span>
+                                    </span>
                                     break;
                                 case BookingStatus.Completed:
                                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300">@Loc["StepCompleted"]</span>
@@ -96,12 +138,21 @@
                             }
                         </div>
 
-                        <div class="flex items-center gap-4 text-xs font-bold text-slate-600 flex-wrap">
-                            <span class="text-slate-900 font-black">@b.TechnicianName</span>
-                            <span class="text-slate-400">•</span>
-                            <span>@b.ServiceName</span>
-                            <span class="text-slate-400">•</span>
-                            <span>@(b.ScheduledDateTime?.ToString("yyyy/MM/dd - hh:mm tt") ?? "")</span>
+                        <div class="flex items-center gap-3 text-xs font-bold text-slate-600 flex-wrap">
+                            <span class="text-slate-900 font-black flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm text-slate-400">person</span>
+                                <span>@b.TechnicianName</span>
+                            </span>
+                            <span class="text-slate-300">•</span>
+                            <span class="flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm text-slate-400">handyman</span>
+                                <span>@b.ServiceName</span>
+                            </span>
+                            <span class="text-slate-300">•</span>
+                            <span class="flex items-center gap-1 text-slate-500">
+                                <span class="material-symbols-outlined text-sm text-slate-400">schedule</span>
+                                <span>@(b.ScheduledDateTime?.ToString("yyyy/MM/dd - hh:mm tt") ?? "")</span>
+                            </span>
                         </div>
                     </div>
 
@@ -110,7 +161,7 @@
                         @if (b.Status == BookingStatus.Pending)
                         {
                             <a asp-controller="Customer" asp-action="Checkout" asp-route-bookingId="@b.BookingId" 
-                               class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-black text-xs rounded-xl shadow-xs transition-colors">
+                               class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-black text-xs rounded-xl shadow-xs hover:shadow-md transition-all">
                                 @Loc["DepositAmountDue"]
                             </a>
                         }
@@ -119,7 +170,7 @@
                         {
                             <a asp-controller="Customer" asp-action="Invoice" asp-route-bookingId="@b.BookingId" 
                                class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-xs rounded-xl border border-slate-300 transition-colors flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm">receipt</span>
+                                <span class="material-symbols-outlined text-sm">receipt_long</span>
                                 <span>@Loc["ViewInvoiceBtn"]</span>
                             </a>
                         }
@@ -134,7 +185,7 @@
                         }
 
                         <a asp-controller="Customer" asp-action="BookingDetails" asp-route-id="@b.BookingId" 
-                           class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1">
+                           class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-xs hover:shadow-md transition-all flex items-center gap-1">
                             <span>@Loc["ViewDetailsBtn"]</span>
                             <span class="material-symbols-outlined text-xs rtl:rotate-0 ltr:rotate-180">chevron_left</span>
                         </a>
@@ -144,3 +195,22 @@
         </div>
     }
 </div>
+
+@section Scripts {
+<script>
+    function copyText(text, btn) {
+        navigator.clipboard.writeText(text).then(() => {
+            const icon = btn.querySelector('.copy-icon');
+            if (icon) {
+                const originalText = icon.textContent;
+                icon.textContent = 'check';
+                icon.classList.add('text-emerald-600');
+                setTimeout(() => {
+                    icon.textContent = originalText;
+                    icon.classList.remove('text-emerald-600');
+                }, 2000);
+            }
+        });
+    }
+</script>
+}

@@ -1,14 +1,17 @@
 using System.Globalization;
 using FluentValidation;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using San3ty.Application.Interfaces;
 using San3ty.Application.Interfaces.Admin;
 using San3ty.Application.Interfaces.Customer;
+using San3ty.Application.Interfaces.Payments;
 using San3ty.Application.Interfaces.Repositories;
 using San3ty.Application.Interfaces.Technicians;
 using San3ty.Application.Mapping;
 using San3ty.Application.Validators.Technician;
+using San3ty.Domain.Entities.Models;
 using San3ty.Infrastructure.Data;
 using San3ty.Infrastructure.Repositories;
 using San3ty.Infrastructure.Services;
@@ -28,19 +31,72 @@ builder.Services.AddControllersWithViews()
             factory.Create(typeof(SharedResource));
     });
 
-// Database Configuration (SQL Server with Migrations)
+// Database Configuration: Smart Self-Healing & Fallback
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+var useSqlServer = false;
+
+if (!args.Contains("--inmemory") && !string.IsNullOrEmpty(connectionString))
+{
+    try
+    {
+        var testBuilder = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connectionString)
+        {
+            ConnectTimeout = 3,
+            InitialCatalog = "master"
+        };
+        using var testConn = new Microsoft.Data.SqlClient.SqlConnection(testBuilder.ConnectionString);
+        testConn.Open();
+        useSqlServer = true;
+    }
+    catch
+    {
+        useSqlServer = false;
+    }
+}
+
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
-    if (!args.Contains("--inmemory") && !string.IsNullOrEmpty(connectionString))
+    if (useSqlServer)
     {
         options.UseSqlServer(connectionString, sql =>
             sql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName));
     }
     else
     {
-        options.UseInMemoryDatabase("San3tyMockDb");
+        options.UseInMemoryDatabase("San3tyDb");
     }
+});
+
+// Microsoft Identity Package Configuration (DEPI Technical Specification)
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+{
+    // Password settings
+    options.Password.RequireDigit = false;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequiredLength = 6;
+    options.Password.RequiredUniqueChars = 0;
+
+    // User settings
+    options.User.RequireUniqueEmail = true;
+
+    // SignIn settings
+    options.SignIn.RequireConfirmedAccount = false;
+})
+.AddEntityFrameworkStores<AppDbContext>()
+.AddDefaultTokenProviders();
+
+// Cookie Authentication Configuration (DEPI State Management & Cookies)
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.LogoutPath = "/Account/Logout";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.Cookie.Name = "San3ty.AuthCookie";
+    options.Cookie.HttpOnly = true;
+    options.ExpireTimeSpan = TimeSpan.FromDays(7);
+    options.SlidingExpiration = true; // Auto refresh session on activity
 });
 
 // AutoMapper
@@ -82,6 +138,9 @@ builder.Services.AddScoped<ICustomerSupportService, CustomerService>();
 builder.Services.AddScoped<ICustomerProfileService, CustomerService>();
 builder.Services.AddScoped<ICustomerMockService, CustomerService>();
 
+// External Services (Phase 3 Integrations)
+builder.Services.AddHttpClient<IStripePaymentService, StripePaymentService>();
+
 builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
@@ -105,8 +164,9 @@ using (var scope = app.Services.CreateScope())
             context.Database.EnsureCreated();
         }
 
+        await IdentitySeeder.SeedAsync(services);
         DbSeeder.Seed(context, includeDemoData: app.Environment.IsDevelopment());
-        logger.LogInformation("Database seeded with mock data successfully.");
+        logger.LogInformation("Database seeded with mock data and Identity roles successfully.");
     }
     catch (Exception ex)
     {
@@ -114,6 +174,7 @@ using (var scope = app.Services.CreateScope())
         try
         {
             context.Database.EnsureCreated();
+            await IdentitySeeder.SeedAsync(services);
             DbSeeder.Seed(context, includeDemoData: app.Environment.IsDevelopment());
         }
         catch (Exception innerEx)
@@ -163,10 +224,11 @@ app.UseRequestLocalization(localizationOptions);
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Technician}/{action=Dashboard}/{id?}");
+    pattern: "{controller=Customer}/{action=Index}/{id?}");
 
 app.Run();

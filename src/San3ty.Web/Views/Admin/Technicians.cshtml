@@ -17,7 +17,7 @@
         </div>
         <div class="flex items-center gap-2">
             <span class="text-xs font-bold text-slate-500">إجمالي الفنيين في القائمة:</span>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-900 text-xs font-black">@Model.Technicians.Count</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-900 text-xs font-black">@Model.TotalCount (صفحة @Model.PageNumber من @(Model.TotalPages == 0 ? 1 : Model.TotalPages))</span>
         </div>
     </div>
 
@@ -287,6 +287,134 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- Pagination Bar (Database-level Pagination - PDF Chapter 10.5) -->
+            @if (Model.TotalPages > 1)
+            {
+                var startItem = ((Model.PageNumber - 1) * Model.PageSize) + 1;
+                var endItem = Math.Min(Model.PageNumber * Model.PageSize, Model.TotalCount);
+
+                <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <!-- Info text -->
+                    <div class="text-xs font-bold text-slate-500">
+                        عرض الفنيين من <span class="text-slate-900 font-black">@startItem</span> إلى <span class="text-slate-900 font-black">@endItem</span> من إجمالي <span class="text-slate-900 font-black">@Model.TotalCount</span> فني
+                    </div>
+
+                    <!-- Pagination Navigation Links -->
+                    <div class="flex items-center gap-1.5" dir="rtl">
+                        <!-- Previous Page Button -->
+                        @if (Model.HasPreviousPage)
+                        {
+                            <a asp-action="Technicians"
+                               asp-route-status="@selectedStatus"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="@Model.SortBy"
+                               asp-route-isAscending="@Model.IsAscending"
+                               asp-route-page="@(Model.PageNumber - 1)"
+                               class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-xs font-black transition-colors flex items-center gap-1 shadow-xs">
+                                <span class="material-symbols-outlined text-sm">chevron_right</span>
+                                <span>السابق</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs font-bold cursor-not-allowed flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">chevron_right</span>
+                                <span>السابق</span>
+                            </span>
+                        }
+
+                        <!-- Page Numbers (Sliding Window) -->
+                        @{
+                            var startPage = Math.Max(1, Model.PageNumber - 2);
+                            var endPage = Math.Min(Model.TotalPages, startPage + 4);
+                            if (endPage - startPage < 4)
+                            {
+                                startPage = Math.Max(1, endPage - 4);
+                            }
+                        }
+
+                        @if (startPage > 1)
+                        {
+                            <a asp-action="Technicians"
+                               asp-route-status="@selectedStatus"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="@Model.SortBy"
+                               asp-route-isAscending="@Model.IsAscending"
+                               asp-route-page="1"
+                               class="w-8 h-8 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-xs font-black flex items-center justify-center transition-colors">
+                                1
+                            </a>
+                            @if (startPage > 2)
+                            {
+                                <span class="text-slate-400 text-xs font-black px-1">...</span>
+                            }
+                        }
+
+                        @for (int p = startPage; p <= endPage; p++)
+                        {
+                            var pageNum = p;
+                            if (pageNum == Model.PageNumber)
+                            {
+                                <span class="w-8 h-8 rounded-xl bg-slate-900 text-white text-xs font-black flex items-center justify-center shadow-xs">
+                                    @pageNum
+                                </span>
+                            }
+                            else
+                            {
+                                <a asp-action="Technicians"
+                                   asp-route-status="@selectedStatus"
+                                   asp-route-searchTerm="@Model.SearchTerm"
+                                   asp-route-sortBy="@Model.SortBy"
+                                   asp-route-isAscending="@Model.IsAscending"
+                                   asp-route-page="@pageNum"
+                                   class="w-8 h-8 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-xs font-black flex items-center justify-center transition-colors">
+                                    @pageNum
+                                </a>
+                            }
+                        }
+
+                        @if (endPage < Model.TotalPages)
+                        {
+                            @if (endPage < Model.TotalPages - 1)
+                            {
+                                <span class="text-slate-400 text-xs font-black px-1">...</span>
+                            }
+                            <a asp-action="Technicians"
+                               asp-route-status="@selectedStatus"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="@Model.SortBy"
+                               asp-route-isAscending="@Model.IsAscending"
+                               asp-route-page="@Model.TotalPages"
+                               class="w-8 h-8 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-xs font-black flex items-center justify-center transition-colors">
+                                @Model.TotalPages
+                            </a>
+                        }
+
+                        <!-- Next Page Button -->
+                        @if (Model.HasNextPage)
+                        {
+                            <a asp-action="Technicians"
+                               asp-route-status="@selectedStatus"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="@Model.SortBy"
+                               asp-route-isAscending="@Model.IsAscending"
+                               asp-route-page="@(Model.PageNumber + 1)"
+                               class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-xs font-black transition-colors flex items-center gap-1 shadow-xs">
+                                <span>التالي</span>
+                                <span class="material-symbols-outlined text-sm">chevron_left</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs font-bold cursor-not-allowed flex items-center gap-1">
+                                <span>التالي</span>
+                                <span class="material-symbols-outlined text-sm">chevron_left</span>
+                            </span>
+                        }
+                    </div>
+                </div>
+            }
         }
         else
         {

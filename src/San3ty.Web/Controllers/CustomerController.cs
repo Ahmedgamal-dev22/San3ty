@@ -1,10 +1,13 @@
 ﻿using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using San3ty.Application.Interfaces.Customer;
 using San3ty.Application.ViewModels.Customer;
 using San3ty.Domain.Entities.Models;
 using San3ty.Domain.Enums;
+using San3ty.Infrastructure.Data;
 using San3ty.Web.Resources;
 
 namespace San3ty.Web.Controllers;
@@ -22,6 +25,7 @@ public class CustomerController(
     ICustomerProfileService profileService,
     ICustomerMockService mockService,
     IStringLocalizer<SharedResource> localizer,
+    UserManager<ApplicationUser>? userManager = null,
     IValidator<CreateBookingViewModel>? createBookingValidator = null,
     IValidator<SubmitReviewViewModel>? submitReviewValidator = null,
     IValidator<SubmitWarrantyClaimViewModel>? submitWarrantyClaimValidator = null,
@@ -33,6 +37,15 @@ public class CustomerController(
 
     private async Task<int> GetCurrentCustomerIdAsync()
     {
+        if (User.Identity?.IsAuthenticated == true && userManager != null)
+        {
+            var user = await userManager.GetUserAsync(User);
+            if (user?.CustomerId.HasValue == true)
+            {
+                return user.CustomerId.Value;
+            }
+        }
+
         if (Request.Cookies.TryGetValue(CustomerCookieName, out var cookieVal) && int.TryParse(cookieVal, out var id))
         {
             return id;
@@ -61,6 +74,7 @@ public class CustomerController(
     // =========================================================================
     // 1. Marketplace & Catalog Discovery
     // =========================================================================
+    // صفحة استكشاف الخدمات والكتالوج الرئيسية (Marketplace Catalog)
     [HttpGet]
     public async Task<IActionResult> Index()
     {
@@ -71,6 +85,7 @@ public class CustomerController(
         return View(vm);
     }
 
+    // صفحة البحث المتقدم وفلترة الفنيين (حسب المدينة والتخصص والتقييم)
     [HttpGet]
     public async Task<IActionResult> Search(
         string? specialty,
@@ -79,16 +94,19 @@ public class CustomerController(
         decimal? maxFee,
         decimal? minRating,
         bool availableTodayOnly = false,
-        string? searchQuery = null)
+        string? searchQuery = null,
+        string? sortBy = null,
+        int page = 1)
     {
         var customerId = await GetCurrentCustomerIdAsync();
         await PopulateViewBagsAsync(customerId);
 
         var vm = await catalogService.SearchTechniciansAsync(
-            specialty, governorate, district, maxFee, minRating, availableTodayOnly, searchQuery);
+            specialty, governorate, district, maxFee, minRating, availableTodayOnly, searchQuery, sortBy, pageNumber: page, pageSize: 9);
         return View(vm);
     }
 
+    // صفحة الملف التعريفي للفني وتقييماته وأعماله
     [HttpGet]
     public async Task<IActionResult> TechnicianProfile(int id)
     {
@@ -108,7 +126,9 @@ public class CustomerController(
     // =========================================================================
     // 2. Booking Flow & Checkout
     // =========================================================================
+    // صفحة حجز الميعاد وتحديد وقت الزيارة ووصف العطل
     [HttpGet]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     public async Task<IActionResult> Book(int technicianId)
     {
         var customerId = await GetCurrentCustomerIdAsync();
@@ -124,7 +144,9 @@ public class CustomerController(
         return View(vm);
     }
 
+    // زرار إرسال وتأكيد طلب الحجز الجديد
     [HttpPost]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Book(CreateBookingViewModel input)
     {
@@ -172,7 +194,9 @@ public class CustomerController(
         }
     }
 
+    // صفحة تأكيد الحجز وسداد عربون الكشف (مع حجز الميعاد مؤقتاً 10 دقائق)
     [HttpGet]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     public async Task<IActionResult> Checkout(int bookingId)
     {
         var customerId = await GetCurrentCustomerIdAsync();
@@ -181,14 +205,16 @@ public class CustomerController(
         var vm = await bookingService.GetCheckoutDetailsAsync(bookingId, customerId);
         if (vm == null)
         {
-            TempData["ErrorMessage"] = "تفاصيل الحجز غير متوفرة أو تم إلغاؤه.";
-            return RedirectToAction(nameof(MyBookings));
+            TempData["ErrorMessage"] = "غير مصرح لك بالوصول لبيانات هذا الحجز أو تم إلغاؤه.";
+            return RedirectToAction("AccessDenied", "Account");
         }
 
         return View(vm);
     }
 
+    // زرار تأكيد سداد عربون الكشف لبدء تفعيل الحجز
     [HttpPost]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ConfirmDepositPayment(int bookingId, string paymentMethod)
     {
@@ -208,7 +234,9 @@ public class CustomerController(
     // =========================================================================
     // 3. Tracking, Invoicing, Extra Cost
     // =========================================================================
+    // صفحة تتبع مسار الحجز خطوة بخطوة بالـ Stepper
     [HttpGet]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     public async Task<IActionResult> BookingDetails(int id)
     {
         var customerId = await GetCurrentCustomerIdAsync();
@@ -217,14 +245,16 @@ public class CustomerController(
         var vm = await bookingService.GetBookingTrackingDetailsAsync(id, customerId);
         if (vm == null)
         {
-            TempData["ErrorMessage"] = "طلب الحجز غير موجود.";
-            return RedirectToAction(nameof(MyBookings));
+            TempData["ErrorMessage"] = "غير مصرح لك باستعراض تفاصيل هذا الحجز، هذا الحجز غير تابع لحسابك.";
+            return RedirectToAction("AccessDenied", "Account");
         }
 
         return View(vm);
     }
 
+    // زرار إلغاء الحجز من قِبل العميل واسترداد العربون
     [HttpPost]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CancelBooking(int bookingId, string reason)
     {
@@ -243,7 +273,9 @@ public class CustomerController(
         return RedirectToAction(nameof(BookingDetails), new { id = bookingId });
     }
 
+    // صفحة مراجعة طلب التكلفة الإضافية المرسل من الفني
     [HttpGet]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     public async Task<IActionResult> ExtraCost(int bookingId)
     {
         var customerId = await GetCurrentCustomerIdAsync();
@@ -252,14 +284,16 @@ public class CustomerController(
         var vm = await invoiceService.GetExtraCostDetailsAsync(bookingId, customerId);
         if (vm == null)
         {
-            TempData["ErrorMessage"] = "لا توجد مصاريف إضافية معلقة لهذا الحجز.";
-            return RedirectToAction(nameof(BookingDetails), new { id = bookingId });
+            TempData["ErrorMessage"] = "لا توجد مصاريف إضافية معلقة لهذا الحجز أو غير مصرح لك باستعراضها.";
+            return RedirectToAction("AccessDenied", "Account");
         }
 
         return View(vm);
     }
 
+    // زرار قبول أو رفض طلب التكلفة الإضافية
     [HttpPost]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RespondToExtraCost(int bookingId, bool approve)
     {
@@ -280,7 +314,9 @@ public class CustomerController(
         return RedirectToAction(nameof(BookingDetails), new { id = bookingId });
     }
 
+    // صفحة الفاتورة الرقمية وتفاصيل سداد المبلغ المتبقي
     [HttpGet]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     public async Task<IActionResult> Invoice(int bookingId)
     {
         var customerId = await GetCurrentCustomerIdAsync();
@@ -289,14 +325,16 @@ public class CustomerController(
         var vm = await invoiceService.GetInvoiceDetailsAsync(bookingId, customerId);
         if (vm == null)
         {
-            TempData["ErrorMessage"] = "الفاتورة غير متوفرة لهذا الحجز حالياً.";
-            return RedirectToAction(nameof(BookingDetails), new { id = bookingId });
+            TempData["ErrorMessage"] = "الفاتورة غير متوفرة لهذا الحجز حالياً أو غير مصرح لك باستعراضها.";
+            return RedirectToAction("AccessDenied", "Account");
         }
 
         return View(vm);
     }
 
+    // زرار سداد الفاتورة بالكامل وتفعيل فترة الضمان
     [HttpPost]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> PayInvoice(int bookingId, string paymentMethod)
     {
@@ -316,7 +354,9 @@ public class CustomerController(
     // =========================================================================
     // 4. Reviews, Warranties, Complaints
     // =========================================================================
+    // صفحة تقييم الفني وكتابة الرأي والملاحظات بعد إنهاء الخدمة
     [HttpGet]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     public async Task<IActionResult> RateBooking(int bookingId)
     {
         var customerId = await GetCurrentCustomerIdAsync();
@@ -325,14 +365,16 @@ public class CustomerController(
         var vm = await supportService.GetReviewFormAsync(bookingId, customerId);
         if (vm == null)
         {
-            TempData["ErrorMessage"] = "لا يمكن تقييم هذا الحجز (قد يكون تم تقييمه بالفعل أو غير مكتمل).";
-            return RedirectToAction(nameof(BookingDetails), new { id = bookingId });
+            TempData["ErrorMessage"] = "لا يمكن تقييم هذا الحجز (قد يكون تم تقييمه بالفعل أو غير مكتمل أو غير تابع لحسابك).";
+            return RedirectToAction("AccessDenied", "Account");
         }
 
         return View(vm);
     }
 
+    // زرار إرسال وحفظ تقييم ومراجعة الفني
     [HttpPost]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RateBooking(SubmitReviewViewModel input)
     {
@@ -365,7 +407,9 @@ public class CustomerController(
         return RedirectToAction(nameof(BookingDetails), new { id = input.BookingId });
     }
 
+    // صفحة تقديم طلب صيانة الضمان المجاني لبند الفاتورة
     [HttpGet]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     public async Task<IActionResult> WarrantyRequest(int invoiceItemId)
     {
         var customerId = await GetCurrentCustomerIdAsync();
@@ -374,14 +418,16 @@ public class CustomerController(
         var vm = await supportService.GetWarrantyClaimFormAsync(invoiceItemId, customerId);
         if (vm == null)
         {
-            TempData["ErrorMessage"] = "لا يوجد بند خاضع للضمان أو انتهت فترة الضمان المحددة (7 أيام).";
-            return RedirectToAction(nameof(MyBookings));
+            TempData["ErrorMessage"] = "لا يوجد بند خاضع للضمان أو انتهت فترة الضمان المحددة (7 أيام) أو غير تابع لحسابك.";
+            return RedirectToAction("AccessDenied", "Account");
         }
 
         return View(vm);
     }
 
+    // زرار إرسال وتأكيد طلب الضمان
     [HttpPost]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> WarrantyRequest(SubmitWarrantyClaimViewModel input)
     {
@@ -414,7 +460,9 @@ public class CustomerController(
         return RedirectToAction(nameof(MyBookings));
     }
 
+    // صفحة تقديم شكوى ونزاع رسمي لإدارة المنصة
     [HttpGet]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     public async Task<IActionResult> FileComplaint(int bookingId)
     {
         var customerId = await GetCurrentCustomerIdAsync();
@@ -423,14 +471,16 @@ public class CustomerController(
         var vm = await supportService.GetComplaintFormAsync(bookingId, customerId);
         if (vm == null)
         {
-            TempData["ErrorMessage"] = "طلب الحجز غير صالح لتقديم شكوى.";
-            return RedirectToAction(nameof(BookingDetails), new { id = bookingId });
+            TempData["ErrorMessage"] = "غير مصرح لك بتقديم شكوى على هذا الحجز، أو بيانات الحجز غير صالحة.";
+            return RedirectToAction("AccessDenied", "Account");
         }
 
         return View(vm);
     }
 
+    // زرار تصعيد وإرسال الشكوى للأدمن
     [HttpPost]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> FileComplaint(SubmitComplaintViewModel input)
     {
@@ -455,8 +505,8 @@ public class CustomerController(
         var success = await supportService.SubmitComplaintAsync(input, customerId);
         if (!success)
         {
-            TempData["ErrorMessage"] = "تعذر تسجيل الشكوى.";
-            return RedirectToAction(nameof(BookingDetails), new { id = input.BookingId });
+            TempData["ErrorMessage"] = "تعذر تسجيل الشكوى أو غير مصرح لك بهذا الإجراء.";
+            return RedirectToAction("AccessDenied", "Account");
         }
 
         TempData["SuccessMessage"] = "تم تصعيد الشكوى لإدارة صنعتي وسيتم مراجعتها واتخاذ الإجراء اللازم فوراً.";
@@ -466,17 +516,21 @@ public class CustomerController(
     // =========================================================================
     // 5. Customer Bookings Archive, Profile & AI Assistant
     // =========================================================================
+    // صفحة حجوزاتي وقائمة كافة الطلبات السابقة والحالية
     [HttpGet]
-    public async Task<IActionResult> MyBookings(BookingStatus? status)
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
+    public async Task<IActionResult> MyBookings(BookingStatus? status = null, string? filterGroup = null, string? searchQuery = null)
     {
         var customerId = await GetCurrentCustomerIdAsync();
         await PopulateViewBagsAsync(customerId);
 
-        var vm = await bookingService.GetCustomerBookingsArchiveAsync(customerId, status);
+        var vm = await bookingService.GetCustomerBookingsArchiveAsync(customerId, status, filterGroup, searchQuery);
         return View(vm);
     }
 
+    // صفحة الملف الشخصي للعميل والعناوين المسجلة
     [HttpGet]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     public async Task<IActionResult> Profile()
     {
         var customerId = await GetCurrentCustomerIdAsync();
@@ -486,7 +540,9 @@ public class CustomerController(
         return View(vm);
     }
 
+    // زرار حفظ وتعديل بيانات الملف الشخصي
     [HttpPost]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Profile(CustomerProfileViewModel input)
     {
@@ -523,7 +579,9 @@ public class CustomerController(
         return RedirectToAction(nameof(Profile));
     }
 
+    // زرار إضافة وحفظ عنوان زيارة جديد
     [HttpPost]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddAddress(CustomerAddressViewModel input)
     {
@@ -553,7 +611,9 @@ public class CustomerController(
         return RedirectToAction(nameof(Profile));
     }
 
+    // زرار حذف عنوان من دفتر العناوين المسجلة
     [HttpPost]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteAddress(string addressTitle)
     {
@@ -563,6 +623,7 @@ public class CustomerController(
         return RedirectToAction(nameof(Profile));
     }
 
+    // صفحة مساعد التشخيص الذكي بالذكاء الاصطناعي (AI Support)
     [HttpGet]
     public async Task<IActionResult> Assistant()
     {
@@ -572,6 +633,7 @@ public class CustomerController(
         return View(new AiDiagnosisViewModel());
     }
 
+    // زرار إرسال صورة العطل والوصف للمساعد الذكي للتشخيص
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Diagnose(string? imageUrl, string? userDescription)
