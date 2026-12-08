@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل المتحدث لإلقاء الجزء الثاني | San3ty Presentation Guide - Part 2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-dark: #064e3b;
+            --primary-light: #10b981;
+            --primary-bg: #ecfdf5;
+            --secondary: #2563eb;
+            --secondary-bg: #eff6ff;
+            --amber: #d97706;
+            --amber-bg: #fffbeb;
+            --rose: #e11d48;
+            --rose-bg: #fff1f2;
+            --dark: #0f172a;
+            --dark-card: #1e293b;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --code-bg: #0d1117;
+            --code-text: #e6edf3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            color: var(--text-main);
+            background-color: #f8fafc;
+            line-height: 1.8;
+            font-size: 14.5px;
+        }
+
+        @page {
+            size: A4;
+            margin: 18mm 15mm 20mm 15mm;
+            @bottom-center {
+                content: "منصة صنعتي (San3ty) - دليل إلقاء الجزء الثاني | صفحة " counter(page);
+                font-family: 'Cairo', sans-serif;
+                font-size: 10px;
+                color: #94a3b8;
+            }
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 45px 55px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.06);
+        }
+
+        /* Cover Header */
+        .cover-box {
+            background: linear-gradient(135deg, #070b14 0%, #0f172a 45%, #064e3b 100%);
+            border-radius: 18px;
+            padding: 40px;
+            color: #ffffff;
+            margin-bottom: 35px;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .badge-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #34d399;
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+
+        .cover-title {
+            font-size: 28px;
+            font-weight: 900;
+            line-height: 1.35;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        .cover-subtitle {
+            font-size: 15px;
+            color: #cbd5e1;
+            margin-bottom: 22px;
+            max-width: 780px;
+        }
+
+        .meta-strip {
+            display: flex;
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 13px;
+            color: #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .meta-strip span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Section Breakdown */
+        .slide-block {
+            margin-top: 40px;
+            margin-bottom: 35px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            background: #ffffff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            page-break-inside: avoid;
+        }
+
+        .slide-block-header {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .slide-num-pill {
+            background: var(--primary);
+            color: #ffffff;
+            font-weight: 900;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: 'JetBrains Mono', sans-serif;
+        }
+
+        .slide-block-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .slide-timing-badge {
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            color: #94a3b8;
+            font-family: 'JetBrains Mono';
+        }
+
+        .slide-body {
+            padding: 28px 30px;
+        }
+
+        /* Script Callout */
+        .script-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-right: 5px solid var(--secondary);
+            border-radius: 10px;
+            padding: 18px 22px;
+            margin: 18px 0;
+            font-size: 14.5px;
+            line-height: 1.85;
+            color: #0f172a;
+        }
+
+        .script-label {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--secondary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* English Terms */
+        .en-term {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #0369a1;
+            background: #f0f9ff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #bae6fd;
+            font-size: 12.5px;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        .ar-trans {
+            font-weight: 700;
+            color: #047857;
+            font-size: 13.5px;
+        }
+
+        /* Tips & Warnings */
+        .tip-box {
+            background: var(--primary-bg);
+            border-right: 4px solid var(--primary);
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin: 14px 0;
+            color: var(--primary-dark);
+            font-size: 13.5px;
+        }
+
+        .warn-box {
+            background: var(--rose-bg);
+            border-right: 4px solid var(--rose);
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin: 14px 0;
+            color: #9f1239;
+            font-size: 13.5px;
+        }
+
+        .amber-box {
+            background: var(--amber-bg);
+            border-right: 4px solid var(--amber);
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin: 14px 0;
+            color: #92400e;
+            font-size: 13.5px;
+        }
+
+        /* Tables */
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 13.5px;
+        }
+
+        .custom-table th {
+            background: #f1f5f9;
+            color: #0f172a;
+            font-weight: 800;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            text-align: right;
+        }
+
+        .custom-table td {
+            padding: 10px 14px;
+            border: 1px solid #e2e8f0;
+            vertical-align: top;
+            text-align: right;
+        }
+
+        .custom-table tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        /* Q&A Cards */
+        .qa-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin: 14px 0;
+            page-break-inside: avoid;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .qa-q {
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 8px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .qa-q-badge {
+            background: #fee2e2;
+            color: #991b1b;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .qa-a {
+            color: #334155;
+            font-size: 13.5px;
+            padding-right: 14px;
+            border-right: 3px solid var(--primary);
+        }
+
+        @media print {
+            body {
+                background: #ffffff;
+            }
+            .container {
+                box-shadow: none;
+                padding: 0;
+                max-width: 100%;
+            }
+            .slide-block {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- COVER SECTION -->
+    <div class="cover-box">
+        <div class="badge-tag">
+            <span>🎙️ الدليل التنفيذي للمتحدث (Speaker's Execution Guide)</span>
+        </div>
+        <h1 class="cover-title">كيف تشرح الجزء الثاني باحترافية وثقة أمام لجنة المناقشة؟</h1>
+        <p class="cover-subtitle">
+            دليل عملي منظم (سلايد بسلايد) يشرح السيناريو الصوتي الدقيق، وما يجب التركيز عليه وعرضه في الشاشة، وكيف تربط حركة البيزنس بالحراس البرمجية، مع ترجمة كاملة لجميع المصطلحات التقنية بين قوسين.
+        </p>
+
+        <div class="meta-strip">
+            <span><strong>الجزء الثاني:</strong> الحل المتكامل ودورة عمل المنصة (End-to-End Workflow)</span>
+            <span><strong>السلايدات:</strong> سلايد 6، سلايد 7، سلايد 8</span>
+            <span><strong>الوقت المستهدف للإلقاء:</strong> 2.5 إلى 3 دقائق</span>
+        </div>
+    </div>
+
+    <!-- STRATEGIC POSITIONING -->
+    <div class="tip-box">
+        <strong style="font-size: 14.5px;">🎯 ما هو دور الجزء الثاني في سياق العرض التقديمي بالكامل؟</strong>
+        <p style="margin-top: 6px;">
+            في الجزء الأول، أنتم أثبتم للجنة وجود <strong>مشكلة وفجوة سوقية حقيقية (Market Problem)</strong> في العشوائية وغياب الضمان. الآن، دور المتحدث في <strong>الجزء الثاني</strong> هو تقديم <strong>الحل الهندسي والتشغيلي (The Architectural & Operational Solution)</strong>؛ أي الإجابة عن سؤال: <em>"كيف نجحت منصة صنعتي في تحويل هذه الفوضى إلى دورة عمل رقمية محكومة ومحمية لا تحتمل الخطأ؟"</em>.
+        </p>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 6 -->
+    <!-- ========================================================================= -->
+    <div class="slide-block" style="margin-top: 30px;">
+        <div class="slide-block-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="slide-num-pill">Slide 06</span>
+                <span class="slide-block-title">خمس محطات، وكل محطة ليها حارس برمجي (Guard)</span>
+            </div>
+            <span class="slide-timing-badge">الوقت المقترح: 60 ثانية</span>
+        </div>
+
+        <div class="slide-body">
+            <h4 style="font-size: 15px; color: #0f172a; margin-bottom: 8px;">👀 ماذا يرى الحضور على الشاشة؟</h4>
+            <p style="color: #64748b; font-size: 13.5px; margin-bottom: 14px;">
+                5 بطاقات أفقية متتالية تمثل خط أنابيب محكماً (<span class="en-term">Pipeline</span>)، كل بطاقة تمثل محطة بلون مميز يعلوها وسم الحارس التقني (<span class="en-term">Guard Tag</span>): (المحطة 1: شخّص العطل | المحطة 2: ادفع العربون | المحطة 3: ابدأ الشغل | المحطة 4: وافق على الفاتورة | المحطة 5: الضمان وصرف الأرباح).
+            </p>
+
+            <div class="script-box">
+                <div class="script-label">🗣️ السيناريو الحرفي للإلقاء (ماذا تقول بالضبط وبنبرة واثقة):</div>
+                <p>
+                    <em>
+                        "بعد ما وضحنا لحضراتكم الفجوة الكبيرة في السوق، بننتقل دلوقتي للحل المتكامل اللي بتقدمه منصة <strong>صنعتي</strong>.
+                        إحنا هنا مش بنعتمد على النوايا الحسنة أو كلام شفهي بين العميل والفني؛ رحلة الصيانة في صنعتي مبنية على نمط معماري صارم سميناه <strong>(5 Guarded Stations - المحطات الخمس المحمية بحراس برمجية)</strong>.
+                        كل محطة من المحطات دي وراها كود برمجي بيشتغل كـ <span class="en-term">Guard</span> (حارس مانع) بيرفض تماماً انتقال الطلب للمحطة التالية إلا لو استوفى شروطه 100%:
+                    </em>
+                </p>
+                <ul style="margin: 10px 22px 10px 0; line-height: 1.9;">
+                    <li>
+                        <strong>المحطة الأولى (شخّص العطل):</strong> العميل بيوصف المشكلة، والـ <span class="en-term">Diagnostic Assistant</span> (المساعد التشخيصي القائم على مطابقة الكلمات) بيرشح له التخصص الصح عشان ما يحجزش تخصص غلط.
+                    </li>
+                    <li>
+                        <strong>المحطة الثانية (ادفع العربون):</strong> قبل ما الحجز يتثبت، السيرفر بيشغل <span class="en-term">GPS Haversine Guard</span> (حارس النطاق الجغرافي) ليتأكد إن الفني في نطاق 25 كم، وبعدها العميل يسدد 150 ج.م عربون كشف موحد عبر <span class="en-term">Stripe Checkout</span> لتأكيد الجدية.
+                    </li>
+                    <li>
+                        <strong>المحطة الثالثة (ابدأ الشغل):</strong> زر 'بدء التنفيذ' في لوحة الفني مقفول برمجياً بـ <span class="en-term">Execution Lock</span> (قفل التنفيذ الصارم)، ومستحيل يقدر يفتحه إلا لما العربون يندفع فعلياً ويسمّع في السيرفر.
+                    </li>
+                    <li>
+                        <strong>المحطة الرابعة (وافق على الفاتورة):</strong> ممنوع تماماً الفني يشتري قطع غيار من دماغه؛ أي مسمار أو قطعة تتطلب رفع طلب تكلفة إضافية <span class="en-term">Extra Cost Request</span> يوافق عليه العميل ويسدده إلكترونياً الأول.
+                    </li>
+                    <li>
+                        <strong>المحطة الخامسة (الضمان وصرف الأرباح):</strong> بمجرد إنهاء العمل وتسديد الفاتورة، بيتفعل ضمان رقمي رسمي لمدة 7 أيام، والسيرفر بيحول صافي أرباح الفني لمحفظته الرقمية بعد خصم عمولة المنصة (15% من المصنعية فقط)."
+                    </li>
+                </ul>
+            </div>
+
+            <div class="amber-box">
+                <strong>💡 جملة الختام القوية لهذا السلايد (Punchline):</strong><br>
+                <em>"فلسفتنا في السلايد ده هي: <span class="en-term">Zero Trust Pipeline Enforcement</span> (تطبيق خط أنابيب منعدم الثقة؛ النظام يفرض الحوكمة ولا يسمح بالتلاعب البشري)."</em>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 7 -->
+    <!-- ========================================================================= -->
+    <div class="slide-block">
+        <div class="slide-block-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="slide-num-pill">Slide 07</span>
+                <span class="slide-block-title">ليه صنعتي مختلفة؟ مقارنة القيمة التنافسية الحقيقية</span>
+            </div>
+            <span class="slide-timing-badge">الوقت المقترح: 45 ثانية</span>
+        </div>
+
+        <div class="slide-body">
+            <h4 style="font-size: 15px; color: #0f172a; margin-bottom: 8px;">👀 ماذا يرى الحضور على الشاشة؟</h4>
+            <p style="color: #64748b; font-size: 13.5px; margin-bottom: 14px;">
+                مقارنة بصرية واضحة مقسمة إلى 3 أعمدة ملونة:
+                العمود الأول (بالأحمر الوردي) يمثل <strong>السوق العشوائي</strong>،
+                العمود الثاني (بالأصفر الكهرماني) يمثل <strong>تطبيقات الدليل والإعلانات المبوبة (Classifieds)</strong>،
+                والعمود الثالث البارز (بالأخضر الزمردي المتوهج) يمثل <strong>منصة صنعتي (San3ty)</strong>.
+            </p>
+
+            <div class="script-box">
+                <div class="script-label">🗣️ السيناريو الحرفي للإلقاء:</div>
+                <p>
+                    <em>
+                        "السؤال البديهي اللي بيسأله أي حد: <strong>'هو إيه اللي يخلي العميل والفني يسيبوا الطرق المعتادة ويجوا لصنعتي؟'</strong>.
+                        الإجابة واضحة في المقارنة دي:
+                    </em>
+                </p>
+                <ul style="margin: 10px 22px 10px 0; line-height: 1.9;">
+                    <li>
+                        <strong>في السوق العشوائي:</strong> الأسعار بالمزاج، شخص مجهول بيدخل بيتك متعرفش هويته، دفع كاش بلا فاتورة، وانعدام تام للضمان، لو الحنفية سربت تاني يوم الفني بيختفي.
+                    </li>
+                    <li>
+                        <strong>في تطبيقات الدلائل التقليدية (Classifieds Directories):</strong> كل اللي بيعملوه إنهم بيدوك رقم تليفون! لا راجعوا بطاقة رقم قومي، ولا ضمنوا ميعاد، والاتفاق المالي بيتم في الخفاء كاش، والتطبيق كاتب في الشروط إنه 'يتنصل من أي نزاع أو مسؤولية'.
+                    </li>
+                    <li>
+                        <strong>أما في صنعتي (Managed Marketplace):</strong>
+                        إحنا بنتحمل المسؤولية كاملة؛ الفني موثق بالرقم القومي، الكشف موحد بـ 150 ج ومعلن مسبقاً وتخصم من الفاتورة، الموقع محمي بـ GPS، الفاتورة مفصلة بالقرش، وفوق كل ده <strong>ضمان رسمي 7 أيام</strong> مسجل برقم الطلب بيضمنلك إعادة الصيانة مجاناً أو استرداد فلوسك لو العطل تكرر."
+                    </li>
+                </ul>
+            </div>
+
+            <div class="tip-box">
+                <strong>💎 الجملة الصاعقة للجنة (The Killer Business Statement):</strong><br>
+                <em>"إحنا في صنعتي مش بنبيع مجرد 'ميعاد صيانة'، إحنا بنبيع <strong>الأمان، الشفافية، وراحة البال</strong> لكل بيت مصري."</em>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 8 -->
+    <!-- ========================================================================= -->
+    <div class="slide-block">
+        <div class="slide-block-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="slide-num-pill">Slide 08</span>
+                <span class="slide-block-title">رحلة العميل ورحلة الفني: تناغم تقني متكامل (Dual Journeys)</span>
+            </div>
+            <span class="slide-timing-badge">الوقت المقترح: 60 ثانية</span>
+        </div>
+
+        <div class="slide-body">
+            <h4 style="font-size: 15px; color: #0f172a; margin-bottom: 8px;">👀 ماذا يرى الحضور على الشاشة؟</h4>
+            <p style="color: #64748b; font-size: 13.5px; margin-bottom: 14px;">
+                مساران متوازيان يعكسان التكامل الهندسي:
+                المسار العلوي (بالأزرق) يمثل <strong>مسار العميل (<span class="en-term">Customer Track</span>)</strong> في 5 خطوات،
+                يقابله المسار السفلي (بالأخضر) الذي يمثل <strong>مسار الفني (<span class="en-term">Technician Track</span>)</strong> في 5 خطوات متزامنة تماماً.
+            </p>
+
+            <div class="script-box">
+                <div class="script-label">🗣️ السيناريو الحرفي للإلقاء:</div>
+                <p>
+                    <em>
+                        "عشان المنظومة دي تشتغل بدون أي احتكاك، صممنا النظام على مبدأ <strong>(Dual Synchronized Journeys - المسارات المزدوجة المتزامنة)</strong>، بحيث كل نقرة أو إجراء بياخده العميل، بيقابله إجراء واضح ومبرمج عند الفني:
+                    </em>
+                </p>
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">المرحلة</th>
+                            <th style="width: 40%; color: var(--secondary);">مسار العميل (Customer Track)</th>
+                            <th style="width: 40%; color: var(--primary);">مسار الفني (Technician Track)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1. البداية والتوثيق</strong></td>
+                            <td><strong>إنشاء الحساب:</strong> تفعيل فوري بـ <span class="en-term">OTP</span> عبر الإيميل لمنع الحسابات الوهمية.</td>
+                            <td><strong>التوثيق الأمني:</strong> رفع الرقم القومي والصورة الشخصية وانتظار اعتماد الإدارة (<span class="en-term">KYC Verification</span>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2. البحث والجدولة</strong></td>
+                            <td><strong>الفلترة:</strong> اختيار الفني الأنسب بالتقييم والسعر والموقع الجغرافي.</td>
+                            <td><strong>إعداد الملف:</strong> تحديد نطاق التغطية وجدول الفترات الزمنية المتاحة (<span class="en-term">TimeSlots</span>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3. الحجز والجدية</strong></td>
+                            <td><strong>الحجز المؤقت:</strong> قفل مؤقت للميعاد <span class="en-term">Soft Lock (10 Min)</span> وسداد العربون بعد فحص الـ GPS.</td>
+                            <td><strong>استقبال الطلب:</strong> إشعار فوري بحجز جاد ومؤكد بالعربون مع خيار القبول أو الرفض.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4. التنفيذ والموافقة</strong></td>
+                            <td><strong>اعتماد التكاليف:</strong> استلام إشعار بقطع الغيار والموافقة وسداد المتبقي إلكترونياً.</td>
+                            <td><strong>فك قفل البدء:</strong> إتاحة زر 'بدء التنفيذ' ميدانياً ورفع صور فواتير قطع الغيار في السيرفر.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>5. الإنهاء والمحفظة</strong></td>
+                            <td><strong>التقييم والضمان:</strong> تقييم الفني وسريان الضمان الرسمي 7 أيام برقم مرجعي.</td>
+                            <td><strong>نزول الأرباح:</strong> إيداع 85% من المصنعية فوراً في المحفظة مع إمكانية طلب السحب كاش.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="amber-box">
+                <strong>💡 ختام الجزء الثاني والانتقال للجزء الثالث (The Transition Bridge):</strong><br>
+                <em>"زي ما حضراتكم شفتم، الرحلة دي بكل تفاصيلها مبنية على ضوابط تقنية مش مجرد واجهات مستخدم. وعشان كده، هننتقل في <strong>الجزء الثالث</strong> للحديث بالتفصيل عن <strong>ضوابط الأمان الفنية وحماية الحجز (Protection & Safety Guardrails)</strong> اللي بتضمن تحقيق كل خطوة شفناها دلوقتي بدقة متناهية."</em>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- DEFENSE Q&A FOR PART 2 -->
+    <!-- ========================================================================= -->
+    <div style="margin-top: 35px; border-top: 2px solid var(--border); padding-top: 25px;">
+        <h3 style="font-size: 20px; font-weight: 900; color: #0f172a; margin-bottom: 16px;">
+            🛡️ بنك فخاخ وأسئلة المناقشة المحرجة الخاصة بالجزء الثاني (Part 2 Defense Q&A)
+        </h3>
+        <p style="color: #64748b; font-size: 13.5px; margin-bottom: 20px;">
+            هذه الأسئلة هي الأكثر تكراراً من أساتذة لجان التحكيم على دورة العمل؛ تدرب على هذه الردود المباشرة:
+        </p>
+
+        <div class="qa-card">
+            <div class="qa-q">
+                <span class="qa-q-badge">فخ بيزنس</span>
+                <span>ليه العميل يدفع 150 ج.م عربون مقدماً قبل ما الفني يوصل بيته؟ مش ده ممكن يخلي العميل يهرب من التطبيق؟</span>
+            </div>
+            <div class="qa-a">
+                <strong>الرد القاطع:</strong> "بالعكس يا فندم؛ العميل في السوق العشوائي بيدفع للفني 200 و 250 ج كشف بدون أي ضمان أو التزام. في صنعتي، الـ 150 ج معلنة بشفافية مسبقاً وتُخصم بالكامل من الفاتورة النهائية لو وافق على الصيانة. بالإضافة إلى إن العربون هو الضمانة الوحيدة لحماية وقت الفني ومصاريف انتقاله من 'الزيارات الوهمية'. العميل الجاد اللي محتاج صيانة موثوقة ومضمونة 7 أيام بيدفع العربون وهو مطمئن لأنه عارف إن فلوسه في حوزة المنصة ومش هتتسلم للفني إلا بعد انتهاء الشغل."
+            </div>
+        </div>
+
+        <div class="qa-card">
+            <div class="qa-q">
+                <span class="qa-q-badge">فخ تقني</span>
+                <span>إيه اللي يضمن إن الفني ما يطلبش تكلفة قطع غيار مبالغ فيها في المحطة الرابعة ويستغل العميل؟</span>
+            </div>
+            <div class="qa-a">
+                <strong>الرد القاطع:</strong> "النظام البرمجي يفرض شرطين: أولاً، الفني ملزم برفع صورة فاتورة الشراء أو قطعة الغيار القديمة عبر <span class="en-term">ExtraCostRequest</span>. ثانياً، العميل بيوصله إشعار فوري بالتكلفة، وله الحق الكامل في الرفض؛ وإذا رفض، بيتم إنهاء الحجز على بند الكشف فقط أو التواصل مع خدمة العملاء لفض النزاع، والفني لا يمكنه إضافة أي مليم للفاتورة النهائية دون اعتماد العميل الإلكتروني."
+            </div>
+        </div>
+
+        <div class="qa-card">
+            <div class="qa-q">
+                <span class="qa-q-badge">فخ أمني</span>
+                <span>ليه عملتوا قفل مؤقت (Soft Lock) لمدة 10 دقائق في خطوة الحجز؟</span>
+            </div>
+            <div class="qa-a">
+                <strong>الرد القاطع:</strong> "عشان نمنع الـ <span class="en-term">Race Condition</span> (حالة التسابق وتضارب المواعيد). لو عميل بدأ عملية الدفع عبر Stripe، بنحجز الفترة الزمنية للفني لمدة 10 دقائق تمنع أي عميل تاني من حجزها؛ لو كمل الدفع بتتحول لـ <span class="en-term">Confirmed</span>، ولو ألغى أو قفل الصفحة الـ Lock بيفك تلقائياً بعد 10 دقائق وترجع الفترة متاحة للجميع."
+            </div>
+        </div>
+    </div>
+
+    <!-- SPEAKER ADVICE -->
+    <div style="background: #0f172a; color: #f8fafc; border-radius: 14px; padding: 22px 26px; margin-top: 30px;">
+        <h4 style="font-size: 16px; font-weight: 800; color: #34d399; margin-bottom: 10px;">🌟 نصائح ذهبية لمتحدث الجزء الثاني:</h4>
+        <ul style="font-size: 13.5px; line-height: 1.9; padding-right: 18px; color: #cbd5e1;">
+            <li><strong>تحكم في رتم صوتك:</strong> اجعل نبرتك تشير إلى "الحزم والأمان الهندسي" عندما تتحدث عن الحراس البرمجية (<span class="en-term">Guards</span>).</li>
+            <li><strong>توزيع النظرات:</strong> وأنت تشرح سلايد 7 (المقارنة)، انظر للجنة وكأنك تشاركهم إحباط المواطن العادي من السوق العشوائي، ثم ابتسم بثقة وأنت تشير لعمود "صنعتي".</li>
+            <li><strong>لا تتجاوز الـ 3 دقائق:</strong> الجزء الثاني سريع ومترابط، اتركه يتدفق بسلاسة لتمهد لزملائك في الجزء الثالث (الأكواد والأمان الفني).</li>
+        </ul>
+    </div>
+
+    <!-- FOOTER -->
+    <div style="margin-top: 35px; border-top: 1px solid var(--border); padding-top: 16px; text-align: center; color: var(--text-muted); font-size: 12.5px;">
+        منصة صنعتي (San3ty) • دليل المتحدث لإلقاء الجزء الثاني • مشروع تخرج DEPI Full Stack .NET Track
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -14,6 +14,7 @@ namespace San3ty.Web.Controllers;
 /// Controller for the Central Administration Portal.
 /// Protected by Role-based Authorization: Only Administrators can access these endpoints.
 /// </summary>
+// كنترولر لوحة تحكم إدارة المنصة: اعتماد الفنيين، فض الشكاوى، طلبات سحب الأرباح، وإعدادات الخدمات والعمولة
 [Authorize(Roles = IdentitySeeder.RoleAdmin)]
 public class AdminController(
     IAdminDashboardService dashboardService,

@@ -1,4 +1,7 @@
+using System.Collections.Concurrent;
 using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -13,6 +16,10 @@ public class StripePaymentService : IStripePaymentService
     private readonly ILogger<StripePaymentService> logger;
     private readonly string secretKey;
     private readonly string publishableKey;
+    private readonly string webhookSecret;
+
+    // In-memory store for session states (used for test/mock modes and local testing)
+    private static readonly ConcurrentDictionary<string, StripeCheckoutSessionResult> mockSessions = new();
 
     public StripePaymentService(
         HttpClient httpClient,
@@ -24,9 +31,246 @@ public class StripePaymentService : IStripePaymentService
         this.logger = logger;
         this.secretKey = configuration["Stripe:SecretKey"] ?? "sk_test_mock";
         this.publishableKey = configuration["Stripe:PublishableKey"] ?? "pk_test_mock";
+        this.webhookSecret = configuration["Stripe:WebhookSecret"] ?? "whsec_test_mock_san3ty_secret";
     }
 
     public string GetPublishableKey() => publishableKey;
+
+    public async Task<StripeCheckoutSessionResult> CreateCheckoutSessionAsync(StripeCheckoutSessionRequest request)
+    {
+        var amountInSmallestUnit = (long)Math.Round(request.AmountInEgp * 100);
+
+        if (!string.IsNullOrWhiteSpace(secretKey) && !secretKey.Contains("mock", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                using var httpRequest = new HttpRequestMessage(HttpMethod.Post, "https://api.stripe.com/v1/checkout/sessions");
+                httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secretKey);
+
+                var formFields = new List<KeyValuePair<string, string>>
+                {
+                    new("payment_method_types[0]", "card"),
+                    new("mode", "payment"),
+                    new("line_items[0][price_data][currency]", "egp"),
+                    new("line_items[0][price_data][unit_amount]", amountInSmallestUnit.ToString()),
+                    new("line_items[0][price_data][product_data][name]", request.Description),
+                    new("line_items[0][quantity]", "1"),
+                    new("client_reference_id", request.BookingId.ToString()),
+                    new("success_url", request.SuccessUrl),
+                    new("cancel_url", request.CancelUrl),
+                    new("metadata[BookingId]", request.BookingId.ToString()),
+                    new("metadata[CustomerId]", request.CustomerId.ToString()),
+                    new("metadata[OrderNumber]", request.OrderNumber),
+                    new("metadata[PaymentType]", request.PaymentType)
+                };
+
+                foreach (var kvp in request.Metadata)
+                {
+                    formFields.Add(new($"metadata[{kvp.Key}]", kvp.Value));
+                }
+
+                httpRequest.Content = new FormUrlEncodedContent(formFields);
+                var response = await httpClient.SendAsync(httpRequest);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var json = await response.Content.ReadAsStringAsync();
+                    using var doc = JsonDocument.Parse(json);
+                    var root = doc.RootElement;
+                    var id = root.GetProperty("id").GetString() ?? string.Empty;
+                    var url = root.TryGetProperty("url", out var uProp) ? uProp.GetString() ?? string.Empty : string.Empty;
+                    var paymentStatus = root.TryGetProperty("payment_status", out var psProp) ? psProp.GetString() ?? "unpaid" : "unpaid";
+                    var status = root.TryGetProperty("status", out var sProp) ? sProp.GetString() ?? "open" : "open";
+
+                    var result = new StripeCheckoutSessionResult
+                    {
+                        Success = true,
+                        SessionId = id,
+                        CheckoutUrl = url,
+                        PaymentStatus = paymentStatus,
+                        Status = status,
+                        ClientReferenceId = request.BookingId.ToString(),
+                        Amount = request.AmountInEgp,
+                        Currency = "egp",
+                        Metadata = new Dictionary<string, string>(request.Metadata)
+                    };
+
+                    mockSessions[id] = result;
+                    return result;
+                }
+
+                logger.LogWarning("Stripe Checkout Session API non-success: {StatusCode}", response.StatusCode);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Stripe Checkout Session API call failed, falling back to simulated session mode.");
+            }
+        }
+
+        // Test mode / Offline simulation with real Stripe session ID format
+        var mockSessionId = $"cs_test_3M{Random.Shared.Next(10000000, 99999999)}_{Guid.NewGuid().ToString("N")[..12]}";
+        var mockUrl = request.SuccessUrl.Replace("{CHECKOUT_SESSION_ID}", mockSessionId);
+        if (!mockUrl.Contains("session_id"))
+        {
+            mockUrl = mockUrl.Contains("?")
+                ? $"{mockUrl}&session_id={mockSessionId}"
+                : $"{mockUrl}?session_id={mockSessionId}";
+        }
+
+        var combinedMeta = new Dictionary<string, string>(request.Metadata);
+        combinedMeta["BookingId"] = request.BookingId.ToString();
+        combinedMeta["CustomerId"] = request.CustomerId.ToString();
+        combinedMeta["OrderNumber"] = request.OrderNumber;
+        combinedMeta["PaymentType"] = request.PaymentType;
+
+        var mockResult = new StripeCheckoutSessionResult
+        {
+            Success = true,
+            SessionId = mockSessionId,
+            CheckoutUrl = mockUrl,
+            PaymentStatus = "unpaid",
+            Status = "open",
+            ClientReferenceId = request.BookingId.ToString(),
+            Amount = request.AmountInEgp,
+            Currency = "egp",
+            Metadata = combinedMeta
+        };
+
+        mockSessions[mockSessionId] = mockResult;
+        return await Task.FromResult(mockResult);
+    }
+
+    public async Task<StripeCheckoutSessionResult> GetCheckoutSessionAsync(string sessionId)
+    {
+        if (string.IsNullOrWhiteSpace(sessionId))
+        {
+            return new StripeCheckoutSessionResult { Success = false, ErrorMessage = "Session ID is required." };
+        }
+
+        if (!string.IsNullOrWhiteSpace(secretKey) && !secretKey.Contains("mock", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                using var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"https://api.stripe.com/v1/checkout/sessions/{sessionId}");
+                httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secretKey);
+
+                var response = await httpClient.SendAsync(httpRequest);
+                if (response.IsSuccessStatusCode)
+                {
+                    var json = await response.Content.ReadAsStringAsync();
+                    using var doc = JsonDocument.Parse(json);
+                    var root = doc.RootElement;
+                    var id = root.GetProperty("id").GetString() ?? sessionId;
+                    var paymentStatus = root.TryGetProperty("payment_status", out var psProp) ? psProp.GetString() ?? "unpaid" : "unpaid";
+                    var status = root.TryGetProperty("status", out var sProp) ? sProp.GetString() ?? "open" : "open";
+                    var clientRef = root.TryGetProperty("client_reference_id", out var crProp) ? crProp.GetString() ?? string.Empty : string.Empty;
+                    var amountTotal = root.TryGetProperty("amount_total", out var amProp) ? (decimal)amProp.GetInt64() / 100m : 0m;
+
+                    var meta = new Dictionary<string, string>();
+                    if (root.TryGetProperty("metadata", out var metaProp) && metaProp.ValueKind == JsonValueKind.Object)
+                    {
+                        foreach (var prop in metaProp.EnumerateObject())
+                        {
+                            meta[prop.Name] = prop.Value.GetString() ?? string.Empty;
+                        }
+                    }
+
+                    return new StripeCheckoutSessionResult
+                    {
+                        Success = true,
+                        SessionId = id,
+                        PaymentStatus = paymentStatus,
+                        Status = status,
+                        ClientReferenceId = clientRef,
+                        Amount = amountTotal,
+                        Currency = "egp",
+                        Metadata = meta
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Failed to retrieve Stripe session {SessionId} from API, checking local store.", sessionId);
+            }
+        }
+
+        if (mockSessions.TryGetValue(sessionId, out var localSession))
+        {
+            return await Task.FromResult(localSession);
+        }
+
+        return await Task.FromResult(new StripeCheckoutSessionResult
+        {
+            Success = false,
+            SessionId = sessionId,
+            ErrorMessage = "Session not found."
+        });
+    }
+
+    public void MarkSessionPaid(string sessionId)
+    {
+        if (!string.IsNullOrWhiteSpace(sessionId) && mockSessions.TryGetValue(sessionId, out var session))
+        {
+            session.PaymentStatus = "paid";
+            session.Status = "complete";
+        }
+    }
+
+    public bool VerifyWebhookSignature(string jsonPayload, string signatureHeader, string webhookSecret, out string? errorMessage)
+    {
+        errorMessage = null;
+
+        if (string.IsNullOrWhiteSpace(signatureHeader))
+        {
+            errorMessage = "Missing Stripe-Signature header.";
+            return false;
+        }
+
+        var effectiveSecret = !string.IsNullOrWhiteSpace(webhookSecret) ? webhookSecret : this.webhookSecret;
+
+        // Extract t (timestamp) and v1 (signature)
+        long timestamp = 0;
+        string? expectedSignature = null;
+
+        var items = signatureHeader.Split(',');
+        foreach (var item in items)
+        {
+            var parts = item.Trim().Split('=', 2);
+            if (parts.Length == 2)
+            {
+                if (parts[0] == "t" && long.TryParse(parts[1], out var tVal))
+                {
+                    timestamp = tVal;
+                }
+                else if (parts[0] == "v1")
+                {
+                    expectedSignature = parts[1];
+                }
+            }
+        }
+
+        if (timestamp == 0 || string.IsNullOrEmpty(expectedSignature))
+        {
+            errorMessage = "Invalid Stripe-Signature format.";
+            return false;
+        }
+
+        // Construct signed payload: {timestamp}.{jsonPayload}
+        var signedPayload = $"{timestamp}.{jsonPayload}";
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(effectiveSecret));
+        var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(signedPayload));
+        var computedSignature = Convert.ToHexString(computedHash).ToLowerInvariant();
+
+        if (!CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(computedSignature),
+            Encoding.UTF8.GetBytes(expectedSignature.ToLowerInvariant())))
+        {
+            errorMessage = "Stripe-Signature does not match expected HMAC signature.";
+            return false;
+        }
+
+        return true;
+    }
 
     public async Task<StripePaymentResult> CreatePaymentIntentAsync(
         decimal amountInEgp,

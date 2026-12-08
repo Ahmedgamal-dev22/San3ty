@@ -6,15 +6,16 @@ using San3ty.Domain.Enums;
 
 namespace San3ty.Infrastructure.Data;
 
+// بذر وتهيئة البيانات الأولية لقاعدة البيانات (حسابات الفنيين والعملاء التجريبية وتخصصات الصيانة ونسبة العمولة)
 public static class DbSeeder
 {
     // =========================================================================
     // Private Constants
     // =========================================================================
-    private const decimal DefaultCommissionRate = 0.15m;
-    private const decimal DefaultInspectionDeposit = 150m;
+    private const decimal DefaultCommissionRate = 0.15m;     // عمولة المنصة الرسمية 15%
+    private const decimal DefaultInspectionDeposit = 150m;   // عربون الكشف الموحد 150 ج.م
 
-    // All seeded demo accounts use the password: Test@1234
+    // كلمة المرور الافتراضية الموحدة لكافة الحسابات التجريبية في المنظومة: Test@1234
     private const string DefaultPassword = "Test@1234";
 
     public static void Seed(AppDbContext context, bool includeDemoData)

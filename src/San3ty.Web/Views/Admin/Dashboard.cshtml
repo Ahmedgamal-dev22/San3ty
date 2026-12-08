@@ -4,32 +4,37 @@
 }
 
 <div class="space-y-8">
-    <!-- Header / Banner -->
-    <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg border border-slate-700/60 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30 text-xs font-black mb-3">
-                <span class="w-2 h-2 rounded-full bg-orange-400 animate-pulse"></span>
-                <span>نظام المراقبة والإشراف المركزي المباشر</span>
+    <!-- Header / Command Hero Banner (Grid + Warm Glow + Glassmorphic Summary) -->
+    <div class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 rounded-3xl p-6 sm:p-8 text-white shadow-[0_24px_60px_-20px_rgba(15,23,42,0.5)] border border-slate-800">
+        <div class="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_85%)]"></div>
+        <div class="absolute -top-24 -end-24 w-72 h-72 rounded-full bg-orange-500/20 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30 text-xs font-black mb-3">
+                    <span class="w-2 h-2 rounded-full bg-orange-400 animate-pulse"></span>
+                    <span>نظام المراقبة والإشراف المركزي المباشر</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black text-white">لوحة قيادة إدارة منصة صنعتي</h1>
+                <p class="text-slate-300 text-xs sm:text-sm mt-1.5 max-w-2xl font-medium">متابعة الحوكمة، فحص وثائق الصنايعية، فض النزاعات، إدارة السحوبات، والتحكم في إعدادات المنصة وقواعد العمل.</p>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-black text-white">لوحة قيادة إدارة منصة صنعتي</h1>
-            <p class="text-slate-300 text-sm mt-1 max-w-2xl font-semibold">متابعة الحوكمة، فحص وثائق الصنايعية، فض النزاعات، إدارة السحوبات، والتحكم في إعدادات المنصة وقواعد العمل.</p>
-        </div>
-        <div class="flex items-center gap-3 shrink-0">
-            <a asp-action="Technicians" asp-route-status="Pending" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-black text-sm shadow-md transition-all">
-                <span class="material-symbols-outlined text-lg">verified</span>
-                <span>فحص الفنيين الجدد (@Model.PendingTechniciansCount)</span>
-            </a>
-            <a asp-action="Complaints" asp-route-status="Open" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-black text-sm transition-all">
-                <span class="material-symbols-outlined text-lg text-red-400">gavel</span>
-                <span>الشكاوى النشطة (@Model.ActiveComplaintsCount)</span>
-            </a>
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+                <a asp-action="Technicians" asp-route-status="Pending" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-orange-600/25 transition-all">
+                    <span class="material-symbols-outlined text-lg">verified</span>
+                    <span>فحص الفنيين الجدد (@Model.PendingTechniciansCount)</span>
+                </a>
+                <a asp-action="Complaints" asp-route-status="Open" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-xs font-black text-xs sm:text-sm transition-all">
+                    <span class="material-symbols-outlined text-lg text-red-400">gavel</span>
+                    <span>الشكاوى النشطة (@Model.ActiveComplaintsCount)</span>
+                </a>
+            </div>
         </div>
     </div>
 
     <!-- 6 KPI Stat Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <!-- 1. Pending Technicians -->
-        <a asp-action="Technicians" asp-route-status="Pending" class="block bg-white p-5 rounded-2xl border-2 @(Model.PendingTechniciansCount > 0 ? "border-amber-300 bg-amber-50/30" : "border-slate-200") hover:shadow-md transition-all group">
+        <a asp-action="Technicians" asp-route-status="Pending" class="block bg-white p-5 rounded-2xl border @(Model.PendingTechniciansCount > 0 ? "border-amber-300 bg-amber-50/30" : "border-slate-200/80") shadow-[0_8px_25px_-16px_rgba(15,23,42,0.18)] hover:shadow-md hover:-translate-y-0.5 transition-all group">
             <div class="flex items-center justify-between mb-3">
                 <span class="p-2.5 rounded-xl bg-amber-100 text-amber-700">
                     <span class="material-symbols-outlined text-xl">pending_actions</span>
@@ -41,7 +46,7 @@
         </a>
 
         <!-- 2. Active Complaints -->
-        <a asp-action="Complaints" asp-route-status="Open" class="block bg-white p-5 rounded-2xl border-2 @(Model.ActiveComplaintsCount > 0 ? "border-red-300 bg-red-50/30" : "border-slate-200") hover:shadow-md transition-all group">
+        <a asp-action="Complaints" asp-route-status="Open" class="block bg-white p-5 rounded-2xl border @(Model.ActiveComplaintsCount > 0 ? "border-red-300 bg-red-50/30" : "border-slate-200/80") shadow-[0_8px_25px_-16px_rgba(15,23,42,0.18)] hover:shadow-md hover:-translate-y-0.5 transition-all group">
             <div class="flex items-center justify-between mb-3">
                 <span class="p-2.5 rounded-xl bg-red-100 text-red-700">
                     <span class="material-symbols-outlined text-xl">report_problem</span>
@@ -53,7 +58,7 @@
         </a>
 
         <!-- 3. Pending Withdrawals -->
-        <a asp-action="Withdrawals" asp-route-status="Pending" class="block bg-white p-5 rounded-2xl border-2 @(Model.PendingWithdrawalsCount > 0 ? "border-emerald-300 bg-emerald-50/30" : "border-slate-200") hover:shadow-md transition-all group">
+        <a asp-action="Withdrawals" asp-route-status="Pending" class="block bg-white p-5 rounded-2xl border @(Model.PendingWithdrawalsCount > 0 ? "border-emerald-300 bg-emerald-50/30" : "border-slate-200/80") shadow-[0_8px_25px_-16px_rgba(15,23,42,0.18)] hover:shadow-md hover:-translate-y-0.5 transition-all group">
             <div class="flex items-center justify-between mb-3">
                 <span class="p-2.5 rounded-xl bg-emerald-100 text-emerald-700">
                     <span class="material-symbols-outlined text-xl">account_balance_wallet</span>
@@ -65,7 +70,7 @@
         </a>
 
         <!-- 4. Active Technicians -->
-        <a asp-action="Technicians" asp-route-status="Verified" class="block bg-white p-5 rounded-2xl border-2 border-slate-200 hover:shadow-md transition-all group">
+        <a asp-action="Technicians" asp-route-status="Verified" class="block bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_8px_25px_-16px_rgba(15,23,42,0.18)] hover:shadow-md hover:-translate-y-0.5 transition-all group">
             <div class="flex items-center justify-between mb-3">
                 <span class="p-2.5 rounded-xl bg-blue-100 text-blue-700">
                     <span class="material-symbols-outlined text-xl">engineering</span>
@@ -77,7 +82,7 @@
         </a>
 
         <!-- 5. Total Completed Bookings -->
-        <div class="bg-white p-5 rounded-2xl border-2 border-slate-200 shadow-xs">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_8px_25px_-16px_rgba(15,23,42,0.18)]">
             <div class="flex items-center justify-between mb-3">
                 <span class="p-2.5 rounded-xl bg-indigo-100 text-indigo-700">
                     <span class="material-symbols-outlined text-xl">task_alt</span>
@@ -89,7 +94,7 @@
         </div>
 
         <!-- 6. Total Platform Commission -->
-        <div class="bg-white p-5 rounded-2xl border-2 border-slate-200 shadow-xs">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_8px_25px_-16px_rgba(15,23,42,0.18)]">
             <div class="flex items-center justify-between mb-3">
                 <span class="p-2.5 rounded-xl bg-purple-100 text-purple-700">
                     <span class="material-symbols-outlined text-xl">payments</span>
@@ -102,15 +107,15 @@
     </div>
 
     <!-- Main Content: Critical Actions & Audit Feed -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-7">
         <!-- Critical Action Queue (2 Columns) -->
         <div class="lg:col-span-2 space-y-4">
             <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-red-600 text-2xl">priority_high</span>
+                <div class="flex items-center gap-2.5">
+                    <span class="w-1 h-6 rounded-full bg-red-600 shrink-0"></span>
                     <h2 class="text-lg font-black text-slate-900">العمليات الحرجة التي تتطلب تدخلاً عاجلاً</h2>
                 </div>
-                <span class="text-xs font-bold text-slate-500">محدث لحظياً</span>
+                <span class="text-xs font-bold text-slate-500 bg-white px-2.5 py-1 rounded-full border border-slate-200">محدث لحظياً</span>
             </div>
 
             @if (Model.CriticalActions.Any())
@@ -120,9 +125,9 @@
                     {
                         var badgeColor = action.Severity switch
                         {
-                            "Urgent" => "bg-red-100 text-red-900 border-red-300",
-                            "High" => "bg-amber-100 text-amber-900 border-amber-300",
-                            _ => "bg-blue-100 text-blue-900 border-blue-300"
+                            "Urgent" => "bg-red-100 text-red-900 border-red-200",
+                            "High" => "bg-amber-100 text-amber-900 border-amber-200",
+                            _ => "bg-blue-100 text-blue-900 border-blue-200"
                         };
 
                         var iconName = action.ActionType switch
@@ -132,9 +137,9 @@
                             _ => "person_search"
                         };
 
-                        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs hover:border-slate-300 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-orange-300 hover:shadow-sm transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div class="flex items-start gap-3.5">
-                                <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 border border-slate-200">
+                                <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 border border-slate-200/80">
                                     <span class="material-symbols-outlined text-xl text-slate-700">@iconName</span>
                                 </div>
                                 <div>
@@ -158,7 +163,7 @@
             }
             else
             {
-                <div class="bg-white rounded-2xl p-10 border border-slate-200 text-center">
+                <div class="bg-white rounded-3xl p-10 border border-slate-200/80 text-center shadow-xs">
                     <span class="material-symbols-outlined text-4xl text-emerald-500 mb-2">task_alt</span>
                     <h3 class="text-base font-black text-slate-800">لا توجد عمليات حرجة معلقة</h3>
                     <p class="text-xs text-slate-500 font-semibold mt-1">كافة الشكاوى وسحوبات الأرباح وطلبات التوثيق تم اتخاذ الإجراء اللازم بشأنها.</p>
@@ -169,14 +174,14 @@
         <!-- Audit Feed (1 Column) -->
         <div class="space-y-4">
             <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-slate-700 text-2xl">monitoring</span>
+                <div class="flex items-center gap-2.5">
+                    <span class="w-1 h-6 rounded-full bg-orange-600 shrink-0"></span>
                     <h2 class="text-lg font-black text-slate-900">سجل الأنشطة والمراقبة</h2>
                 </div>
                 <span class="text-xs font-bold text-slate-500">Live Feed</span>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-4">
                 @if (Model.RecentAuditFeed.Any())
                 {
                     <div class="relative pl-4 border-r-2 border-slate-200 space-y-6 mr-2">
@@ -210,10 +215,10 @@
     </div>
 
     <!-- Live Bookings Across The Platform (End-to-End Monitoring) -->
-    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4 shadow-xs">
+    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 space-y-4 shadow-[0_10px_35px_-20px_rgba(15,23,42,0.18)]">
         <div class="flex items-center justify-between border-b border-slate-100 pb-4">
             <div class="flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-emerald-600 text-2xl">receipt_long</span>
+                <span class="w-1.5 h-8 rounded-full bg-emerald-600 shrink-0"></span>
                 <div>
                     <h2 class="text-lg font-black text-slate-900">سجل طلبات وحجوزات الصيانة الحية بالمنصة</h2>
                     <p class="text-xs text-slate-500 font-bold">متابعة فورية لربط طلبات العملاء مع الصنايعية وتحديثات الحالات لحظة بلحظة</p>
@@ -290,4 +295,3 @@
         }
     </div>
 </div>
-

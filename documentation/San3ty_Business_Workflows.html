@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة صنعتي - المخطط التفصيلي لدورة العمل وسير العمليات (Business Workflows)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-dark: #047857;
+            --primary-light: #ecfdf5;
+            --primary-border: #a7f3d0;
+            --secondary: #0f172a;
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-300: #cbd5e1;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+            --amber-50: #fffbeb;
+            --amber-500: #f59e0b;
+            --amber-600: #d97706;
+            --amber-700: #b45309;
+            --blue-50: #eff6ff;
+            --blue-500: #3b82f6;
+            --blue-600: #2563eb;
+            --blue-700: #1d4ed8;
+            --rose-50: #fff1f2;
+            --rose-600: #e11d48;
+            --rose-700: #be123c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', system-ui, sans-serif;
+            background-color: #f8fafc;
+            color: var(--slate-800);
+            line-height: 1.7;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+            border: 1px solid var(--slate-200);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
+            color: #ffffff;
+            padding: 40px;
+            position: relative;
+            border-bottom: 4px solid #10b981;
+        }
+
+        .header-badge {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.25);
+            border: 1px solid rgba(167, 243, 208, 0.4);
+            color: #a7f3d0;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 16px;
+            color: #d1fae5;
+            max-width: 850px;
+            font-weight: 500;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 56px;
+            page-break-inside: avoid;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--slate-100);
+        }
+
+        .section-number {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: var(--primary);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 900;
+            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3);
+        }
+
+        .section-title-wrap h2 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--slate-900);
+        }
+
+        .section-title-wrap p {
+            font-size: 14px;
+            color: var(--slate-600);
+            font-weight: 600;
+        }
+
+        /* Diagrams Visual Canvas */
+        .diagram-canvas {
+            background: #f8fafc;
+            border: 2px solid var(--slate-200);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 28px;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .diagram-badge {
+            position: absolute;
+            top: 16px;
+            left: 20px;
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--slate-600);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Flow Step Rows */
+        .flow-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .flow-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+        }
+
+        .flow-node {
+            flex: 1;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid var(--slate-200);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: all 0.2s ease;
+        }
+
+        .flow-node.customer {
+            border-color: #93c5fd;
+            background: #f8fbff;
+        }
+
+        .flow-node.tech {
+            border-color: #fde68a;
+            background: #fffdf5;
+        }
+
+        .flow-node.system {
+            border-color: #a7f3d0;
+            background: #f0fdf4;
+        }
+
+        .flow-node.guard {
+            border-color: #fca5a5;
+            background: #fff8f8;
+            border-style: dashed;
+        }
+
+        .flow-node-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .flow-node-tag {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .tag-customer { background: #dbeafe; color: #1e40af; }
+        .tag-tech { background: #fef3c7; color: #92400e; }
+        .tag-system { background: #d1fae5; color: #065f46; }
+        .tag-guard { background: #fee2e2; color: #991b1b; }
+
+        .flow-node-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--slate-900);
+        }
+
+        .flow-node-desc {
+            font-size: 13px;
+            color: var(--slate-600);
+            line-height: 1.6;
+        }
+
+        .flow-arrow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--primary);
+            font-weight: 900;
+            font-size: 20px;
+            margin: -4px 0;
+        }
+
+        /* Explanation Analysis Boxes */
+        .explanation-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid var(--slate-200);
+            padding: 24px;
+            margin-bottom: 20px;
+            border-right: 6px solid var(--primary);
+        }
+
+        .explanation-card.warning {
+            border-right-color: var(--amber-500);
+            background: #fffdfa;
+        }
+
+        .explanation-card.security {
+            border-right-color: var(--rose-600);
+            background: #fffcfc;
+        }
+
+        .explanation-card h3 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--slate-900);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qa-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .qa-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .qa-box {
+            background: var(--slate-50);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--slate-200);
+        }
+
+        .qa-box h4 {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .qa-box p {
+            font-size: 13px;
+            color: var(--slate-700);
+            line-height: 1.6;
+        }
+
+        /* Tables for Data Flow */
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 16px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--slate-200);
+        }
+
+        .data-table th {
+            background: var(--slate-100);
+            color: var(--slate-800);
+            padding: 14px 16px;
+            font-size: 13px;
+            font-weight: 800;
+            text-align: right;
+            border-bottom: 2px solid var(--slate-200);
+        }
+
+        .data-table td {
+            padding: 12px 16px;
+            font-size: 13px;
+            color: var(--slate-700);
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:nth-child(even) td {
+            background: var(--slate-50);
+        }
+
+        .badge-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-accepted { background: #dbeafe; color: #1e40af; }
+        .status-confirmed { background: #d1fae5; color: #065f46; }
+        .status-inprogress { background: #e0e7ff; color: #3730a3; }
+        .status-completed { background: #dcfce7; color: #15803d; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+
+        .footer {
+            background: var(--slate-900);
+            color: #94a3b8;
+            padding: 24px 40px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            border-top: 1px solid var(--slate-800);
+        }
+
+        @media print {
+            body {
+                background: #ffffff;
+                padding: 0;
+            }
+            .container {
+                border: none;
+                box-shadow: none;
+                max-width: 100%;
+            }
+            .section {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <span class="header-badge">San3ty System Business Architecture | الإصدار 2.4</span>
+        <h1>المخطط التفصيلي لدورة عمل وسير العمليات (Business Workflows)</h1>
+        <p>
+            دليل تحليلي شامل يوضح رحلة البيانات والطلبات، القرارات والشروط الصارمة (Business Guards)، القواعد المالية،
+            والعلاقة بين أدوار المستخدمين الثلاثة (العميل، الفني، وإدارة المنصة) من نقطة البداية وحتى تفعيل الضمان.
+        </p>
+    </div>
+
+    <div class="content">
+
+        <!-- ========================================================================= -->
+        <!-- المخطط الأول: دورة حياة الحجز والمالية الشاملة -->
+        <!-- ========================================================================= -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">1</div>
+                <div class="section-title-wrap">
+                    <h2>دورة حياة الحجز والمعاملات المالية خطوة بخطوة (Master Booking Lifecycle)</h2>
+                    <p>المسار الكامل منذ دخول العميل وتشخيص العطل بالذكاء الاصطناعي حتى إغلاق الطلب وتصفية الأرباح بالمحفظة.</p>
+                </div>
+            </div>
+
+            <!-- الرسم التخطيطي المرئي للعملية الأولى -->
+            <div class="diagram-canvas">
+                <div class="diagram-badge">DIAGRAM-01 // END-TO-END FLOW</div>
+                
+                <div class="flow-grid">
+                    <!-- خطوة 1 -->
+                    <div class="flow-row">
+                        <div class="flow-node customer">
+                            <div class="flow-node-header">
+                                <span class="flow-node-tag tag-customer">العميل (Customer)</span>
+                                <span class="badge-status status-pending">AiDiagnostic</span>
+                            </div>
+                            <div class="flow-node-title">1. تشخيص العطل الذكي بالـ AI وحجز الموعد</div>
+                            <div class="flow-node-desc">
+                                العميل يدخل التطبيق، يصف العطل أو يرفع صوراً/فيديو؛ الـ AI يحلل المشكلة ويقترح التخصص والتكلفة التقديرية. العميل يختار الفني واليوم والفترة الزمنية (Morning / Afternoon / Evening).
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flow-arrow">⬇ ينشئ طلباً جديداً بحالة Pending</div>
+
+                    <!-- خطوة 2 -->
+                    <div class="flow-row">
+                        <div class="flow-node tech">
+                            <div class="flow-node-header">
+                                <span class="flow-node-tag tag-tech">الفني (Technician)</span>
+                                <span class="badge-status status-accepted">Accepted / Rescheduled</span>
+                            </div>
+                            <div class="flow-node-title">2. مراجعة الطلب وقرار الفني الميداني</div>
+                            <div class="flow-node-desc">
+                                الفني يستلم إشعار الطلب ومعه العنوان ووصف المشكلة وصورها. الفني لديه 3 مسارات: <strong>قبول (Accept)</strong>، <strong>اقتراح ميعاد بديل (Reschedule)</strong>، أو <strong>رفض (Reject)</strong>.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flow-arrow">⬇ عند قبول الفني (BookingStatus = Accepted)</div>
+
+                    <!-- خطوة 3 (الحارس الأمني الجغرافي) -->
+                    <div class="flow-row">
+                        <div class="flow-node guard">
+                            <div class="flow-node-header">
+                                <span class="flow-node-tag tag-guard">حارس أمني وجغرافي (Security & Geolocation Guard)</span>
+                                <span class="badge-status status-pending">Radius &lt;= 25 KM</span>
+                            </div>
+                            <div class="flow-node-title">3. فحص الـ GPS + قفل العربون (Stripe Checkout Prepayment Guard)</div>
+                            <div class="flow-node-desc">
+                                النظام يتحقق من موقع العميل (GPS Coordinates) ويتأكد أنه ضمن نطاق 25 كم من موقع الخدمة. يتم حساب العربون سيرفر فقط (150 ج.م ثابتة) وتوليد جلسة Stripe مؤمنة مع منع التكرار.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flow-arrow">⬇ سداد العربون بنجاح (checkout.session.completed)</div>
+
+                    <!-- خطوة 4 -->
+                    <div class="flow-row">
+                        <div class="flow-node system">
+                            <div class="flow-node-header">
+                                <span class="flow-node-tag tag-system">المنظومة المشتركة</span>
+                                <span class="badge-status status-confirmed">Confirmed</span>
+                            </div>
+                            <div class="flow-node-title">4. تأكيد الحجز وفتح زر "بدء التنفيذ الميداني" للفني</div>
+                            <div class="flow-node-desc">
+                                يتحول الحجز إلى Confirmed. تختفي رسالة انتظار العربون. يُفك القفل عن زرار "بدء التنفيذ الميداني" عند الفني ليصبح نشطاً ومتاحاً للضغط بعد وصوله لمقر العميل.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flow-arrow">⬇ وصول الفني وبدء الشغل (BookingStatus = InProgress)</div>
+
+                    <!-- خطوة 5 -->
+                    <div class="flow-row">
+                        <div class="flow-node tech">
+                            <div class="flow-node-header">
+                                <span class="flow-node-tag tag-tech">الفني الميداني</span>
+                                <span class="badge-status status-inprogress">InProgress + ExtraCosts</span>
+                            </div>
+                            <div class="flow-node-title">5. المعاينة وإصلاح العطل + طلب تكلفة قطع غيار إضافية (إن وجدت)</div>
+                            <div class="flow-node-desc">
+                                الفني يجري الفحص. إذا احتاج العطل قطع غيار، يرفع الفني طلباً رقمياً (Extra Cost) بالسعر والوصف. النظام يمنع شراء القطعة إلا بعد ضغط العميل على "موافقة وسداد".
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flow-arrow">⬇ إنهاء العمل وإصدار الفاتورة الرقمية</div>
+
+                    <!-- خطوة 6 -->
+                    <div class="flow-row">
+                        <div class="flow-node customer">
+                            <div class="flow-node-header">
+                                <span class="flow-node-tag tag-customer">العميل + الفني</span>
+                                <span class="badge-status status-completed">Completed + Invoice Paid</span>
+                            </div>
+                            <div class="flow-node-title">6. سداد متبقي الفاتورة بالتحقق الجغرافي + تفعيل الضمان 7 أيام</div>
+                            <div class="flow-node-desc">
+                                الفاتورة تشمل (رسوم الكشف 150 ج.م - مخصومة لأنها سُددت عربوناً + مصنعية الإصلاح + قطع الغيار). يسدد العميل المتبقي مع تأكيد GPS، وفور السداد يُفعل الضمان الرقمي لـ 7 أيام تلقائياً.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flow-arrow">⬇ توزيع الإيرادات تلقائياً في السيرفر</div>
+
+                    <!-- خطوة 7 -->
+                    <div class="flow-row">
+                        <div class="flow-node system">
+                            <div class="flow-node-header">
+                                <span class="flow-node-tag tag-system">المحفظة المالية والإدارة</span>
+                                <span class="badge-status status-completed">Wallet & Payouts</span>
+                            </div>
+                            <div class="flow-node-title">7. استقطاع عمولة المنصة (15%) وإيداع صافي أرباح الفني بالمحفظة</div>
+                            <div class="flow-node-desc">
+                                المنظومة تخصم 15% عمولة تشغيل وتسويق للمنصة، وتودع 85% في محفظة الفني الرقمية، مع إمكانية سحب أرباحه فوراً كاش عبر انستاباي أو فودافون كاش.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الشرح التفصيلي للرسمة الأولى كما طلب المستخدم -->
+            <div class="explanation-card">
+                <h3>🔍 الشرح والتحليل المعمق للمخطط الأول (Master Workflow Analysis):</h3>
+                
+                <div class="qa-grid">
+                    <div class="qa-box">
+                        <h4>1. بنشوف إيه في الرسمة؟</h4>
+                        <p>
+                            بنشوف رحلة العميل والفني المتشابكة مع قرارات السيرفر الأمنية على امتداد 7 محطات رئيسية؛ من اللحظة التي يبدأ فيها العميل بحثه عن حل للعطل وحتى استلام أرباح الفني وتأمين حماية العميل بضمان رقمي.
+                        </p>
+                    </div>
+
+                    <div class="qa-box">
+                        <h4>2. كل خطوة معناها إيه؟</h4>
+                        <p>
+                            كل خطوة تمثل تغيراً جذرياً في حالة الكيان (State Machine Transition) في قاعدة البيانات؛ مصحوبة بصلاحيات مستخدم مختلفة، وحسابات مالية دقيقة، وتحديث فوري للمحفظة والفاتورة.
+                        </p>
+                    </div>
+
+                    <div class="qa-box">
+                        <h4>3. ليه الخطوة دي موجودة؟ (Business Justification)</h4>
+                        <p>
+                            لحماية الطرفين ومنع الهدر؛ فالفني لا يتحرك في مواصلات إلا بعد حجز جاد مؤكد بعربون، والعميل لا يدفع جنيهاً إضافياً إلا بفاتورة شفافة وضمان معتمد يحميه من الغش أو إعادة تكرار العطل.
+                        </p>
+                    </div>
+
+                    <div class="qa-box">
+                        <h4>4. إيه علاقتها باللي قبلها واللي بعدها؟</h4>
+                        <p>
+                            كل خطوة تعمل كـ "بوابة شرطية" (Guard Clause)؛ لا يمكن فتح الخطوة اللاحقة إلا بالاستيفاء التام والتوثيق الرقمي للخطوة السابقة (مثال: زر بدء الخدمة مقفول برمجياً حتى يتم دفع العربون بالكامل).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- المخطط الثاني: قرارات النظام وشروط الأمان والحماية -->
+        <!-- ========================================================================= -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">2</div>
+                <div class="section-title-wrap">
+                    <h2>شجرة القرارات والقواعد الصارمة (System Decision Trees & Guards)</h2>
+                    <p>المصفوفة الرقمية للشروط التي تمنع الاحتيال، تحمي الأموال، وتلزم الفني والعميل بالمعايير التشغيلية.</p>
+                </div>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">الحارس / الشرط</th>
+                        <th style="width: 25%;">القاعدة البرمجية (Rule)</th>
+                        <th style="width: 25%;">ماذا يحدث لو فشل الشرط؟</th>
+                        <th style="width: 30%;">الأهمية من منظور البيزنس (Business Value)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1. التحقق الجغرافي<br>(GPS Geolocation Guard)</strong></td>
+                        <td>مسافة جهاز العميل لا تتعدى <strong>25 كم</strong> من موقع العنوان المسجل بالطلب + طابع زمني حديث.</td>
+                        <td>رفض العملية مع رسالة تنبيه؛ حظر الانتقال لـ Stripe أو سداد الفاتورة.</td>
+                        <td>منع الحجوزات الوهمية، ومنع سداد فواتير لخدمات لم يتواجد العميل بمكانها، وحماية حقوق التأمين الجغرافي.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2. قفل البدء الميداني<br>(Service Execution Lock)</strong></td>
+                        <td>حالة الطلب يجب أن تكون <code>Confirmed</code> (العربون مسدد بالكامل).</td>
+                        <td>زر "بدء التنفيذ الميداني" يكون معطلاً تماماً ورمادي اللون مع أيقونة قفل عند الفني.</td>
+                        <td>منع الفنيين من الالتفاف على المنصة والاتفاق الخارجي (Off-platform trading)، وضمان حقوق الفني المالية.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>3. قطع الغيار الإضافية<br>(Extra Cost Guard)</strong></td>
+                        <td>أي بند مالي غير رسوم الكشف يشترط موافقة العميل الرقمية وسداده المسبق.</td>
+                        <td>يظل البند معلقاً <code>Pending</code> ولا يحق للفني محاسبة العميل عليه يدوياً.</td>
+                        <td>القضاء تماماً على أزمة "المفاجأة بالفاتورة" وحماية العميل من التلاعب بأسعار قطع الغيار.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>4. منع الازدواج<br>(Payment Idempotency Guard)</strong></td>
+                        <td>منع إنشاء أكثر من جلسة Stripe مفتوحة لنفس الحجز خلال نافذة <strong>دقيقتين</strong>.</td>
+                        <td>إرجاع الجلسة الحالية القائمة بدلاً من سحب مبالغ متكررة من كارت العميل.</td>
+                        <td>منع الـ Double-charging الناتجة عن تكرار ضغط زر الدفع أو بطء شبكة الهاتف.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>5. سياسة الإلغاء العادلة<br>(Cancellation Policy Guard)</strong></td>
+                        <td>إلغاء العميل قبل 3 ساعات = استرداد 100%. إلغاء متأخر = استرداد 50% وتعويض الفني بالـ 50% الأخرى.</td>
+                        <td>توزيع المبلغ آلياً بالمحافظ وحرمان الطرف المخل من استرداد المبلغ بالكامل.</td>
+                        <td>تعويض الفني عن ضياع وقته وحجز الميعاد، ومنع استهتار العملاء بالمواعيد المحجوزة.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- المخطط الثالث: حوكمة ما بعد الخدمة والضمان وفض النزاعات -->
+        <!-- ========================================================================= -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">3</div>
+                <div class="section-title-wrap">
+                    <h2>حوكمة ما بعد الخدمة، الضمان الرقمي، وفض النزاعات (Governance & Warranty)</h2>
+                    <p>كيف تحمي المنصة سمعتها وتضمن رضا العميل التام بعد انتهاء الزيارة وسداد الفاتورة.</p>
+                </div>
+            </div>
+
+            <div class="diagram-canvas">
+                <div class="diagram-badge">DIAGRAM-02 // WARRANTY & COMPLAINT FLOW</div>
+                
+                <div class="flow-grid">
+                    <div class="flow-row">
+                        <div class="flow-node system">
+                            <div class="flow-node-header">
+                                <span class="flow-node-tag tag-system">الضمان الرقمي 7 أيام</span>
+                                <span class="badge-status status-confirmed">Warranty Active</span>
+                            </div>
+                            <div class="flow-node-title">تفعيل الضمان المجاني التلقائي (7-Day Warranty Window)</div>
+                            <div class="flow-node-desc">
+                                فور سداد الفاتورة بالكامل، يبدأ العداد التنازلي لمدة 7 أيام للضمان على نفس العطل وقطع الغيار المركبة، مسجلاً برقم الطلب في حساب العميل.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flow-arrow">⬇ في حالة حدوث عطل مجدداً خلال أسبوع</div>
+
+                    <div class="flow-row">
+                        <div class="flow-node customer">
+                            <div class="flow-node-header">
+                                <span class="flow-node-tag tag-customer">مطالبة ضمان (Warranty Claim)</span>
+                                <span class="badge-status status-pending">WarrantyStatus.Pending</span>
+                            </div>
+                            <div class="flow-node-title">تقديم مطالبة فحص ضمان مجاني من لوحة العميل</div>
+                            <div class="flow-node-desc">
+                                العميل يقدم طلباً بنقرة زر؛ المنظومة تلزم نفس الفني (أو فني بديل معتمد) بزيارة الموقع للمعاينة والإصلاح دون تحصيل أي رسوم كشف إضافية.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flow-arrow">⬇ في حال نشوب خلاف أو تكرار المشكلة</div>
+
+                    <div class="flow-row">
+                        <div class="flow-node guard">
+                            <div class="flow-node-header">
+                                <span class="flow-node-tag tag-guard">تصعيد الشكوى لإدارة المنصة</span>
+                                <span class="badge-status status-cancelled">Complaint Under Review</span>
+                            </div>
+                            <div class="flow-node-title">لجنة فض المنازعات والقرارات الإدارية الثلاثية (Admin Dispute Resolution)</div>
+                            <div class="flow-node-desc">
+                                إدارة المنصة تتدخل وتفحص سجلات المحادثات والفواتير وتقرير الموقع، وتصدر واحداً من 3 قرارات ملزمة:
+                                <ul style="margin-right: 20px; margin-top: 6px;">
+                                    <li><strong>زيارة بديلة مجانية (Free Replacement Visit):</strong> إرسال فني خبير على حساب المنصة.</li>
+                                    <li><strong>استرداد نقدي (Full/Partial Refund):</strong> رد الأموال لمحفظة العميل فوراً.</li>
+                                    <li><strong>فحص مشرف ميداني (Supervisor Inspection):</strong> نزول مهندس استشاري للمعاينة.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- التحليل التفصيلي للضمان والنزاعات -->
+            <div class="explanation-card security">
+                <h3>⚖️ فلسفة البيزنس خلف دورة الضمان وفض النزاعات:</h3>
+                <div class="qa-grid">
+                    <div class="qa-box">
+                        <h4>1. لماذا 7 أيام بالتحديد؟</h4>
+                        <p>
+                            أثبتت دراسات سوق الصيانة المنزلية أن 92% من عيوب التركيب أو سوء المصنعية في السباكة والكهرباء والأجهزة تظهر خلال أول 48 إلى 72 ساعة من التشغيل الفعلي؛ لذا فإن توفير أسبوع كامل يعطي العميل أماناً نفسياً مطلقاً دون تحميل الفني مسؤولية سوء الاستخدام اللاحق على المدى الطويل.
+                        </p>
+                    </div>
+
+                    <div class="qa-box">
+                        <h4>2. ما الذي يمنع الشكاوى الكيدية من العملاء؟</h4>
+                        <p>
+                            النظام يحتفظ بصور العطل قبل البدء (Pre-service Media) وصور العطل بعد الانتهاء (Post-service Invoice Items)؛ المشرف يقارن التلف الحالي بما تم صيانته، وإذا ثبت أن العطل في جهاز أو غرفة أخرى تُرفض الشكوى مع توضيح هندسي موثق.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        منصة صنعتي (San3ty) © 2026 - وثيقة سير العمليات الرسمية المعتمدة للمناقشة وعرض المشروع
+    </div>
+</div>
+
+</body>
+</html>

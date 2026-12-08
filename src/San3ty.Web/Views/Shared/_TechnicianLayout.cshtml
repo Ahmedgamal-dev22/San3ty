@@ -1,81 +1,142 @@
 @{
     Layout = "_Layout";
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isArabic = CultureInfo.CurrentUICulture.Name.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+}
+
+@section HeaderCenter {
+    <!-- Technician Portal Identifier -->
+    <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-orange-50 border border-orange-200/80 text-xs font-extrabold text-orange-800">
+        <span class="material-symbols-outlined text-base text-orange-600">handyman</span>
+        <span>@(isArabic ? "بوابة الفنيين المعتمدين" : "Certified Technician Portal")</span>
+    </div>
 }
 
 @section HeaderRight {
     <!-- Verified Badge -->
-    <a asp-controller="Technician" asp-action="AccountStatus" 
-       class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 hover:bg-emerald-200 transition-colors">
+    <a asp-controller="Technician" asp-action="AccountStatus"
+       class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors">
         <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
         <span>@Loc["ActiveCertifiedTech"]</span>
     </a>
 
     <!-- Profile Badge -->
-    <a asp-controller="Technician" asp-action="Profile" 
-       class="flex items-center gap-2 px-2.5 py-1.5 rounded-full hover:bg-slate-200 border border-slate-300 transition-colors bg-white">
-        <div class="w-7 h-7 rounded-full bg-orange-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+    <a asp-controller="Technician" asp-action="Profile"
+       title="@Loc["Profile"]"
+       class="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-full hover:bg-slate-100 border border-slate-200 transition-colors bg-white">
+        <div class="w-6 h-6 rounded-full bg-orange-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
             <span class="material-symbols-outlined text-sm">handyman</span>
         </div>
-        <span class="text-xs font-bold text-slate-900 hidden md:inline">@Loc["Profile"]</span>
+        <span class="text-xs font-bold text-slate-800 hidden lg:inline">@Loc["Profile"]</span>
     </a>
 }
 
-@section SubNav {
-    <!-- Sub-navigation Tabs (Technician Portal) -->
-    <nav class="bg-white border-b-2 border-slate-200 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-2.5 text-xs sm:text-sm font-bold">
-                <a asp-controller="Technician" asp-action="Dashboard" 
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Dashboard" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
-                    <span class="material-symbols-outlined text-lg">dashboard</span>
-                    <span>@Loc["Dashboard"]</span>
-                </a>
+@section SidebarNav {
+    <a asp-controller="Technician" asp-action="Dashboard"
+       title="@Loc["Dashboard"]"
+       class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "Dashboard" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+        <span class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-xl shrink-0">dashboard</span>
+            <span class="sidebar-label truncate">@Loc["Dashboard"]</span>
+        </span>
+        @if (currentAction == "Dashboard")
+        {
+            <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+        }
+    </a>
 
-                <a asp-controller="Technician" asp-action="IncomingBookings" 
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "IncomingBookings" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
-                    <span class="material-symbols-outlined text-lg">inbox</span>
-                    <span>@Loc["IncomingBookings"]</span>
-                </a>
+    <a asp-controller="Technician" asp-action="IncomingBookings"
+       title="@Loc["IncomingBookings"]"
+       class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "IncomingBookings" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+        <span class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-xl shrink-0">inbox</span>
+            <span class="sidebar-label truncate">@Loc["IncomingBookings"]</span>
+        </span>
+        @if (currentAction == "IncomingBookings")
+        {
+            <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+        }
+    </a>
 
-                <a asp-controller="Technician" asp-action="BookingHistory" 
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "BookingHistory" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
-                    <span class="material-symbols-outlined text-lg">history</span>
-                    <span>@Loc["BookingHistory"]</span>
-                </a>
+    <a asp-controller="Technician" asp-action="BookingHistory"
+       title="@Loc["BookingHistory"]"
+       class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "BookingHistory" || currentAction == "BookingDetails" || currentAction == "IssueInvoice" || currentAction == "RequestExtraCost" || currentAction == "CancelBooking" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+        <span class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-xl shrink-0">history</span>
+            <span class="sidebar-label truncate">@Loc["BookingHistory"]</span>
+        </span>
+        @if (currentAction == "BookingHistory" || currentAction == "BookingDetails")
+        {
+            <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+        }
+    </a>
 
-                <a asp-controller="Technician" asp-action="Calendar" 
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Calendar" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
-                    <span class="material-symbols-outlined text-lg">calendar_month</span>
-                    <span>@Loc["Calendar"]</span>
-                </a>
+    <a asp-controller="Technician" asp-action="Calendar"
+       title="@Loc["Calendar"]"
+       class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "Calendar" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+        <span class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-xl shrink-0">calendar_month</span>
+            <span class="sidebar-label truncate">@Loc["Calendar"]</span>
+        </span>
+        @if (currentAction == "Calendar")
+        {
+            <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+        }
+    </a>
 
-                <a asp-controller="Technician" asp-action="Wallet" 
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Wallet" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
-                    <span class="material-symbols-outlined text-lg">account_balance_wallet</span>
-                    <span>@Loc["Wallet"]</span>
-                </a>
+    <a asp-controller="Technician" asp-action="Wallet"
+       title="@Loc["Wallet"]"
+       class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "Wallet" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+        <span class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-xl shrink-0">account_balance_wallet</span>
+            <span class="sidebar-label truncate">@Loc["Wallet"]</span>
+        </span>
+        @if (currentAction == "Wallet")
+        {
+            <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+        }
+    </a>
 
-                <a asp-controller="Technician" asp-action="Reviews" 
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Reviews" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
-                    <span class="material-symbols-outlined text-lg">star</span>
-                    <span>@Loc["Reviews"]</span>
-                </a>
+    <a asp-controller="Technician" asp-action="Reviews"
+       title="@Loc["Reviews"]"
+       class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "Reviews" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+        <span class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-xl shrink-0">star</span>
+            <span class="sidebar-label truncate">@Loc["Reviews"]</span>
+        </span>
+        @if (currentAction == "Reviews")
+        {
+            <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+        }
+    </a>
 
-                <a asp-controller="Technician" asp-action="Profile" 
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Profile" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
-                    <span class="material-symbols-outlined text-lg">badge</span>
-                    <span>@Loc["Profile"]</span>
-                </a>
+    <div class="pt-3 mt-3 border-t border-slate-100 space-y-1">
+        <a asp-controller="Technician" asp-action="Profile"
+           title="@Loc["Profile"]"
+           class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "Profile" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+            <span class="flex items-center gap-2.5 min-w-0">
+                <span class="material-symbols-outlined text-xl shrink-0">badge</span>
+                <span class="sidebar-label truncate">@Loc["Profile"]</span>
+            </span>
+            @if (currentAction == "Profile")
+            {
+                <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+            }
+        </a>
 
-                <a asp-controller="Technician" asp-action="AccountStatus" 
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "AccountStatus" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
-                    <span class="material-symbols-outlined text-lg">verified_user</span>
-                    <span>@Loc["AccountStatus"]</span>
-                </a>
-            </div>
-        </div>
-    </nav>
+        <a asp-controller="Technician" asp-action="AccountStatus"
+           title="@Loc["AccountStatus"]"
+           class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "AccountStatus" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+            <span class="flex items-center gap-2.5 min-w-0">
+                <span class="material-symbols-outlined text-xl shrink-0">verified_user</span>
+                <span class="sidebar-label truncate">@Loc["AccountStatus"]</span>
+            </span>
+            @if (currentAction == "AccountStatus")
+            {
+                <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+            }
+        </a>
+    </div>
 }
 
 @RenderBody()

@@ -33,7 +33,7 @@
             <input type="hidden" asp-for="DepositPaid" id="depositPaidInput" />
             <input type="hidden" asp-for="ExtraCostPaid" id="extraCostPaidInput" />
 
-            <div asp-validation-summary="ModelOnly" class="text-red-600 text-xs font-semibold"></div>
+            <div asp-validation-summary="All" class="text-rose-600 text-xs font-bold bg-rose-50 border border-rose-200 p-3.5 rounded-xl mb-4 empty:hidden"></div>
 
             <!-- Standard Inspection Fee (Readonly) -->
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
@@ -79,6 +79,9 @@
                             <span class="absolute rtl:left-2.5 ltr:right-2.5 top-2.5 text-[11px] font-bold text-slate-400">@currency</span>
                         </div>
                         <input type="hidden" name="Items[0].ItemType" id="Items_0__ItemType" value="@ItemType.SparePart" />
+                        <button type="button" onclick="this.parentElement.remove(); calculateTotals();" class="text-slate-400 hover:text-red-500 transition-colors p-1" title="حذف البند">
+                            <span class="material-symbols-outlined text-lg">delete</span>
+                        </button>
                     </div>
                 </div>
             </div>

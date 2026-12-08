@@ -1,6 +1,7 @@
 @{
     Layout = "_Layout";
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isArabic = CultureInfo.CurrentUICulture.Name.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
 }
 
 @section HeaderCenter {
@@ -16,58 +17,96 @@
 
 @section HeaderRight {
     <!-- System Admin Status Badge -->
-    <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-900">
+    <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900">
         <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-        <span class="text-xs font-black">مدير النظام</span>
+        <span class="text-xs font-black">@(isArabic ? "مدير النظام" : "System Admin")</span>
     </div>
 }
 
-@section SubNav {
-    <!-- Sub-navigation Tabs (Admin Central Portal) -->
-    <nav class="bg-white border-b-2 border-slate-200 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-2.5 text-xs sm:text-sm font-bold">
-                <a asp-controller="Admin" asp-action="Dashboard" 
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Dashboard" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
-                    <span class="material-symbols-outlined text-lg">dashboard</span>
-                    <span>@Loc["AdminDashboard"]</span>
-                </a>
+@section SidebarNav {
+    <a asp-controller="Admin" asp-action="Dashboard"
+       title="@Loc["AdminDashboard"]"
+       class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "Dashboard" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+        <span class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-xl shrink-0">dashboard</span>
+            <span class="sidebar-label truncate">@Loc["AdminDashboard"]</span>
+        </span>
+        @if (currentAction == "Dashboard")
+        {
+            <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+        }
+    </a>
 
-                <a asp-controller="Admin" asp-action="Technicians" 
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Technicians" || currentAction == "TechnicianDetails" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
-                    <span class="material-symbols-outlined text-lg">verified_user</span>
-                    <span>@Loc["TechnicianVerification"]</span>
-                </a>
+    <a asp-controller="Admin" asp-action="Technicians"
+       title="@Loc["TechnicianVerification"]"
+       class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "Technicians" || currentAction == "TechnicianDetails" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+        <span class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-xl shrink-0">verified_user</span>
+            <span class="sidebar-label truncate">@Loc["TechnicianVerification"]</span>
+        </span>
+        @if (currentAction == "Technicians" || currentAction == "TechnicianDetails")
+        {
+            <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+        }
+    </a>
 
-                <a asp-controller="Admin" asp-action="Complaints" 
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Complaints" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
-                    <span class="material-symbols-outlined text-lg">gavel</span>
-                    <span>@Loc["ComplaintsDisputes"]</span>
-                </a>
+    <a asp-controller="Admin" asp-action="Complaints"
+       title="@Loc["ComplaintsDisputes"]"
+       class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "Complaints" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+        <span class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-xl shrink-0">gavel</span>
+            <span class="sidebar-label truncate">@Loc["ComplaintsDisputes"]</span>
+        </span>
+        @if (currentAction == "Complaints")
+        {
+            <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+        }
+    </a>
 
-                <a asp-controller="Admin" asp-action="Withdrawals" 
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Withdrawals" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
-                    <span class="material-symbols-outlined text-lg">payments</span>
-                    <span>@Loc["FinancialsWithdrawals"]</span>
-                </a>
+    <a asp-controller="Admin" asp-action="Withdrawals"
+       title="@Loc["FinancialsWithdrawals"]"
+       class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "Withdrawals" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+        <span class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-xl shrink-0">payments</span>
+            <span class="sidebar-label truncate">@Loc["FinancialsWithdrawals"]</span>
+        </span>
+        @if (currentAction == "Withdrawals")
+        {
+            <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+        }
+    </a>
 
-                <a asp-controller="Admin" asp-action="Users" 
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Users" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
-                    <span class="material-symbols-outlined text-lg">group</span>
-                    <span>@Loc["UsersManagement"]</span>
-                </a>
+    <a asp-controller="Admin" asp-action="Users"
+       title="@Loc["UsersManagement"]"
+       class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "Users" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+        <span class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-xl shrink-0">group</span>
+            <span class="sidebar-label truncate">@Loc["UsersManagement"]</span>
+        </span>
+        @if (currentAction == "Users")
+        {
+            <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+        }
+    </a>
 
-                <a asp-controller="Admin" asp-action="Settings" 
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap @(currentAction == "Settings" ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50")">
-                    <span class="material-symbols-outlined text-lg">tune</span>
-                    <span>@Loc["PlatformSettings"]</span>
-                </a>
-            </div>
-        </div>
-    </nav>
+    <div class="pt-3 mt-3 border-t border-slate-100">
+        <a asp-controller="Admin" asp-action="Settings"
+           title="@Loc["PlatformSettings"]"
+           class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "Settings" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+            <span class="flex items-center gap-2.5 min-w-0">
+                <span class="material-symbols-outlined text-xl shrink-0">tune</span>
+                <span class="sidebar-label truncate">@Loc["PlatformSettings"]</span>
+            </span>
+            @if (currentAction == "Settings")
+            {
+                <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+            }
+        </a>
+    </div>
 }
 
 @RenderBody()
 
-@await RenderSectionAsync("Scripts", required: false)
-
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

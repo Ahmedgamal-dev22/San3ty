@@ -49,7 +49,16 @@
             <input type="hidden" asp-for="ServiceName" />
             <input type="hidden" asp-for="InspectionDepositAmount" />
 
-            <div asp-validation-summary="ModelOnly" class="text-rose-600 text-xs font-bold bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="bg-rose-50 border-2 border-rose-300 text-rose-800 p-4 rounded-2xl mb-4 shadow-xs">
+                    <div class="flex items-center gap-2 font-black text-sm text-rose-900 mb-2">
+                        <span class="material-symbols-outlined text-rose-600">error</span>
+                        <span>يرجى مراجعة البيانات التالية لإتمام الحجز:</span>
+                    </div>
+                    <div asp-validation-summary="All" class="text-xs font-bold list-disc pr-5 space-y-1"></div>
+                </div>
+            }
 
             <!-- Address Section -->
             <div class="space-y-4">
@@ -93,17 +102,35 @@
                     <div class="flex items-center justify-between">
                         <label class="text-xs font-black text-slate-700 flex items-center gap-1.5">
                             <span class="material-symbols-outlined text-sm text-emerald-600">pin_drop</span>
-                            <span>تحديد موقع الزيارة بالخريطة (Leaflet.js Map)</span>
+                            <span>تحديد موقع الزيارة بالخريطة التفاعلية</span>
                         </label>
-                        <button type="button" id="btnLocateMe" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-200 transition-colors flex items-center gap-1">
-                            <span class="material-symbols-outlined text-xs">my_location</span>
-                            <span>موقعي الحالي</span>
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <span id="locateStatusBadge" class="text-[10px] font-bold text-emerald-600 hidden"></span>
+                            <button type="button" id="btnLocateMe" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 active:scale-95 px-3 py-1.5 rounded-xl border border-emerald-300 transition-all flex items-center gap-1.5 shadow-xs">
+                                <span class="material-symbols-outlined text-sm text-emerald-600">my_location</span>
+                                <span>موقعي الحالي</span>
+                            </button>
+                        </div>
                     </div>
-                    <div id="bookingMap" class="w-full h-64 rounded-2xl border border-slate-300 shadow-sm z-0 overflow-hidden"></div>
+                    <div id="bookingMap" class="w-full h-64 rounded-2xl border-2 border-slate-200 shadow-sm z-0 overflow-hidden relative bg-slate-100">
+                        <div id="mapLoadingNotice" class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-50/90 z-10">
+                            <span class="material-symbols-outlined text-2xl text-emerald-600 animate-spin">refresh</span>
+                            <span class="text-xs font-bold text-slate-500">جاري تحميل خريطة المعاينة...</span>
+                        </div>
+                    </div>
+                    <!-- شريط تأكيد اعتماد الموقع المختار تلقائياً -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-base text-emerald-600">verified</span>
+                            <span class="text-xs font-black text-emerald-900">
+                                تم اختيار وتثبيت هذا الموقع تلقائياً لطلبك (يُحفظ مع الحجز)
+                            </span>
+                        </div>
+                        <span id="coordsDisplay" class="font-mono text-emerald-700 text-[11px] font-bold bg-white px-2 py-0.5 rounded-lg border border-emerald-200 text-center"></span>
+                    </div>
                     <p class="text-[10px] text-slate-500 font-medium flex items-center gap-1">
-                        <span class="material-symbols-outlined text-xs text-emerald-600">info</span>
-                        <span>انقر على الخريطة أو اسحب الدبوس لتحديد مكان الزيارة بدقة.</span>
+                        <span class="material-symbols-outlined text-xs text-slate-400">touch_app</span>
+                        <span>انقر على أي نقطة بالخريطة أو اسحب الدبوس لتغيير مكان الزيارة بدقة.</span>
                     </p>
                 </div>
             </div>
@@ -141,10 +168,12 @@
                     @if (Model.AvailableSlots.Any())
                     {
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            @foreach (var slot in Model.AvailableSlots)
+                            @for (int i = 0; i < Model.AvailableSlots.Count; i++)
                             {
+                                var slot = Model.AvailableSlots[i];
+                                var isChecked = (Model.PreferredDate == slot) || (i == 0 && (Model.PreferredDate <= DateTime.UtcNow || Model.PreferredDate == default));
                                 <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition-colors has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
-                                    <input type="radio" asp-for="PreferredDate" value="@slot.ToString("o")" class="text-emerald-600 focus:ring-emerald-500" />
+                                    <input type="radio" name="PreferredDate" id="slot_@i" value="@slot.ToString("s")" @(isChecked ? "checked" : "") class="text-emerald-600 focus:ring-emerald-500" required />
                                     <div class="text-xs">
                                         <span class="font-black text-slate-900 block">@slot.ToString("dddd، dd MMMM yyyy")</span>
                                         <span class="text-slate-500 font-bold">@slot.ToString("hh:mm tt")</span>
@@ -190,37 +219,122 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const defaultLat = @(Model.Latitude ?? 30.0444);
-            const defaultLng = @(Model.Longitude ?? 31.2357);
+        (function () {
+            // استرجاع الموقع المعتمد من السيرفر أو من الذاكرة المحلية لمنع ارتداد الخريطة لموقع القاهرة
+            let defaultLat = @(Model.Latitude.HasValue && Model.Latitude.Value > 0 ? Model.Latitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "null");
+            let defaultLng = @(Model.Longitude.HasValue && Model.Longitude.Value > 0 ? Model.Longitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "null");
+
+            try {
+                const storedLat = sessionStorage.getItem('san3ty_loc_lat');
+                const storedLng = sessionStorage.getItem('san3ty_loc_lng');
+                if (!defaultLat && storedLat) defaultLat = parseFloat(storedLat);
+                if (!defaultLng && storedLng) defaultLng = parseFloat(storedLng);
+            } catch (e) {}
+
+            if (!defaultLat || isNaN(defaultLat)) defaultLat = 30.0444;
+            if (!defaultLng || isNaN(defaultLng)) defaultLng = 31.2357;
+
+            const serverDecSep = '@System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator';
+            function formatCoordForInput(val) {
+                if (val === null || val === undefined) return '';
+                const str = typeof val === 'number' ? val.toFixed(6) : val.toString();
+                if (serverDecSep && serverDecSep !== '.') {
+                    return str.replace('.', serverDecSep);
+                }
+                return str;
+            }
+
             const latInput = document.getElementById('bookingLat');
             const lngInput = document.getElementById('bookingLng');
             const addressInput = document.getElementById('addressDetailsInput');
             const locateBtn = document.getElementById('btnLocateMe');
+            const statusBadge = document.getElementById('locateStatusBadge');
+            const coordsDisplay = document.getElementById('coordsDisplay');
+            const loadingNotice = document.getElementById('mapLoadingNotice');
 
-            latInput.value = defaultLat.toFixed(6);
-            lngInput.value = defaultLng.toFixed(6);
+            if (latInput) latInput.value = formatCoordForInput(defaultLat);
+            if (lngInput) lngInput.value = formatCoordForInput(defaultLng);
+            if (coordsDisplay) coordsDisplay.innerText = `${defaultLat.toFixed(4)}, ${defaultLng.toFixed(4)}`;
 
-            const map = L.map('bookingMap').setView([defaultLat, defaultLng], 13);
+            let map = null;
+            let marker = null;
 
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            }).addTo(map);
+            function getPopupContent() {
+                return "<div class='text-xs font-bold text-slate-800 text-center py-1 leading-relaxed'>" +
+                    "<div class='text-emerald-700 font-black flex items-center justify-center gap-1 mb-0.5'>" +
+                    "<span>📍 موقع الزيارة المعتمد</span>" +
+                    "</div>" +
+                    "<span class='text-[10px] text-slate-600 block'>✓ تم تثبيت هذا الموقع تلقائياً لطلبك</span>" +
+                    "<span class='text-[9px] text-slate-400 block mt-0.5'>اسحب الدبوس أو انقر لتغييره</span>" +
+                    "</div>";
+            }
 
-            let marker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
-            marker.bindPopup("<b>موقع الزيارة المختار</b><br>يمكنك سحب الدبوس لتعديل المكان").openPopup();
+            function initLeafletMap() {
+                if (typeof L === 'undefined') {
+                    setTimeout(initLeafletMap, 200);
+                    return;
+                }
+
+                if (map) return;
+
+                try {
+                    map = L.map('bookingMap', {
+                        center: [defaultLat, defaultLng],
+                        zoom: 14,
+                        zoomControl: true
+                    });
+
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19,
+                        attribution: '&copy; OpenStreetMap contributors'
+                    }).addTo(map);
+
+                    marker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
+                    marker.bindPopup(getPopupContent()).openPopup();
+
+                    marker.on('dragend', function (e) {
+                        const pos = e.target.getLatLng();
+                        updateCoords(pos.lat, pos.lng);
+                    });
+
+                    map.on('click', function (e) {
+                        updateCoords(e.latlng.lat, e.latlng.lng);
+                    });
+
+                    if (loadingNotice) loadingNotice.style.display = 'none';
+
+                    setTimeout(function () {
+                        map.invalidateSize();
+                    }, 300);
+                } catch (err) {
+                    console.error("Leaflet init error:", err);
+                    if (loadingNotice) {
+                        loadingNotice.innerHTML = '<span class="text-xs font-bold text-slate-600">يمكنك تحديد الموقع عبر زر "موقعي الحالي" أو كتابة العنوان</span>';
+                    }
+                }
+            }
 
             function updateCoords(lat, lng, fetchAddress = true) {
-                latInput.value = lat.toFixed(6);
-                lngInput.value = lng.toFixed(6);
-                marker.setLatLng([lat, lng]);
+                if (latInput) latInput.value = formatCoordForInput(lat);
+                if (lngInput) lngInput.value = formatCoordForInput(lng);
+                if (coordsDisplay) coordsDisplay.innerText = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+
+                try {
+                    sessionStorage.setItem('san3ty_loc_lat', lat.toString());
+                    sessionStorage.setItem('san3ty_loc_lng', lng.toString());
+                } catch (e) {}
+
+                if (marker) {
+                    marker.setLatLng([lat, lng]);
+                    if (typeof getPopupContent === 'function') {
+                        marker.setPopupContent(getPopupContent());
+                    }
+                }
 
                 if (fetchAddress) {
-                    // Reverse geocode via Nominatim
                     fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`)
                         .then(res => res.json())
                         .then(data => {
@@ -232,46 +346,95 @@
                 }
             }
 
-            marker.on('dragend', function (e) {
-                const pos = e.target.getLatLng();
-                updateCoords(pos.lat, pos.lng);
-            });
+            function locateUser() {
+                if (!navigator.geolocation) {
+                    alert("متصفحك لا يدعم خاصية تحديد الموقع الجغرافي.");
+                    return;
+                }
 
-            map.on('click', function (e) {
-                updateCoords(e.latlng.lat, e.latlng.lng);
-            });
+                locateBtn.disabled = true;
+                locateBtn.innerHTML = '<span class="material-symbols-outlined text-xs animate-spin">refresh</span> جاري التحديد...';
+                if (statusBadge) {
+                    statusBadge.className = 'text-[10px] font-bold text-amber-600 block';
+                    statusBadge.innerText = 'جاري البحث عن موقعك...';
+                }
 
-            if (locateBtn) {
-                locateBtn.addEventListener('click', function () {
-                    if (navigator.geolocation) {
-                        locateBtn.disabled = true;
-                        locateBtn.innerHTML = '<span class="material-symbols-outlined text-xs animate-spin">refresh</span> جاري التحديد...';
-                        navigator.geolocation.getCurrentPosition(
-                            function (position) {
-                                const lat = position.coords.latitude;
-                                const lng = position.coords.longitude;
-                                map.setView([lat, lng], 15);
-                                updateCoords(lat, lng);
-                                locateBtn.disabled = false;
-                                locateBtn.innerHTML = '<span class="material-symbols-outlined text-xs">my_location</span> موقعي الحالي';
-                            },
-                            function () {
-                                alert("تعذر الوصول لموقعك الحالي تلقائياً. يمكنك اختيار الموقع يدوياً من الخريطة.");
-                                locateBtn.disabled = false;
-                                locateBtn.innerHTML = '<span class="material-symbols-outlined text-xs">my_location</span> موقعي الحالي';
-                            },
-                            { enableHighAccuracy: true, timeout: 5000 }
-                        );
-                    } else {
-                        alert("متصفحك لا يدعم تحديد الموقع الجغرافي.");
+                function handleSuccess(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+
+                    if (map) {
+                        map.flyTo([lat, lng], 16, { duration: 1.2 });
+                    }
+                    updateCoords(lat, lng, true);
+
+                    locateBtn.disabled = false;
+                    locateBtn.innerHTML = '<span class="material-symbols-outlined text-xs text-emerald-600">check_circle</span> تم التحديد';
+                    if (statusBadge) {
+                        statusBadge.className = 'text-[10px] font-bold text-emerald-600 block';
+                        statusBadge.innerText = '✓ تم تحديد موقعك بنجاح';
+                    }
+
+                    setTimeout(() => {
+                        locateBtn.innerHTML = '<span class="material-symbols-outlined text-xs text-emerald-600">my_location</span> موقعي الحالي';
+                    }, 4000);
+                }
+
+                function handleFail(error) {
+                    console.warn("High accuracy geolocation failed, trying low accuracy...", error);
+                    // Fast fallback to low accuracy (Wi-Fi / IP triangulation without waiting for GPS hardware)
+                    navigator.geolocation.getCurrentPosition(
+                        handleSuccess,
+                        function (finalErr) {
+                            locateBtn.disabled = false;
+                            locateBtn.innerHTML = '<span class="material-symbols-outlined text-xs">my_location</span> موقعي الحالي';
+                            if (statusBadge) {
+                                statusBadge.className = 'text-[10px] font-bold text-rose-600 block';
+                                statusBadge.innerText = 'تعذر التحديد التلقائي';
+                            }
+                            let msg = "تعذر الوصول لموقعك الحالي تلقائياً.";
+                            if (finalErr && finalErr.code === 1) {
+                                msg = "يرجى تفعيل صلاحية الموقع الجغرافي من إعدادات المتصفح (الموقع محظور حالياً).";
+                            }
+                            alert(msg + " يمكنك النقر مباشرة على الخريطة أو كتابة العنوان لتحديد مكان الزيارة.");
+                        },
+                        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+                    );
+                }
+
+                // First attempt: High accuracy with 8s timeout
+                navigator.geolocation.getCurrentPosition(handleSuccess, handleFail, {
+                    enableHighAccuracy: true,
+                    timeout: 8000,
+                    maximumAge: 0
+                });
+            }
+
+            const bookingForm = document.querySelector('form');
+            if (bookingForm) {
+                bookingForm.addEventListener('submit', function () {
+                    if (latInput && (!latInput.value || latInput.value === '0')) {
+                        latInput.value = formatCoordForInput(defaultLat);
+                    } else if (latInput && latInput.value) {
+                        latInput.value = formatCoordForInput(latInput.value);
+                    }
+                    if (lngInput && (!lngInput.value || lngInput.value === '0')) {
+                        lngInput.value = formatCoordForInput(defaultLng);
+                    } else if (lngInput && lngInput.value) {
+                        lngInput.value = formatCoordForInput(lngInput.value);
                     }
                 });
             }
 
-            // Invalidate size on load to avoid gray tiles
-            setTimeout(function() {
-                map.invalidateSize();
-            }, 300);
-        });
+            if (locateBtn) {
+                locateBtn.addEventListener('click', locateUser);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initLeafletMap);
+            } else {
+                initLeafletMap();
+            }
+        })();
     </script>
 }

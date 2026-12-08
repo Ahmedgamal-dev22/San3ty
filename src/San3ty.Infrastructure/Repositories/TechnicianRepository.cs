@@ -12,6 +12,7 @@ namespace San3ty.Infrastructure.Repositories;
 /// Implements Eager Loading with Include (PDF Section 3.4).
 /// Enforces database-level Search and Sorting (PDF Section 2.1 Warning).
 /// </summary>
+// مستودع بيانات الفنيين (Repository Pattern): مسؤول عن استعلامات الفنيين المعتمدين، مناطق التغطية، والتخصصات والتقييمات
 public class TechnicianRepository(AppDbContext context) : ITechnicianRepository
 {
     // =========================================================================

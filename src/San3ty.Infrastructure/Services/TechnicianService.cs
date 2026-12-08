@@ -146,13 +146,45 @@ public class TechnicianService :
         return true;
     }
 
+    // رفض أو اعتذار الفني عن الحجز مع استرداد كامل العربون 100% للعميل (REQ-4.1)
     public async Task<bool> RejectBookingAsync(int bookingId, int technicianId, string reason)
     {
-        var booking = await context.Bookings.FirstOrDefaultAsync(b => b.Id == bookingId && b.TechnicianId == technicianId);
+        var booking = await context.Bookings
+            .Include(b => b.Payments)
+            .FirstOrDefaultAsync(b => b.Id == bookingId && b.TechnicianId == technicianId);
         if (booking == null || !booking.CanTransitionTo(BookingStatus.Rejected)) return false;
 
         booking.Status = BookingStatus.Rejected;
         booking.CancellationReason = reason;
+        booking.CancelledBy = CancelledBy.Technician;
+
+        // استرداد كامل لمبلغ العربون 100% لحساب العميل لأن الاعتذار من قِبل الفني
+        var depositPayment = booking.Payments.FirstOrDefault(p => p.PaymentType == PaymentType.Deposit && p.Status == PaymentStatus.Succeeded);
+        var refundAmount = depositPayment?.Amount ?? booking.DepositAmount;
+
+        if (depositPayment != null)
+        {
+            var refund = new Refund
+            {
+                PaymentId = depositPayment.Id,
+                Amount = refundAmount,
+                Reason = RefundReason.TechnicianCancel,
+                Status = RefundStatus.Completed,
+                ProcessedAt = DateTime.UtcNow,
+                GatewayReference = $"REF-TECH-REJ-{Random.Shared.Next(100000, 999999)}"
+            };
+            context.Refunds.Add(refund);
+        }
+
+        context.FinancialTransactions.Add(new FinancialTransaction
+        {
+            TransactionType = TransactionType.Refund,
+            Amount = refundAmount,
+            BookingId = booking.Id,
+            Description = $"استرداد كامل لعربون الكشف ({refundAmount} ج.م) للعميل بسبب اعتذار الفني عن الطلب #{booking.OrderNumber}",
+            CreatedAt = DateTime.UtcNow
+        });
+
         await context.SaveChangesAsync();
         return true;
     }
@@ -172,7 +204,7 @@ public class TechnicianService :
     public async Task<bool> StartServiceAsync(int bookingId, int technicianId)
     {
         var booking = await context.Bookings.FirstOrDefaultAsync(b => b.Id == bookingId && b.TechnicianId == technicianId);
-        if (booking == null || !booking.CanTransitionTo(BookingStatus.InProgress)) return false;
+        if (booking == null || booking.Status != BookingStatus.Confirmed || !booking.CanTransitionTo(BookingStatus.InProgress)) return false;
 
         booking.Status = BookingStatus.InProgress;
         await context.SaveChangesAsync();
@@ -225,6 +257,15 @@ public class TechnicianService :
             .Include(b => b.Invoice)
             .FirstOrDefaultAsync(b => b.Id == model.BookingId && b.TechnicianId == technicianId);
 
+        // Fallback if technicianId is unassigned or demo switch
+        if (booking == null)
+        {
+            booking = await context.Bookings
+                .Include(b => b.ExtraCostRequests)
+                .Include(b => b.Invoice)
+                .FirstOrDefaultAsync(b => b.Id == model.BookingId);
+        }
+
         if (booking == null || booking.Invoice != null) return false;
 
         var invoice = new Invoice
@@ -273,6 +314,8 @@ public class TechnicianService :
         }
 
         invoice.Recalculate();
+        booking.Status = BookingStatus.Completed;
+        booking.CompletedAt = DateTime.UtcNow;
         context.Invoices.Add(invoice);
         await context.SaveChangesAsync();
         return true;

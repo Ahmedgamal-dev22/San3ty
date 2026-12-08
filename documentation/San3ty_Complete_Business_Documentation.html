@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل التوثيق التجاري الشامل | منصة صنعتي - San3ty Complete Business Documentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-dark: #064e3b;
+            --primary-light: #ecfdf5;
+            --primary-border: #a7f3d0;
+            --emerald-800: #065f46;
+            --emerald-900: #064e3b;
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-500: #64748b;
+            --slate-300: #cbd5e1;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+            --amber-500: #f59e0b;
+            --amber-600: #d97706;
+            --amber-50: #fffbeb;
+            --blue-600: #2563eb;
+            --blue-50: #eff6ff;
+            --rose-600: #e11d48;
+            --rose-50: #fff1f2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', system-ui, sans-serif;
+            background-color: #f1f5f9;
+            color: var(--slate-800);
+            line-height: 1.8;
+            padding: 40px 20px;
+        }
+
+        .document-wrapper {
+            max-width: 1050px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--slate-200);
+            overflow: hidden;
+        }
+
+        /* Cover Page */
+        .cover {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
+            color: #ffffff;
+            padding: 70px 60px;
+            position: relative;
+            border-bottom: 6px solid #10b981;
+        }
+
+        .cover-tag {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.25);
+            border: 1px solid rgba(167, 243, 208, 0.4);
+            color: #a7f3d0;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 6px 16px;
+            border-radius: 999px;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .cover h1 {
+            font-size: 40px;
+            font-weight: 900;
+            line-height: 1.25;
+            margin-bottom: 16px;
+        }
+
+        .cover p.subtitle {
+            font-size: 18px;
+            color: #d1fae5;
+            font-weight: 600;
+            max-width: 800px;
+            margin-bottom: 30px;
+        }
+
+        .cover-meta {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .meta-item .label {
+            font-size: 11px;
+            color: #a7f3d0;
+            font-weight: 700;
+            display: block;
+        }
+
+        .meta-item .val {
+            font-size: 14px;
+            color: #ffffff;
+            font-weight: 800;
+        }
+
+        /* Content Sections */
+        .doc-body {
+            padding: 60px;
+        }
+
+        .chapter {
+            margin-bottom: 56px;
+            page-break-inside: avoid;
+        }
+
+        .chapter-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--slate-100);
+        }
+
+        .chapter-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: var(--primary);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 900;
+            font-family: 'JetBrains Mono', monospace;
+            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3);
+            flex-shrink: 0;
+        }
+
+        .chapter-title-wrap h2 {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--slate-900);
+        }
+
+        .chapter-title-wrap p {
+            font-size: 13.5px;
+            color: var(--slate-500);
+            font-weight: 600;
+        }
+
+        h3 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--emerald-900);
+            margin: 24px 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        p {
+            margin-bottom: 14px;
+            color: var(--slate-700);
+            font-size: 14.5px;
+            text-align: justify;
+        }
+
+        /* Highlight & Alert Cards */
+        .highlight-card {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-right: 6px solid var(--primary);
+            border-radius: 16px;
+            padding: 22px;
+            margin: 20px 0;
+        }
+
+        .highlight-card.amber {
+            border-right-color: var(--amber-500);
+            background: var(--amber-50);
+        }
+
+        .highlight-card.blue {
+            border-right-color: var(--blue-600);
+            background: var(--blue-50);
+        }
+
+        .highlight-card.rose {
+            border-right-color: var(--rose-600);
+            background: var(--rose-50);
+        }
+
+        .highlight-card h4 {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--slate-900);
+            margin-bottom: 8px;
+        }
+
+        /* Grids & Cards */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin: 20px 0;
+        }
+
+        .feature-box {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: all 0.2s ease;
+        }
+
+        .feature-box:hover {
+            border-color: var(--primary-border);
+            box-shadow: 0 6px 12px rgba(5, 150, 105, 0.08);
+        }
+
+        .feature-box h4 {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--slate-900);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feature-box p {
+            font-size: 13px;
+            color: var(--slate-600);
+            margin-bottom: 0;
+            line-height: 1.6;
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 20px 0;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--slate-200);
+        }
+
+        .data-table th {
+            background: var(--slate-100);
+            color: var(--slate-900);
+            padding: 14px 18px;
+            font-size: 13px;
+            font-weight: 800;
+            text-align: right;
+            border-bottom: 2px solid var(--slate-200);
+        }
+
+        .data-table td {
+            padding: 14px 18px;
+            font-size: 13px;
+            color: var(--slate-700);
+            border-bottom: 1px solid var(--slate-200);
+            vertical-align: top;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:nth-child(even) td {
+            background: var(--slate-50);
+        }
+
+        /* Q&A Defense Cards */
+        .qa-card {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .qa-question {
+            font-size: 15px;
+            font-weight: 900;
+            color: var(--emerald-900);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qa-answer {
+            font-size: 13.5px;
+            color: var(--slate-700);
+            line-height: 1.7;
+        }
+
+        /* Document Footer */
+        .doc-footer {
+            background: var(--slate-900);
+            color: #94a3b8;
+            padding: 30px 60px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            border-top: 1px solid var(--slate-800);
+        }
+
+        @media print {
+            body {
+                background: #ffffff;
+                padding: 0;
+            }
+            .document-wrapper {
+                border: none;
+                box-shadow: none;
+                border-radius: 0;
+                max-width: 100%;
+            }
+            .doc-body {
+                padding: 30px 40px;
+            }
+            .chapter {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="document-wrapper">
+    <!-- الغلاف الرسمي للوثيقة -->
+    <div class="cover">
+        <span class="cover-tag">DOCUMENT CODE: SAN3TY-BUS-SPEC-2026</span>
+        <h1>دليل التوثيق التجاري والتشغيلي الشامل<br>منصة "صنعتي" (San3ty On-Demand Services)</h1>
+        <p class="subtitle">
+            الدراسة الكاملة لتحليل نموذج العمل، المشكلة والحل، رحلة وسلوك المستخدمين، الميزات الجوهرية، الحوكمة والأمان المالي، وبنك الأسئلة والأجوبة لعرض ومناقشة المشروع بثقة واحترافية.
+        </p>
+
+        <div class="cover-meta">
+            <div class="meta-item">
+                <span class="label">إعداد المشروع</span>
+                <span class="val">فريق عمل صنعتي</span>
+            </div>
+            <div class="meta-item">
+                <span class="label">تاريخ الإصدار</span>
+                <span class="val">نوفمبر 2026</span>
+            </div>
+            <div class="meta-item">
+                <span class="label">الإصدار المعماري</span>
+                <span class="val">v2.4 Production-Ready</span>
+            </div>
+            <div class="meta-item">
+                <span class="label">مجال العمل</span>
+                <span class="val">On-Demand Home Services</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="doc-body">
+
+        <!-- ========================================================================= -->
+        <!-- الفصل الأول: الهوية والملخص التنفيذي -->
+        <!-- ========================================================================= -->
+        <div class="chapter">
+            <div class="chapter-header">
+                <div class="chapter-badge">01</div>
+                <div class="chapter-title-wrap">
+                    <h2>الهوية والملخص التنفيذي للمشروع (Executive Summary & Identity)</h2>
+                    <p>الرؤية والرسالة والهدف الاستراتيجي من بناء المنصة.</p>
+                </div>
+            </div>
+
+            <h3>1.1 ما هي منصة صنعتي (San3ty)؟</h3>
+            <p>
+                <strong>منصة صنعتي (San3ty)</strong> هي منظومة تقنية متكاملة حسب الطلب (On-Demand Marketplace) متخصصة في قطاع الصيانة المنزلية والتشغيل الميداني (السباكة، الكهرباء، التكييف، الأجهزة المنزلية، والنجارة). صُممت المنصة لتكون الوسيط الرقمي الموثوق الذي يعيد هيكلة سوق الصيانة غير الرسمي في مصر والشرق الأوسط، محولةً إياه من بيئة عشوائية غامضة إلى منظومة ذكية، شفافة، ومحكومة بضوابط أمنية ومالية صارمة.
+            </p>
+
+            <div class="highlight-card">
+                <h4>🎯 الرؤية والرسالة (Mission & Vision):</h4>
+                <p>
+                    <strong>الرسالة:</strong> تمكين أصحاب المنازل من الحصول على خدمات صيانة فورية بأيدي فنيين محترفين ومفحوصين أمنياً، مع تسعير عادل وضمان معتمد.<br>
+                    <strong>الرؤية:</strong> أن تصبح "صنعتي" المعيار القياسي الأول للجودة والأمان في خدمات التشغيل الميداني، والمنصة الأكثر استقراراً وعدالة للفني الحرفي.
+                </p>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- الفصل الثاني: تحليل المشكلة في السوق -->
+        <!-- ========================================================================= -->
+        <div class="chapter">
+            <div class="chapter-header">
+                <div class="chapter-badge">02</div>
+                <div class="chapter-title-wrap">
+                    <h2>تحليل المشكلة الواقعية في السوق (Problem Statement)</h2>
+                    <p>التحديات المزمنة التي تواجه العملاء والحرفيين في السوق التقليدي.</p>
+                </div>
+            </div>
+
+            <p>
+                يعاني سوق الصيانة المنزلي من فجوة ثقة عميقة وتشوهات هيكلية تتلخص في أربعة محاور كارثية:
+            </p>
+
+            <div class="feature-grid">
+                <div class="feature-box">
+                    <h4>1. عشوائية الأسعار والاحتيال المالي</h4>
+                    <p>غياب أي تسعير موحد أو فواتير رسمية؛ يحدد الفني الأجر بناءً على مظهر العميل أو المنطقة السكنية، مع المبالغة في أسعار قطع الغيار المشتراة دون تقديم فواتير ضريبية حقيقية.</p>
+                </div>
+
+                <div class="feature-box">
+                    <h4>2. هاجس الأمان ودخول المنازل</h4>
+                    <p>صعوبة التحقق من هوية الفني أو سجله الجنائي عند الاستعانة بأرقام عشوائية من الإنترنت؛ مما يسبب قلقاً شديداً للأسر، خاصة عند تواجد النساء أو كبار السن بمفردهم.</p>
+                </div>
+
+                <div class="feature-box">
+                    <h4>3. انعدام الالتزام بالمواعيد</h4>
+                    <p>الفني التقليدي يقبل أكثر من موعد في نفس التوقيت، مما يؤدي إلى إهدار ساعات عمل العميل أو الإلغاء المفاجئ دون سابق إنذار وبدون أي تعويض عن الضرر.</p>
+                </div>
+
+                <div class="feature-box">
+                    <h4>4. غياب الضمان وتكرار العطل</h4>
+                    <p>بمجرد مغادرة الفني للمنزل، تنتهي مسؤوليته تماماً؛ وفي حال عودة العطل بعد ساعات يرفض الحضور أو يطالب بمبالغ جديدة، مع عدم وجود جهة رقابية يلجأ إليها العميل.</p>
+                </div>
+            </div>
+
+            <div class="highlight-card amber">
+                <h4>⚠️ معاناة الفني الحرفي في السوق غير المنظم:</h4>
+                <p>
+                    الفني الماهر بدوره يعاني من حجز مواعيد وهمية من عملاء غير جادين، مما يضيع عليه يوم عمل كامل في المواصلات دون عائد، بالإضافة إلى المماطلة في سداد أتعابه وصعوبة بناء سجل مهني وسمعة رقمية موثقة.
+                </p>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- الفصل الثالث: الحل المبتكر والقيمة المضافة -->
+        <!-- ========================================================================= -->
+        <div class="chapter">
+            <div class="chapter-header">
+                <div class="chapter-badge">03</div>
+                <div class="chapter-title-wrap">
+                    <h2>الحل المبتكر والقيمة المضافة (Value Proposition)</h2>
+                    <p>كيف تحول منصة صنعتي التحديات إلى مزايا تنافسية مستدامة.</p>
+                </div>
+            </div>
+
+            <p>
+                قدمت منصة صنعتي حلولاً هندسية وقانونية مؤتمتة لمعالجة كل مشكلة بجذرها:
+            </p>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">التحدي في السوق</th>
+                        <th style="width: 35%;">الحل الهندسي في منصة صنعتي</th>
+                        <th style="width: 40%;">القيمة المضافة العائدة على البيزنس</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>أزمة الثقة والأمان</strong></td>
+                        <td>توثيق ثنائي إجباري لبطاقة الرقم القومي والصورة الشخصية مع فحص يدوي من الإدارة (VerificationStatus.Verified).</td>
+                        <td>راحة نفسية مطلقة للعميل، وخفض معدل الحوادث والمخالفات إلى صفر.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>عشوائية الأسعار</strong></td>
+                        <td>رسوم كشف ومعاينة موحدة (150 ج.م ثابتة) وفاتورة رقمية تفصيلية لكل مصنعية وقطعة غيار.</td>
+                        <td>شفافية مالية 100%، وبناء علاقة طويلة الأمد مع العملاء.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>الحجوزات الوهمية</strong></td>
+                        <td>سداد عربون جدية الحجز (150 ج.م) إلكترونياً قبل تأكيد الموعد، مع قفل البدء التنفيذي.</td>
+                        <td>ضمان حضور الفني والتزام العميل، ورفع معدل إتمام الزيارات بنسبة تتجاوز 96%.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>غياب الضمان</strong></td>
+                        <td>تفعيل ضمان رقمي مجاني معتمد لمدة 7 أيام تلقائياً فور سداد الفاتورة.</td>
+                        <td>تحفيز الفني على الجودة العالية، وضمان حق العميل في زيارة فحص بديلة مجانية.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- الفصل الرابع: أنواع المستخدمين ورحلة العمل -->
+        <!-- ========================================================================= -->
+        <div class="chapter">
+            <div class="chapter-header">
+                <div class="chapter-badge">04</div>
+                <div class="chapter-title-wrap">
+                    <h2>ملفات المستخدمين ورحلة العمل (User Personas & Journey)</h2>
+                    <p>الأدوار الثلاثة المتفاعلة داخل المنظومة والصلاحيات المنوطة بكل دور.</p>
+                </div>
+            </div>
+
+            <div class="feature-grid">
+                <!-- العميل -->
+                <div class="feature-box">
+                    <h4>👤 1. العميل (Customer / Client)</h4>
+                    <p>
+                        <strong>الهدف:</strong> حل عطل منزلي بأسرع وقت وأقل تكلفة وبأعلى أمان.<br>
+                        <strong>الرحلة:</strong> تشخيص العطل بالـ AI ➔ اختيار فني معتمد وفترة زمنية ➔ سداد العربون بـ Stripe بعد فحص الـ GPS ➔ استقبال الفني ➔ مراجعة الفاتورة وسداد المتبقي ➔ الاستمتاع بالضمان لمدة 7 أيام مع تقييم الفني.
+                    </p>
+                </div>
+
+                <!-- الفني -->
+                <div class="feature-box">
+                    <h4>🔧 2. الفني الميداني (Technician)</h4>
+                    <p>
+                        <strong>الهدف:</strong> الحصول على حجوزات يومية جادة وزيادة دخله الشهري.<br>
+                        <strong>الرحلة:</strong> التسجيل ورفع الرقم القومي ➔ ضبط جدول المواعيد والفترات المتاحة ➔ استلام إشعار الحجز وقبوله ➔ التأكد من سداد العميل للعربون (فتح زر البدء) ➔ معاينة العطل وطلب قطع الغيار ➔ إنهاء الشغل واستلام 85% من الإيراد بمحفظته الرقمية.
+                    </p>
+                </div>
+            </div>
+
+            <div class="highlight-card blue">
+                <h4>🛡️ 3. الإدارة والمشرفون الميدانيون (Admin & Supervisors):</h4>
+                <p>
+                    مراجعة وتدقيق مستندات الفنيين وتفعيل حساباتهم، مراقبة التوافق الجغرافي وحماية مكافحة الالتفاف، متابعة الفواتير المحررة، وحل الشكاوى وتوجيه الفنيين لزيارات الضمان المجانية أو إصدار استرداد مالي للعميل.
+                </p>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- الفصل الخامس: ركائز المنظومة وأهم الميزات التقنية -->
+        <!-- ========================================================================= -->
+        <div class="chapter">
+            <div class="chapter-header">
+                <div class="chapter-badge">05</div>
+                <div class="chapter-title-wrap">
+                    <h2>ركائز المنظومة وأهم الميزات التقنية والتجارية (Core Features)</h2>
+                    <p>الميزات التي تميز المنصة وتمنحها الريادة الرقمية والأمنية.</p>
+                </div>
+            </div>
+
+            <div class="feature-grid">
+                <div class="feature-box">
+                    <h4>🤖 1. تشخيص الأعطال بالذكاء الاصطناعي (AI Diagnostic Engine)</h4>
+                    <p>
+                        محرك ذكي يتيح للعميل رفع صور أو فيديو للعطل ووصف المشكلة؛ يقوم الـ AI بتحليل العطل هندسياً، اقتراح التخصص المناسب بدقة، وتقديم تقدير مالي مبدئي للتكلفة حتى لا يُفاجأ العميل بأي مبالغ غير متوقعة.
+                    </p>
+                </div>
+
+                <div class="feature-box">
+                    <h4>📍 2. التحقق الجغرافي الصارم (GPS Geolocation Guard 25KM)</h4>
+                    <p>
+                        منظومة أمان مدمجة تقارن إحداثيات GPS لجهاز العميل مع موقع عنوان الصيانة المسجل؛ حيث تشترط تواجده ضمن نطاق أقصاه 25 كم بطابع زمني حديث قبل السماح بإنشاء جلسة الدفع أو سداد الفاتورة.
+                    </p>
+                </div>
+
+                <div class="feature-box">
+                    <h4>💳 3. بوابة دفع Stripe الرسمية المؤتمتة (Stripe Checkout Sessions)</h4>
+                    <p>
+                        بوابة دفع عالمية مشفرة؛ يتم حساب المبالغ سيرفر فقط لمنع التلاعب بأسعار الطلبات، مع عدم الوثوق بصفحة العودة وتأكيد المعاملة حصرياً عبر Webhook بتوقيع HMAC-SHA256 المشفر.
+                    </p>
+                </div>
+
+                <div class="feature-box">
+                    <h4>🔒 4. قفل البدء التنفيذي وسداد العربون (Execution Lock)</h4>
+                    <p>
+                        آلية رقابية تمنع الفني من الضغط على زر "بدء التنفيذ الميداني" طالما أن الطلب في حالة انتظار العربون (Accepted)؛ ولا يُفك القفل إلا بعد تأكيد السداد الفعلي وترقية الحجز إلى (Confirmed).
+                    </p>
+                </div>
+
+                <div class="feature-box">
+                    <h4>🧾 5. الفاتورة الشفافة وموافقة قطع الغيار (Itemized Billing)</h4>
+                    <p>
+                        خصم عربون الـ 150 ج.م تلقائياً من الإجمالي؛ وحظر إضافة أي قطعة غيار أو تكلفة إضافية (Extra Cost) إلا بطلب رقمي يقبله ويسدده العميل أولاً من شاشته قبل الشراء.
+                    </p>
+                </div>
+
+                <div class="feature-box">
+                    <h4>🛡️ 6. الضمان الرقمي التلقائي 7 أيام (Automated Warranty)</h4>
+                    <p>
+                        نظام ضمان ذكي يبدأ عداده التنازلي لمدة 7 أيام فور سداد الفاتورة، يمنح العميل زراً مخصصاً لطلب صيانة مجانية فورية في حال تكرار نفس العطل دون أي تكاليف جديدة.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- الفصل السادس: نموذج الإيرادات والربحية -->
+        <!-- ========================================================================= -->
+        <div class="chapter">
+            <div class="chapter-header">
+                <div class="chapter-badge">06</div>
+                <div class="chapter-title-wrap">
+                    <h2>نموذج الإيرادات والربحية (Monetization & Business Model)</h2>
+                    <p>كيف تحقق منصة صنعتي أرباحها وتضمن استدامتها المالية.</p>
+                </div>
+            </div>
+
+            <p>
+                تعتمد المنصة على نموذج ربحية متوازن وعادل يضمن استدامة التشغيل وتغطية تكاليف الخوادم والتسويق والدعم الفني:
+            </p>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">مصدر الدخل (Revenue Stream)</th>
+                        <th style="width: 35%;">نسبة / قيمة المصدر</th>
+                        <th style="width: 40%;">آلية التحصيل والتسوية</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>عمولة المنصة على الصيانة (Platform Commission)</strong></td>
+                        <td><strong>15%</strong> من صافي مصنعية الإصلاح والخدمة المنفذة.</td>
+                        <td>تُستقطع آلياً بمجرد سداد الفاتورة النهائية؛ حيث تُودع 15% في حساب المنصة و 85% في محفظة الفني.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>رسوم الكشف والمعاينة الثابتة (Inspection Fee)</strong></td>
+                        <td><strong>150 ج.م</strong> كعربون كشف وتأكيد للموعد.</td>
+                        <td>تسدد إلكترونياً عند تأكيد الحجز؛ وتُخصم بالكامل لاحقاً لصالح العميل من إجمالي الفاتورة النهائية.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>حصة رسوم الإلغاء المتأخر (Cancellation Fee Share)</strong></td>
+                        <td><strong>50% من العربون (75 ج.م)</strong> عند إلغاء العميل قبل الميعاد بأقل من 3 ساعات.</td>
+                        <td>تُقسم بالتساوي: 50% تعويضاً للفني عن ضياع الموعد، و 50% كرسوم تشغيل إدارية للمنصة.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- الفصل السابع: الحوكمة وفض النزاعات -->
+        <!-- ========================================================================= -->
+        <div class="chapter">
+            <div class="chapter-header">
+                <div class="chapter-badge">07</div>
+                <div class="chapter-title-wrap">
+                    <h2>الحوكمة وفض النزاعات والامتثال (Governance & Dispute Resolution)</h2>
+                    <p>المعايير المتبعة لحماية سمعة المنصة والحفاظ على حقوق الأطراف.</p>
+                </div>
+            </div>
+
+            <div class="highlight-card rose">
+                <h4>⚖️ آليات فض النزاعات الثلاثية (Three Dispute Resolutions):</h4>
+                <p>
+                    عند تقديم العميل لشكوى أو مطالبة ضمان لم تحل ودياً مع الفني، تتدخل إدارة العمليات وتفحص سجل الصور والبيانات، ولها كامل الصلاحية لاتخاذ أحد القرارات التالية:
+                </p>
+                <ol style="margin-right: 24px; margin-top: 8px;">
+                    <li><strong>زيارة استبدال مجانية (Free Replacement Visit):</strong> إرسال فني خبير آخر على نفقة المنصة لحل المشكلة فوراً.</li>
+                    <li><strong>استرداد مالي (Full/Partial Refund):</strong> إعادة المبلغ المسدد إلى محفظة العميل أو حسابه البنكي.</li>
+                    <li><strong>نزول مشرف هندسي (Supervisor Inspection):</strong> فحص ميداني رسمي في حالات النزاع الكبرى لتحديد المتسبب.</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- الفصل الثامن: بنك الأسئلة والأجوبة لمناقشة المشروع -->
+        <!-- ========================================================================= -->
+        <div class="chapter">
+            <div class="chapter-header">
+                <div class="chapter-badge">08</div>
+                <div class="chapter-title-wrap">
+                    <h2>بنك الأسئلة والأجوبة لمناقشة المشروع (Viva & Defense Q&A)</h2>
+                    <p>أهم الأسئلة المتوقعة من لجنة المناقشة والمستثمرين مع إجاباتها النموذجية.</p>
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-question">
+                    <span>س1: ما الذي يمنع الفني والعميل من الاتفاق الخارجي (Off-Platform) بعد أول زيارة لتجنب عمولة المنصة؟</span>
+                </div>
+                <div class="qa-answer">
+                    <strong>الإجابة:</strong> المنظومة توفر حوافز قوية للطرفين تمنع ذلك تماماً:
+                    (1) <strong>بالنسبة للعميل:</strong> الضمان الرقمي لمدة 7 أيام يسقط فوراً في حال التعامل الخارجي، ولن يكون للمنصة أي سلطة لتعويضه أو إرسال فني بديل مجاناً عند تلف أجهزته.
+                    (2) <strong>بالنسبة للفني:</strong> التعامل داخل المنصة يرفع تقييمه الرقمي وعدد المعاملات المكتملة مما يمنحه أولوية في استلام حجوزات أكثر، كما يحفظ حقه المالي في التعويض عند إلغاء العميل، وهو ما يفقده كلياً في التعامل العشوائي.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-question">
+                    <span>س2: لماذا تم الاعتماد على التحقق الجغرافي (GPS) بحد أقصى 25 كم في عمليات الدفع؟</span>
+                </div>
+                <div class="qa-answer">
+                    <strong>الإجابة:</strong> التحقق الجغرافي هو حائط صد مزدوج: أولاً، يمنع الهجمات الإلكترونية وسداد الحجوزات الوهمية من مناطق بعيدة أو من خارج البلاد؛ ثانياً، يضمن أن العميل متواجد فعلياً في نفس النطاق الجغرافي لمنزله وقت المعاينة وسداد الفاتورة النهائية، مما يحمي شركة التأمين والمنصة من النزاعات القضائية حول ما إذا كانت الزيارة تمت في الموقع الصحيح أم لا.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-question">
+                    <span>س3: كيف تضمن المنصة عدم تعرضها للاحتيال المالي من خلال تزوير ردود بوابات الدفع؟</span>
+                </div>
+                <div class="qa-answer">
+                    <strong>الإجابة:</strong> نطبق مبدأ انعدام الثقة المطلق (Zero-Trust Financial Architecture):
+                    (1) السيرفر لا يعتمد إطلاقاً على قيم المبالغ المرسلة من المتصفح، بل يقوم بحسابها ذاتياً من قاعدة البيانات.
+                    (2) لا نثق في رابط النجاح (Success URL Redirect) لأنه قابل للتزوير بالمتصفح؛ بل يتم التواصل المباشر بين سيرفر التطبيق وسيرفرات Stripe عبر Webhooks مؤمنة بتوقيع رقمي مشفر (HMAC-SHA256 Secret) لا يمكن تزويره.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-question">
+                    <span>س4: ما هي القيمة المضافة لتوظيف الذكاء الاصطناعي (AI) في تشخيص الأعطال بدلاً من مجرد قائمة تصنيفات؟</span>
+                </div>
+                <div class="qa-answer">
+                    <strong>الإجابة:</strong> 68% من العملاء لا يعرفون التوصيف التقني الدقيق للعطل (مثلاً: لا يدري إن كان تسريب المياه ناتجاً عن كسر ماسورة سباكة أم انسداد خرطوم تصريف تكييف)؛ محرك الـ AI يحلل الوصف والصور ويوجه الطلب للفني ذي التخصص الصحيح من البداية، مما يمنع ذهاب فني غير مناسب وإهدار وقت الجميع، مع تقديم تقدير تكلفة مبدئي يمهد العميل نفسياً للمصروفات.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="doc-footer">
+        وثيقة التوثيق التجاري الرسمية لمنصة صنعتي (San3ty) © 2026 | صُممت وفق معايير هندسة البرمجيات والأنظمة التجارية الموزعة
+    </div>
+</div>
+
+</body>
+</html>

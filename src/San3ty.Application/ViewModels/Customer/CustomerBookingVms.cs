@@ -48,6 +48,9 @@ public class BookingCheckoutViewModel
     public int SecondsRemaining { get; set; }
     public string Governorate { get; set; } = string.Empty;
     public string District { get; set; } = string.Empty;
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+    public BookingStatus Status { get; set; }
 }
 
 public class BookingTrackingViewModel

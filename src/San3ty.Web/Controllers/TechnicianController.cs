@@ -13,6 +13,7 @@ using San3ty.Web.Resources;
 
 namespace San3ty.Web.Controllers;
 
+// كنترولر بوابة الفنيين المعتمدين: استلام الطلبات، إدارة المواعيد، الفواتير، المحفظة، وسحب الأرباح
 [Authorize(Roles = IdentitySeeder.RoleProvider)]
 public class TechnicianController(
     ITechnicianDashboardService dashboardService,
@@ -43,6 +44,17 @@ public class TechnicianController(
             if (user?.TechnicianId.HasValue == true)
             {
                 return user.TechnicianId.Value;
+            }
+            if (user != null && !string.IsNullOrEmpty(user.Email))
+            {
+                var allTechs = await mockService.GetAllMockTechniciansAsync();
+                var matched = allTechs.FirstOrDefault(t => string.Equals(t.Email, user.Email, StringComparison.OrdinalIgnoreCase));
+                if (matched != null)
+                {
+                    user.TechnicianId = matched.Id;
+                    await userManager.UpdateAsync(user);
+                    return matched.Id;
+                }
             }
         }
 
@@ -218,7 +230,7 @@ public class TechnicianController(
         if (success)
             TempData["SuccessMessage"] = localizer["Msg_ServiceStarted"].Value;
         else
-            TempData["ErrorMessage"] = localizer["Msg_ServiceStartFailed"].Value;
+            TempData["ErrorMessage"] = "تعذر بدء التنفيذ الميداني؛ يشترط أن يقوم العميل بسداد عربون الكشف وتأكيد الحجز أولاً.";
 
         return RedirectToAction(nameof(BookingDetails), new { id });
     }
@@ -284,6 +296,13 @@ public class TechnicianController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> IssueInvoice(IssueInvoiceViewModel model)
     {
+        if (model.Items != null)
+        {
+            model.Items = model.Items
+                .Where(i => !string.IsNullOrWhiteSpace(i.Description) || i.Amount > 0)
+                .ToList();
+        }
+
         if (issueInvoiceValidator != null)
         {
             var result = issueInvoiceValidator.Validate(model);

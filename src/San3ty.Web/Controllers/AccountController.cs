@@ -13,6 +13,7 @@ namespace San3ty.Web.Controllers;
 /// using Microsoft Identity Package as specified in the DEPI Course Architecture.
 /// Includes Bonus Security Features: Password Reset, Email Confirmation, Two-Factor Authentication (OTP), and Google External Login.
 /// </summary>
+// كنترولر إدارة الحسابات، تسجيل الدخول، إنشاء الحساب، استرجاع كلمة المرور، والمصادقة بحساب Google
 public class AccountController(
     UserManager<ApplicationUser> userManager,
     SignInManager<ApplicationUser> signInManager,
@@ -229,12 +230,14 @@ public class AccountController(
     // 5. Bonus Feature 1: Password Reset (نسيت كلمة المرور وتعيين كلمة مرور جديدة)
     // =========================================================================
 
+    // صفحة طلب استرجاع كلمة المرور وإرسال الرابط للإيميل
     [HttpGet]
     public IActionResult ForgotPassword()
     {
         return View(new ForgotPasswordViewModel());
     }
 
+    // زرار إرسال رابط إعادة تعيين كلمة المرور عبر الإيميل
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
@@ -261,6 +264,7 @@ public class AccountController(
         return View(model);
     }
 
+    // صفحة إدخال كلمة المرور الجديدة وتأكيدها بعد فتح الرابط
     [HttpGet]
     public IActionResult ResetPassword(string? email, string? token)
     {
@@ -277,6 +281,7 @@ public class AccountController(
         });
     }
 
+    // زرار حفظ وتحديث كلمة المرور الجديدة في قاعدة البيانات
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
@@ -312,6 +317,7 @@ public class AccountController(
     // 6. Bonus Feature 2: Email Confirmation (تأكيد البريد الإلكتروني)
     // =========================================================================
 
+    // صفحة تأكيد وتفعيل البريد الإلكتروني لحساب المستخدم
     [HttpGet]
     public async Task<IActionResult> ConfirmEmail(string? userId, string? token)
     {
@@ -362,6 +368,7 @@ public class AccountController(
     // 7. Bonus Feature 3: Two-Factor Authentication (المصادقة الثنائية OTP)
     // =========================================================================
 
+    // صفحة إدخال رمز الأمان للتحقق الثنائي (OTP)
     [HttpGet]
     public async Task<IActionResult> VerifyTwoFactor(bool rememberMe, string? returnUrl = null)
     {
@@ -385,6 +392,7 @@ public class AccountController(
         return View(model);
     }
 
+    // زرار فحص كود الأمان وتأكيد تسجيل الدخول الثنائي
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> VerifyTwoFactor(VerifyTwoFactorViewModel model)
@@ -425,6 +433,7 @@ public class AccountController(
     // 8. Bonus Feature 4: External Google Login (تسجيل الدخول بحساب Google)
     // =========================================================================
 
+    // زرار وبدء توجيه المستخدم لتسجيل الدخول بحساب Google
     [HttpPost]
     [HttpGet]
     public IActionResult ExternalLogin(string provider = "Google", string? returnUrl = null)
@@ -543,48 +552,122 @@ public class AccountController(
         }
     }
 
+    private async Task<string> GenerateUniquePhoneNumberAsync()
+    {
+        while (true)
+        {
+            var randomDigits = Random.Shared.Next(10000000, 99999999).ToString();
+            var phone = $"010{randomDigits}";
+            var existsInUsers = await context.Users.AnyAsync(u => u.PhoneNumber == phone);
+            var existsInIdentity = await userManager.Users.AnyAsync(u => u.PhoneNumber == phone);
+            if (!existsInUsers && !existsInIdentity)
+            {
+                return phone;
+            }
+        }
+    }
+
     private async Task<IActionResult> SignInOrRegisterGoogleUserAsync(string email, string name, string? returnUrl)
     {
         var user = await userManager.FindByEmailAsync(email);
         if (user == null)
         {
+            var existingCustomer = await context.Customers.FirstOrDefaultAsync(c => c.Email == email);
+            var existingTech = await context.Technicians.FirstOrDefaultAsync(t => t.Email == email);
+            var existingAdmin = await context.Admins.FirstOrDefaultAsync(a => a.Email == email);
+
+            string userPhone;
+            string userRole = IdentitySeeder.RoleClient;
+
+            if (existingTech != null)
+            {
+                userRole = IdentitySeeder.RoleProvider;
+                userPhone = existingTech.PhoneNumber;
+            }
+            else if (existingAdmin != null)
+            {
+                userRole = IdentitySeeder.RoleAdmin;
+                userPhone = existingAdmin.PhoneNumber;
+            }
+            else if (existingCustomer != null)
+            {
+                userRole = IdentitySeeder.RoleClient;
+                userPhone = existingCustomer.PhoneNumber;
+            }
+            else
+            {
+                userPhone = await GenerateUniquePhoneNumberAsync();
+            }
+
             user = new ApplicationUser
             {
                 UserName = email,
                 Email = email,
                 FullName = name,
-                PhoneNumber = "01099887766",
+                PhoneNumber = userPhone,
                 Address = "القاهرة - حساب Google الموثق",
-                UserType = IdentitySeeder.RoleClient,
-                EmailConfirmed = true
+                UserType = userRole,
+                EmailConfirmed = true,
+                TechnicianId = existingTech?.Id,
+                CustomerId = existingCustomer?.Id
             };
 
             var createResult = await userManager.CreateAsync(user, "Google@123456");
             if (createResult.Succeeded)
             {
-                if (!await roleManager.RoleExistsAsync(IdentitySeeder.RoleClient))
+                if (!await roleManager.RoleExistsAsync(userRole))
                 {
-                    await roleManager.CreateAsync(new IdentityRole(IdentitySeeder.RoleClient));
+                    await roleManager.CreateAsync(new IdentityRole(userRole));
                 }
-                await userManager.AddToRoleAsync(user, IdentitySeeder.RoleClient);
+                await userManager.AddToRoleAsync(user, userRole);
 
-                var customer = new Customer
+                if (userRole == IdentitySeeder.RoleClient && existingCustomer == null)
                 {
-                    FullName = name,
-                    Email = email,
-                    PhoneNumber = "01099887766",
-                    Governorate = "القاهرة",
-                    District = "المعادي",
-                    AddressDetails = "حساب مسجل عبر Google",
-                    AccountStatus = AccountStatus.Active,
-                    IsEmailVerified = true,
-                    CreatedAt = DateTime.UtcNow
-                };
-                context.Customers.Add(customer);
-                await context.SaveChangesAsync();
+                    var customer = new Customer
+                    {
+                        FullName = name,
+                        Email = email,
+                        PhoneNumber = userPhone,
+                        Governorate = "القاهرة",
+                        District = "المعادي",
+                        AddressDetails = "حساب مسجل عبر Google",
+                        AccountStatus = AccountStatus.Active,
+                        IsEmailVerified = true,
+                        CreatedAt = DateTime.UtcNow
+                    };
+                    context.Customers.Add(customer);
+                    await context.SaveChangesAsync();
 
-                user.CustomerId = customer.Id;
-                await userManager.UpdateAsync(user);
+                    user.CustomerId = customer.Id;
+                    await userManager.UpdateAsync(user);
+                }
+            }
+            else
+            {
+                TempData["ErrorMessage"] = $"تعذر إكمال التسجيل بحساب Google: {string.Join(", ", createResult.Errors.Select(e => e.Description))}";
+                return RedirectToAction(nameof(Login));
+            }
+        }
+        else
+        {
+            // If user already exists in Identity, ensure profile links are populated
+            if (user.UserType == IdentitySeeder.RoleProvider && !user.TechnicianId.HasValue)
+            {
+                var tech = await context.Technicians.FirstOrDefaultAsync(t => t.Email == user.Email);
+                if (tech != null)
+                {
+                    user.TechnicianId = tech.Id;
+                    await userManager.UpdateAsync(user);
+                }
+            }
+            else if (user.UserType == IdentitySeeder.RoleClient && !user.CustomerId.HasValue)
+            {
+                var cust = await context.Customers.FirstOrDefaultAsync(c => c.Email == user.Email);
+                if (cust != null)
+                {
+                    user.CustomerId = cust.Id;
+                    await userManager.UpdateAsync(user);
+                }
             }
         }
 

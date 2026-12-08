@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using San3ty.Application.Common;
 using San3ty.Application.Interfaces.Customer;
 using San3ty.Application.Interfaces.Payments;
 using San3ty.Application.Interfaces.Repositories;
@@ -344,19 +345,48 @@ public class CustomerService :
             LockExpiresAt = lockExpiresAt,
             SecondsRemaining = secondsRemaining,
             Governorate = booking.Governorate,
-            District = booking.District
+            District = booking.District,
+            Latitude = booking.Latitude,
+            Longitude = booking.Longitude,
+            Status = booking.Status
         };
     }
 
-    public async Task<bool> ConfirmBookingDepositPaymentAsync(int bookingId, string paymentMethod, int customerId)
+    public async Task<(bool Success, string? ErrorMessage)> ConfirmBookingDepositPaymentAsync(
+        int bookingId, 
+        string paymentMethod, 
+        int customerId, 
+        PaymentLocationDto? location = null)
     {
         var booking = await context.Bookings
             .Include(b => b.Technician)
             .FirstOrDefaultAsync(b => b.Id == bookingId && b.CustomerId == customerId);
 
-        if (booking == null) return false;
+        if (booking == null) return (false, "بيانات الحجز غير موجودة أو غير مصرح لك بهذا الإجراء.");
 
-        booking.Status = BookingStatus.Pending;
+        if (booking.Status == BookingStatus.Confirmed || booking.Status == BookingStatus.InProgress || booking.Status == BookingStatus.Completed)
+        {
+            return (false, "تم سداد عربون الكشف وتأكيد هذا الحجز بالفعل مسبقاً.");
+        }
+
+        if (booking.Status == BookingStatus.Rejected)
+        {
+            return (false, "لا يمكن سداد العربون لأن الفني اعتذر عن هذا الحجز.");
+        }
+
+        if (booking.Status == BookingStatus.Cancelled)
+        {
+            return (false, "هذا الحجز ملغي.");
+        }
+
+        // Geolocation Verification
+        var locResult = GeolocationHelper.ValidatePaymentLocation(location, booking.Latitude, booking.Longitude);
+        if (!locResult.IsValid)
+        {
+            return (false, locResult.ErrorMessage);
+        }
+
+        booking.Status = BookingStatus.Confirmed;
         booking.ConfirmedDateTime = booking.PreferredDate;
 
         string gatewayRef;
@@ -392,7 +422,13 @@ public class CustomerService :
             Amount = booking.DepositAmount,
             Status = PaymentStatus.Succeeded,
             PaidAt = DateTime.UtcNow,
-            GatewayReference = gatewayRef
+            GatewayReference = gatewayRef,
+            ClientLatitude = location?.Latitude,
+            ClientLongitude = location?.Longitude,
+            LocationAccuracy = location?.Accuracy,
+            LocationTimestamp = locResult.LocationTimestamp,
+            IsLocationVerified = locResult.IsValid,
+            DistanceFromServiceKm = locResult.DistanceKm
         };
 
         context.Payments.Add(payment);
@@ -402,12 +438,222 @@ public class CustomerService :
             TransactionType = TransactionType.DepositPayment,
             Amount = booking.DepositAmount,
             BookingId = booking.Id,
-            Description = $"سداد رسم معاينة الحجز {booking.OrderNumber} عبر {(gatewayRef.StartsWith("STRIPE") ? "Stripe Credit Card" : paymentMethod)}",
+            PaymentId = payment.Id,
+            Description = $"سداد رسم معاينة الحجز {booking.OrderNumber} عبر {(gatewayRef.StartsWith("STRIPE") ? "Stripe Credit Card" : paymentMethod)} - تم التحقق من الموقع {(locResult.DistanceKm.HasValue ? locResult.DistanceKm.Value.ToString("N1") + " كم" : "صحيح")}",
             CreatedAt = DateTime.UtcNow
         });
 
         await context.SaveChangesAsync();
-        return true;
+        return (true, null);
+    }
+
+    public async Task<(bool Success, string? ErrorMessage, string? CheckoutUrl, string? SessionId)> CreateDepositCheckoutSessionAsync(
+        int bookingId,
+        int customerId,
+        PaymentLocationDto? location,
+        string successUrl,
+        string cancelUrl)
+    {
+        var booking = await context.Bookings
+            .Include(b => b.Technician)
+            .Include(b => b.Payments)
+            .FirstOrDefaultAsync(b => b.Id == bookingId && b.CustomerId == customerId);
+
+        if (booking == null)
+        {
+            return (false, "بيانات الحجز غير موجودة أو غير مصرح لك بهذا الإجراء.", null, null);
+        }
+
+        if (booking.Status == BookingStatus.Pending)
+        {
+            return (false, "طلب الحجز ما زال قيد مراجعة الفني؛ لا يمكن إنشاء جلسة سداد قبل قبول الفني للطلب أولاً.", null, null);
+        }
+
+        if (booking.Status == BookingStatus.Confirmed || booking.Status == BookingStatus.InProgress || booking.Status == BookingStatus.Completed)
+        {
+            return (false, "تم سداد عربون الكشف وتأكيد هذا الحجز بالفعل مسبقاً.", null, null);
+        }
+
+        if (booking.Status == BookingStatus.Rejected)
+        {
+            return (false, "لا يمكن سداد العربون لأن الفني اعتذر عن هذا الحجز.", null, null);
+        }
+
+        if (booking.Status == BookingStatus.Cancelled)
+        {
+            return (false, "لا يمكن سداد العربون لحجز تم إلغاؤه.", null, null);
+        }
+
+        // 1. Geolocation Verification (Backend Validation)
+        var locResult = GeolocationHelper.ValidatePaymentLocation(location, booking.Latitude, booking.Longitude);
+        if (!locResult.IsValid)
+        {
+            return (false, locResult.ErrorMessage, null, null);
+        }
+
+        // 2. Prevent Duplicate Sessions within 2 minutes (Idempotency Guard)
+        var existingRecentPayment = booking.Payments
+            .FirstOrDefault(p => p.PaymentType == PaymentType.Deposit &&
+                                 p.Status == PaymentStatus.Pending &&
+                                 p.CreatedAt >= DateTime.UtcNow.AddMinutes(-2) &&
+                                 !string.IsNullOrEmpty(p.GatewayReference));
+
+        if (existingRecentPayment != null && stripePaymentService != null)
+        {
+            var existingSession = await stripePaymentService.GetCheckoutSessionAsync(existingRecentPayment.GatewayReference!);
+            if (existingSession.Success && existingSession.Status == "open")
+            {
+                return (true, null, existingSession.CheckoutUrl, existingSession.SessionId);
+            }
+        }
+
+        // 3. Server-calculated Amount (NEVER from client)
+        var depositAmount = booking.DepositAmount;
+
+        // 4. Create Stripe Checkout Session
+        if (stripePaymentService == null)
+        {
+            return (false, "بوابة الدفع الإلكتروني Stripe غير مفعلة حالياً.", null, null);
+        }
+
+        var sessionRequest = new StripeCheckoutSessionRequest
+        {
+            BookingId = booking.Id,
+            CustomerId = customerId,
+            OrderNumber = booking.OrderNumber,
+            AmountInEgp = depositAmount,
+            Description = $"سداد عربون حجز صيانة #{booking.OrderNumber} - منصة صنعتي",
+            PaymentType = "Deposit",
+            SuccessUrl = successUrl,
+            CancelUrl = cancelUrl,
+            Metadata = new Dictionary<string, string>
+            {
+                { "BookingId", booking.Id.ToString() },
+                { "CustomerId", customerId.ToString() },
+                { "OrderNumber", booking.OrderNumber },
+                { "PaymentType", "Deposit" },
+                { "Latitude", (location?.Latitude ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture) },
+                { "Longitude", (location?.Longitude ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture) }
+            }
+        };
+
+        var sessionResult = await stripePaymentService.CreateCheckoutSessionAsync(sessionRequest);
+        if (!sessionResult.Success || string.IsNullOrEmpty(sessionResult.SessionId))
+        {
+            return (false, sessionResult.ErrorMessage ?? "تعذر إنشاء جلسة الدفع الآمنة عبر Stripe.", null, null);
+        }
+
+        // 5. Store pending payment audit record linked to the session and verified location
+        var payment = new Payment
+        {
+            BookingId = booking.Id,
+            PaymentType = PaymentType.Deposit,
+            Amount = depositAmount,
+            Status = PaymentStatus.Pending,
+            CreatedAt = DateTime.UtcNow,
+            GatewayReference = sessionResult.SessionId,
+            ClientLatitude = location?.Latitude,
+            ClientLongitude = location?.Longitude,
+            LocationAccuracy = location?.Accuracy,
+            LocationTimestamp = locResult.LocationTimestamp,
+            IsLocationVerified = locResult.IsValid,
+            DistanceFromServiceKm = locResult.DistanceKm
+        };
+
+        context.Payments.Add(payment);
+        await context.SaveChangesAsync();
+
+        return (true, null, sessionResult.CheckoutUrl, sessionResult.SessionId);
+    }
+
+    public async Task<(bool Success, string? ErrorMessage)> ProcessStripeCheckoutCompletedAsync(string sessionId)
+    {
+        if (string.IsNullOrWhiteSpace(sessionId))
+        {
+            return (false, "معرف جلسة الدفع غير موجود.");
+        }
+
+        if (stripePaymentService == null)
+        {
+            return (false, "خدمة مدفوعات Stripe غير متوفرة.");
+        }
+
+        var session = await stripePaymentService.GetCheckoutSessionAsync(sessionId);
+        if (!session.Success)
+        {
+            return (false, session.ErrorMessage ?? "جلسة الدفع غير موجودة على سيرفرات Stripe.");
+        }
+
+        // Must be paid
+        if (!string.Equals(session.PaymentStatus, "paid", StringComparison.OrdinalIgnoreCase))
+        {
+            return (false, $"حالة جلسة الدفع في Stripe غير مكتملة بعد ({session.PaymentStatus}).");
+        }
+
+        int bookingId = 0;
+        if (!string.IsNullOrEmpty(session.ClientReferenceId) && int.TryParse(session.ClientReferenceId, out var bId))
+        {
+            bookingId = bId;
+        }
+        else if (session.Metadata.TryGetValue("BookingId", out var metaBId) && int.TryParse(metaBId, out var parsedMetaId))
+        {
+            bookingId = parsedMetaId;
+        }
+
+        var payment = await context.Payments
+            .Include(p => p.Booking)
+            .FirstOrDefaultAsync(p => p.GatewayReference == sessionId || (bookingId > 0 && p.BookingId == bookingId && p.PaymentType == PaymentType.Deposit));
+
+        if (payment == null && bookingId > 0)
+        {
+            var booking = await context.Bookings.FindAsync(bookingId);
+            if (booking != null)
+            {
+                payment = new Payment
+                {
+                    BookingId = booking.Id,
+                    PaymentType = PaymentType.Deposit,
+                    Amount = session.Amount > 0 ? session.Amount : booking.DepositAmount,
+                    Status = PaymentStatus.Pending,
+                    GatewayReference = sessionId,
+                    CreatedAt = DateTime.UtcNow
+                };
+                context.Payments.Add(payment);
+            }
+        }
+
+        if (payment == null)
+        {
+            return (false, "تعذر ربط جلسة الدفع بأي حجز مسجل بالنظام.");
+        }
+
+        // Idempotency check: if already confirmed and paid, do not re-process
+        if (payment.Status == PaymentStatus.Succeeded && payment.Booking?.Status == BookingStatus.Confirmed)
+        {
+            return (true, "تم تسجيل وتأكيد سداد الحجز مسبقاً.");
+        }
+
+        payment.Status = PaymentStatus.Succeeded;
+        payment.PaidAt = DateTime.UtcNow;
+
+        if (payment.Booking != null)
+        {
+            payment.Booking.Status = BookingStatus.Confirmed;
+            payment.Booking.ConfirmedDateTime = payment.Booking.PreferredDate;
+        }
+
+        context.FinancialTransactions.Add(new FinancialTransaction
+        {
+            TransactionType = TransactionType.DepositPayment,
+            Amount = payment.Amount,
+            BookingId = payment.BookingId,
+            PaymentId = payment.Id,
+            Description = $"سداد رسمي لعربون الحجز #{payment.Booking?.OrderNumber} عبر Stripe Checkout Session ({sessionId})",
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await context.SaveChangesAsync();
+        return (true, null);
     }
 
     public async Task<BookingTrackingViewModel?> GetBookingTrackingDetailsAsync(int bookingId, int customerId)
@@ -566,10 +812,20 @@ public class CustomerService :
 
         if (invoice == null) return null;
 
-        return mapper.Map<CustomerInvoiceViewModel>(invoice);
+        var vm = mapper.Map<CustomerInvoiceViewModel>(invoice);
+        if (vm != null && invoice.Booking != null)
+        {
+            vm.Latitude = invoice.Booking.Latitude;
+            vm.Longitude = invoice.Booking.Longitude;
+        }
+        return vm;
     }
 
-    public async Task<bool> PayInvoiceRemainingBalanceAsync(int bookingId, string paymentMethod, int customerId)
+    public async Task<(bool Success, string? ErrorMessage)> PayInvoiceRemainingBalanceAsync(
+        int bookingId, 
+        string paymentMethod, 
+        int customerId, 
+        PaymentLocationDto? location = null)
     {
         var invoice = await context.Invoices
             .Include(i => i.Booking)
@@ -579,7 +835,15 @@ public class CustomerService :
                 .ThenInclude(b => b!.ExtraCostRequests)
             .FirstOrDefaultAsync(i => i.BookingId == bookingId && i.Booking!.CustomerId == customerId);
 
-        if (invoice == null || invoice.PaymentStatus == InvoicePaymentStatus.Paid) return false;
+        if (invoice == null || invoice.PaymentStatus == InvoicePaymentStatus.Paid) 
+            return (false, "الفاتورة غير متوفرة أو تم سدادها بالفعل مسبقاً.");
+
+        // Geolocation Verification
+        var locResult = GeolocationHelper.ValidatePaymentLocation(location, invoice.Booking?.Latitude, invoice.Booking?.Longitude);
+        if (!locResult.IsValid)
+        {
+            return (false, locResult.ErrorMessage);
+        }
 
         var deposit = invoice.Booking?.DepositAmount ?? 0m;
         var extraPaid = invoice.Booking?.ExtraCostRequests.Where(e => e.Status == ExtraCostStatus.Paid).Sum(e => e.Amount) ?? 0m;
@@ -648,7 +912,7 @@ public class CustomerService :
             gatewayRef = $"{paymentMethod}-BAL-{Random.Shared.Next(100000, 999999)}";
         }
 
-        context.Payments.Add(new Payment
+        var payment = new Payment
         {
             BookingId = bookingId,
             InvoiceId = invoice.Id,
@@ -656,11 +920,29 @@ public class CustomerService :
             Amount = remaining,
             Status = PaymentStatus.Succeeded,
             PaidAt = DateTime.UtcNow,
-            GatewayReference = gatewayRef
+            GatewayReference = gatewayRef,
+            ClientLatitude = location?.Latitude,
+            ClientLongitude = location?.Longitude,
+            LocationAccuracy = location?.Accuracy,
+            LocationTimestamp = locResult.LocationTimestamp,
+            IsLocationVerified = locResult.IsValid,
+            DistanceFromServiceKm = locResult.DistanceKm
+        };
+
+        context.Payments.Add(payment);
+
+        context.FinancialTransactions.Add(new FinancialTransaction
+        {
+            TransactionType = TransactionType.BalancePayment,
+            Amount = remaining,
+            BookingId = bookingId,
+            PaymentId = payment.Id,
+            Description = $"سداد متبقي فاتورة الحجز {invoice.Booking?.OrderNumber} عبر {(gatewayRef.StartsWith("STRIPE") ? "Stripe Credit Card" : paymentMethod)} - تم التحقق من الموقع {(locResult.DistanceKm.HasValue ? locResult.DistanceKm.Value.ToString("N1") + " كم" : "صحيح")}",
+            CreatedAt = DateTime.UtcNow
         });
 
         await context.SaveChangesAsync();
-        return true;
+        return (true, null);
     }
 
     public async Task<ReviewExtraCostViewModel?> GetExtraCostDetailsAsync(int bookingId, int customerId)

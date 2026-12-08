@@ -56,16 +56,12 @@ public static class TestWorkflowRunner
         var bookingId = await customerBookingService.CreateBookingRequestAsync(bookingInput, customer.Id);
         Console.WriteLine($"    Booking created and persisted in DB! BookingId={bookingId}");
 
-        var depositPaid = await customerBookingService.ConfirmBookingDepositPaymentAsync(bookingId, "CreditCard", customer.Id);
-        Console.WriteLine($"    Deposit confirmed (150 EGP): {depositPaid}");
-
         var dbBooking = await context.Bookings
             .Include(b => b.Customer)
             .Include(b => b.Technician)
-            .Include(b => b.Payments)
             .FirstOrDefaultAsync(b => b.Id == bookingId) ?? throw new Exception("Booking not found in DB!");
 
-        Console.WriteLine($"    DB Verification: Order #{dbBooking.OrderNumber}, Status={dbBooking.Status}, Payments Count={dbBooking.Payments.Count}");
+        Console.WriteLine($"    DB Verification: Order #{dbBooking.OrderNumber}, Status={dbBooking.Status} (Pending - waiting for tech acceptance)");
 
         // ---------------------------------------------------------------------
         // Step 3: Technician Workflow - Incoming Queue
@@ -109,6 +105,25 @@ public static class TestWorkflowRunner
         var adminDash2 = await adminDashboardService.GetDashboardDataAsync();
         var adminBooking2 = adminDash2.RecentBookings.First(b => b.Id == bookingId);
         Console.WriteLine($"    Admin sees updated status: {adminBooking2.Status}");
+
+        // ---------------------------------------------------------------------
+        // Step 5.5: Customer Confirms Deposit Payment with Geolocation
+        // ---------------------------------------------------------------------
+        Console.WriteLine("\n[5.5] Customer Pays Deposit with Verified Geolocation...");
+        var testLocation = new San3ty.Application.Common.PaymentLocationDto
+        {
+            Latitude = 30.0444,
+            Longitude = 31.2357,
+            Accuracy = 15.0,
+            Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+        };
+        var (depositPaid, depositError) = await customerBookingService.ConfirmBookingDepositPaymentAsync(bookingId, "CreditCard", customer.Id, testLocation);
+        Console.WriteLine($"    Deposit confirmed (150 EGP): {depositPaid} (Error: {depositError})");
+        if (!depositPaid) throw new Exception($"FAIL: Deposit payment failed: {depositError}");
+
+        var confirmedBooking = await context.Bookings.FindAsync(bookingId);
+        Console.WriteLine($"    Booking Status after deposit: {confirmedBooking?.Status} (Confirmed)");
+        if (confirmedBooking?.Status != BookingStatus.Confirmed) throw new Exception("FAIL: Booking status should be Confirmed after deposit!");
 
         // ---------------------------------------------------------------------
         // Step 6: Technician Starts Service (Field Execution)
@@ -161,8 +176,8 @@ public static class TestWorkflowRunner
         var custInvoice = await customerInvoiceService.GetInvoiceDetailsAsync(bookingId, customer.Id);
         Console.WriteLine($"    Customer sees Invoice: Total={custInvoice?.TotalAmount} EGP, DepositPaid={custInvoice?.DepositPaid} EGP, RemainingBalance={custInvoice?.RemainingBalance} EGP");
 
-        var payInvoiceSuccess = await customerInvoiceService.PayInvoiceRemainingBalanceAsync(bookingId, "CreditCard", customer.Id);
-        Console.WriteLine($"    Customer paid remaining balance: {payInvoiceSuccess}");
+        var (payInvoiceSuccess, payInvoiceError) = await customerInvoiceService.PayInvoiceRemainingBalanceAsync(bookingId, "CreditCard", customer.Id, testLocation);
+        Console.WriteLine($"    Customer paid remaining balance: {payInvoiceSuccess} (Error: {payInvoiceError})");
 
         var completedBooking = await context.Bookings.FindAsync(bookingId);
         Console.WriteLine($"    DB Final Booking Status: {completedBooking?.Status} (Completed: {completedBooking?.CompletedAt})");

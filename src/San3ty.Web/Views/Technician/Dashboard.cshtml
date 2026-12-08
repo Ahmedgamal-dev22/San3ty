@@ -11,123 +11,103 @@
     };
 }
 
-<!-- Welcome & Overview Banner -->
-<div class="bg-gradient-to-r from-orange-600 via-amber-600 to-orange-700 text-white rounded-3xl p-6 sm:p-8 mb-8 shadow-lg border border-orange-500/40 relative overflow-hidden">
-    <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div class="flex items-center gap-4">
-            <img src="@Model.ProfilePhotoUrl" alt="@Model.FullName" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-white shadow-md ring-2 ring-white/20" />
-            <div>
-                <div class="flex items-center gap-2">
-                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight">@string.Format(Loc["WelcomeTechnician"].Value, Model.FullName)</h1>
-                    <span class="bg-white/25 backdrop-blur-xs text-white text-xs px-3 py-1 rounded-full font-bold border border-white/30">@Loc["ActiveCertifiedTech"]</span>
+<!-- Welcome & Glassmorphic KPI Hero Banner (Inspired by Modern SaaS Dashboards in San3ty Colors) -->
+<div class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-orange-950 text-white rounded-3xl p-6 sm:p-8 mb-8 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.5)] border border-slate-800">
+    <!-- Grid & Warm Glow -->
+    <div class="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_85%)]"></div>
+    <div class="absolute -top-20 -end-20 w-72 h-72 rounded-full bg-orange-500/20 blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 space-y-6">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+                <img src="@Model.ProfilePhotoUrl" alt="@Model.FullName" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-orange-400/70 shadow-lg ring-4 ring-white/10 shrink-0" />
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="bg-orange-500/20 text-orange-300 border border-orange-400/30 text-[11px] px-2.5 py-0.5 rounded-full font-extrabold">@Loc["ActiveCertifiedTech"]</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight mt-1">@string.Format(Loc["WelcomeTechnician"].Value, Model.FullName)</h1>
+                    <p class="text-slate-300 text-xs sm:text-sm mt-1 font-medium">
+                        @Loc["Specialization"]: <span class="font-bold text-white">@Model.ServiceName</span>
+                        <span class="mx-1.5 text-slate-500">•</span>
+                        @Loc["InspectionFee"]: <span class="font-black text-orange-300">@Model.InspectionFee.ToString("N0") @Loc["EgyptianPound"]</span>
+                    </p>
                 </div>
-                <p class="text-orange-50 text-sm mt-1 font-medium">@Loc["Specialization"]: <span class="font-bold text-white">@Model.ServiceName</span> | @Loc["InspectionFee"]: <span class="font-black text-white">@Model.InspectionFee.ToString("N0") @Loc["EgyptianPound"]</span></p>
+            </div>
+
+            <div class="flex items-center gap-3 w-full md:w-auto">
+                <a asp-action="IncomingBookings" class="flex-1 md:flex-none text-center bg-white text-slate-900 font-black px-5 py-3 rounded-xl shadow-lg hover:bg-orange-50 transition-all text-xs sm:text-sm flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-lg text-orange-600 font-bold">notifications_active</span>
+                    <span>@Loc["IncomingBookings"] (@Model.IncomingBookings.Count)</span>
+                </a>
+                <a asp-action="Calendar" class="flex-1 md:flex-none text-center bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3 rounded-xl border border-white/20 backdrop-blur-sm transition-all text-xs sm:text-sm flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-lg">calendar_month</span>
+                    <span>@Loc["ManageSchedule"]</span>
+                </a>
             </div>
         </div>
 
-        <div class="flex items-center gap-3 w-full md:w-auto">
-            <a asp-action="IncomingBookings" class="flex-1 md:flex-none text-center bg-white text-orange-700 font-black px-5 py-3 rounded-xl shadow-md hover:bg-orange-50 transition-all text-sm flex items-center justify-center gap-2">
-                <span class="material-symbols-outlined text-lg font-bold">notifications_active</span>
-                <span>@Loc["IncomingBookings"] (@Model.IncomingBookings.Count)</span>
+        <!-- 4 Glassmorphic Quick KPI Cards Inside Hero -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 pt-2">
+            <a asp-action="IncomingBookings" class="group bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 rounded-2xl p-4 transition-all flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-2xl font-black text-white font-mono">@Model.IncomingBookings.Count</div>
+                    <div class="text-xs font-bold text-slate-300 mt-0.5">@Loc["IncomingOrdersCount"]</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-orange-500/25 border border-orange-400/30 text-orange-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <span class="material-symbols-outlined text-xl">inbox</span>
+                </div>
             </a>
-            <a asp-action="Calendar" class="flex-1 md:flex-none text-center bg-black/25 hover:bg-black/35 text-white font-bold px-5 py-3 rounded-xl border border-white/40 shadow-sm backdrop-blur-sm transition-all text-sm flex items-center justify-center gap-2">
-                <span class="material-symbols-outlined text-lg">calendar_month</span>
-                <span>@Loc["ManageSchedule"]</span>
+
+            <a asp-action="BookingHistory" asp-route-status="@BookingStatus.InProgress" class="group bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 rounded-2xl p-4 transition-all flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-2xl font-black text-white font-mono">@Model.ActiveBookings.Count</div>
+                    <div class="text-xs font-bold text-slate-300 mt-0.5">@Loc["ActiveOrdersCount"]</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-blue-500/25 border border-blue-400/30 text-blue-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <span class="material-symbols-outlined text-xl">handyman</span>
+                </div>
+            </a>
+
+            <a asp-action="Wallet" class="group bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 rounded-2xl p-4 transition-all flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-2xl font-black text-white font-mono">@Model.WalletBalance.ToString("N0") <span class="text-xs font-bold text-emerald-300">@Loc["EgyptianPound"]</span></div>
+                    <div class="text-xs font-bold text-slate-300 mt-0.5">@Loc["AvailableBalance"]</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <span class="material-symbols-outlined text-xl">account_balance_wallet</span>
+                </div>
+            </a>
+
+            <a asp-action="Reviews" class="group bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 rounded-2xl p-4 transition-all flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-2xl font-black text-white font-mono">@Model.AverageRating.ToString("F1") <span class="text-xs font-bold text-amber-300">★</span></div>
+                    <div class="text-xs font-bold text-slate-300 mt-0.5">@Loc["TotalRating"]</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-amber-500/25 border border-amber-400/30 text-amber-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <span class="material-symbols-outlined text-xl material-symbols-fill">star</span>
+                </div>
             </a>
         </div>
-    </div>
-</div>
-
-<!-- Stats Grid -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-    <!-- Stat 1: Incoming -->
-    <div class="bg-white p-6 rounded-2xl border-2 border-slate-200 hover:border-orange-400 shadow-sm hover:shadow-md transition-all">
-        <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-600">@Loc["IncomingOrdersCount"]</span>
-            <div class="w-12 h-12 rounded-xl bg-orange-100 text-orange-600 border border-orange-200 flex items-center justify-center shadow-xs">
-                <span class="material-symbols-outlined text-2xl">inbox</span>
-            </div>
-        </div>
-        <div class="mt-4 flex items-baseline gap-2">
-            <span class="text-3xl font-black text-slate-900 font-mono">@Model.IncomingBookings.Count</span>
-            <span class="text-xs text-orange-700 font-bold bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md">@Loc["PendingResponse"]</span>
-        </div>
-        <a asp-action="IncomingBookings" class="mt-4 inline-flex items-center gap-1 text-xs text-orange-600 font-bold hover:text-orange-700 hover:underline">
-            <span>@Loc["ViewAll"]</span>
-            <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">arrow_left</span>
-        </a>
-    </div>
-
-    <!-- Stat 2: Active Orders -->
-    <div class="bg-white p-6 rounded-2xl border-2 border-slate-200 hover:border-blue-400 shadow-sm hover:shadow-md transition-all">
-        <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-600">@Loc["ActiveOrdersCount"]</span>
-            <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 border border-blue-200 flex items-center justify-center shadow-xs">
-                <span class="material-symbols-outlined text-2xl">handyman</span>
-            </div>
-        </div>
-        <div class="mt-4 flex items-baseline gap-2">
-            <span class="text-3xl font-black text-slate-900 font-mono">@Model.ActiveBookings.Count</span>
-            <span class="text-xs text-blue-700 font-bold bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">@Loc["ActiveOrdersNote"]</span>
-        </div>
-        <a asp-action="BookingHistory" asp-route-status="@BookingStatus.InProgress" class="mt-4 inline-flex items-center gap-1 text-xs text-blue-700 font-bold hover:text-blue-800 hover:underline">
-            <span>@Loc["ViewAll"]</span>
-            <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">arrow_left</span>
-        </a>
-    </div>
-
-    <!-- Stat 3: Wallet Balance -->
-    <div class="bg-white p-6 rounded-2xl border-2 border-slate-200 hover:border-emerald-400 shadow-sm hover:shadow-md transition-all">
-        <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-600">@Loc["AvailableBalance"]</span>
-            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center shadow-xs">
-                <span class="material-symbols-outlined text-2xl">account_balance_wallet</span>
-            </div>
-        </div>
-        <div class="mt-4 flex items-baseline gap-1.5">
-            <span class="text-3xl font-black text-slate-900 font-mono">@Model.WalletBalance.ToString("N0")</span>
-            <span class="text-xs font-bold text-slate-700">@Loc["EgyptianPound"]</span>
-        </div>
-        <a asp-action="Wallet" class="mt-4 inline-flex items-center gap-1 text-xs text-emerald-700 font-bold hover:text-emerald-800 hover:underline">
-            <span>@Loc["WithdrawEarnings"]</span>
-            <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">arrow_left</span>
-        </a>
-    </div>
-
-    <!-- Stat 4: Rating -->
-    <div class="bg-white p-6 rounded-2xl border-2 border-slate-200 hover:border-amber-400 shadow-sm hover:shadow-md transition-all">
-        <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-600">@Loc["TotalRating"]</span>
-            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center shadow-xs">
-                <span class="material-symbols-outlined text-2xl material-symbols-fill text-amber-500">star</span>
-            </div>
-        </div>
-        <div class="mt-4 flex items-baseline gap-2">
-            <span class="text-3xl font-black text-slate-900 font-mono">@Model.AverageRating.ToString("F1")</span>
-            <span class="text-xs text-amber-800 font-bold bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">@Loc["RatingNote"]</span>
-        </div>
-        <a asp-action="Reviews" class="mt-4 inline-flex items-center gap-1 text-xs text-amber-800 font-bold hover:text-amber-900 hover:underline">
-            <span>@Loc["Reviews"]</span>
-            <span class="material-symbols-outlined text-sm rtl:rotate-0 ltr:rotate-180">arrow_left</span>
-        </a>
     </div>
 </div>
 
 <!-- Main Section: Incoming Requests & Active Tasks -->
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-7">
 
     <!-- Incoming Requests -->
     <div class="lg:col-span-2 space-y-6">
-        <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm">
-            <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-200">
-                <div>
-                    <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
-                        <span class="material-symbols-outlined text-orange-600">inbox</span>
-                        <span>@Loc["IncomingRequestsSection"]</span>
-                    </h2>
-                    <p class="text-xs text-slate-500 mt-0.5 font-medium">@Loc["IncomingBookingsDesc"]</p>
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-[0_10px_35px_-20px_rgba(15,23,42,0.18)]">
+            <div class="flex items-center justify-between mb-5 pb-4 border-b border-slate-100">
+                <div class="flex items-start gap-2.5">
+                    <span class="w-1 h-7 rounded-full bg-orange-600 mt-0.5 shrink-0"></span>
+                    <div>
+                        <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
+                            <span>@Loc["IncomingRequestsSection"]</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5 font-medium">@Loc["IncomingBookingsDesc"]</p>
+                    </div>
                 </div>
-                <a asp-action="IncomingBookings" class="text-xs font-bold text-orange-600 hover:text-orange-700 hover:underline">@Loc["ViewAll"] (@Model.IncomingBookings.Count)</a>
+                <a asp-action="IncomingBookings" class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-xs font-black text-orange-700 transition-colors">@Loc["ViewAll"] (@Model.IncomingBookings.Count)</a>
             </div>
 
             @if (!Model.IncomingBookings.Any())
@@ -142,11 +122,11 @@
                 <div class="space-y-4">
                     @foreach (var item in Model.IncomingBookings)
                     {
-                        <div class="p-4 rounded-xl border-2 border-slate-200 bg-slate-50/70 hover:bg-slate-100/90 transition-colors">
+                        <div class="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-orange-300 hover:shadow-sm transition-all">
                             <div class="flex items-start justify-between gap-4">
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-black bg-orange-100 text-orange-900 border border-orange-300">@item.OrderNumber</span>
+                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-black bg-orange-100 text-orange-900 border border-orange-200">@item.OrderNumber</span>
                                         <h3 class="font-black text-slate-900 text-sm">@item.CustomerName</h3>
                                     </div>
                                     <p class="text-xs text-slate-700 mt-2 line-clamp-2">
@@ -161,7 +141,7 @@
                                             <span class="material-symbols-outlined text-sm text-slate-500">schedule</span>
                                             @(item.PreferredDate?.ToString("yyyy-MM-dd") ?? "-") (@GetSlotName(item.PreferredTimeSlot))
                                         </span>
-                                        <span class="flex items-center gap-1 font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-md">
+                                        <span class="flex items-center gap-1 font-bold text-emerald-800 bg-emerald-100 border border-emerald-200 px-2.5 py-0.5 rounded-md">
                                             <span class="material-symbols-outlined text-xs">payments</span>
                                             @string.Format(Loc["InspectionDepositVerified"].Value, item.DepositAmount)
                                         </span>
@@ -169,7 +149,7 @@
                                 </div>
 
                                 <div class="flex flex-col gap-2 shrink-0">
-                                    <a asp-action="BookingDetails" asp-route-id="@item.Id" class="px-3.5 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition-colors text-center shadow-sm">
+                                    <a asp-action="BookingDetails" asp-route-id="@item.Id" class="px-3.5 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition-colors text-center shadow-xs">
                                         @Loc["ViewDetails"]
                                     </a>
                                 </div>
@@ -181,11 +161,11 @@
         </div>
 
         <!-- Active Tasks (In Progress / Confirmed) -->
-        <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm">
-            <h2 class="text-lg font-black text-slate-900 flex items-center gap-2 mb-4 pb-3 border-b border-slate-200">
-                <span class="material-symbols-outlined text-blue-600">engineering</span>
-                <span>@Loc["ActiveRequestsSection"]</span>
-            </h2>
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-[0_10px_35px_-20px_rgba(15,23,42,0.18)]">
+            <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+                <span class="w-1 h-6 rounded-full bg-blue-600 shrink-0"></span>
+                <h2 class="text-lg font-black text-slate-900">@Loc["ActiveRequestsSection"]</h2>
+            </div>
 
             @if (!Model.ActiveBookings.Any())
             {
@@ -195,12 +175,12 @@
             }
             else
             {
-                <div class="divide-y divide-slate-200">
+                <div class="divide-y divide-slate-100">
                     @foreach (var b in Model.ActiveBookings)
                     {
                         <div class="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
                             <div>
-                                <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-2 flex-wrap">
                                     <span class="font-black text-sm text-slate-900">@b.OrderNumber - @b.CustomerName</span>
                                     @if (b.Status == BookingStatus.InProgress)
                                     {
@@ -213,13 +193,13 @@
 
                                     @if (b.HasExtraCostPending)
                                     {
-                                        <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">@Loc["ExtraCostPendingBadge"]</span>
+                                        <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200 animate-pulse">@Loc["ExtraCostPendingBadge"]</span>
                                     }
                                 </div>
                                 <p class="text-xs text-slate-600 mt-1 font-medium">@b.ProblemDescription</p>
                             </div>
 
-                            <a asp-action="BookingDetails" asp-route-id="@b.Id" class="px-3.5 py-1.5 rounded-xl border-2 border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold whitespace-nowrap shadow-xs">
+                            <a asp-action="BookingDetails" asp-route-id="@b.Id" class="px-3.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 text-xs font-bold whitespace-nowrap shadow-xs">
                                 @Loc["Details"]
                             </a>
                         </div>
@@ -233,28 +213,28 @@
     <div class="space-y-6">
 
         <!-- Quick Calendar Link Widget -->
-        <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm">
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-[0_10px_35px_-20px_rgba(15,23,42,0.18)]">
             <h3 class="font-black text-slate-900 text-sm flex items-center gap-2 mb-2">
                 <span class="material-symbols-outlined text-orange-600">event_available</span>
                 <span>@Loc["Calendar"]</span>
             </h3>
             <p class="text-xs text-slate-500 mb-4 font-medium">@Loc["CalendarDesc"]</p>
 
-            <a asp-action="Calendar" class="w-full py-2.5 rounded-xl border-2 border-orange-600 text-orange-600 hover:bg-orange-50 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+            <a asp-action="Calendar" class="w-full py-2.5 rounded-xl border border-orange-600 text-orange-600 hover:bg-orange-50 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
                 <span class="material-symbols-outlined text-sm">edit_calendar</span>
                 <span>@Loc["ManageSchedule"]</span>
             </a>
         </div>
 
         <!-- Account Standing Widget -->
-        <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm">
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-[0_10px_35px_-20px_rgba(15,23,42,0.18)]">
             <h3 class="font-black text-slate-900 text-sm flex items-center gap-2 mb-2">
                 <span class="material-symbols-outlined text-emerald-600">verified</span>
                 <span>@Loc["AccountStatusTitle"]</span>
             </h3>
             <p class="text-xs text-slate-500 mb-3 font-medium">@Loc["ViolationsTrackerDesc"]</p>
 
-            <div class="p-3 rounded-xl bg-slate-50 border-2 border-slate-200">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
                 <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1.5">
                     <span>@Loc["ViolationsCount"]:</span>
                     <span class="text-emerald-700 font-black">@Model.ActiveViolationsCount / 3</span>

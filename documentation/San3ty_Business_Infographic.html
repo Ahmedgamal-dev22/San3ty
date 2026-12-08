@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Infographic | منصة صنعتي - San3ty</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <style>
+        @page {
+            size: A3 landscape;
+            margin: 0;
+        }
+
+        :root {
+            --primary: #059669;
+            --primary-dark: #064e3b;
+            --primary-light: #ecfdf5;
+            --emerald-500: #10b981;
+            --emerald-600: #059669;
+            --emerald-700: #047857;
+            --emerald-800: #065f46;
+            --emerald-900: #064e3b;
+            --amber-500: #f59e0b;
+            --amber-600: #d97706;
+            --amber-100: #fef3c7;
+            --blue-500: #3b82f6;
+            --blue-600: #2563eb;
+            --blue-100: #dbeafe;
+            --rose-500: #f43f5e;
+            --rose-600: #e11d48;
+            --rose-100: #ffe4e6;
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', system-ui, sans-serif;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .infographic-canvas {
+            width: 1580px;
+            background: #ffffff;
+            color: var(--slate-900);
+            border-radius: 28px;
+            padding: 36px 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            position: relative;
+            overflow: hidden;
+            border: 4px solid var(--emerald-500);
+        }
+
+        /* Top Header */
+        .info-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--slate-100);
+            padding-bottom: 20px;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand-logo {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--emerald-600) 0%, var(--emerald-900) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 900;
+            box-shadow: 0 8px 16px rgba(5, 150, 105, 0.35);
+        }
+
+        .brand-text h1 {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--emerald-900);
+            line-height: 1.2;
+        }
+
+        .brand-text p {
+            font-size: 14px;
+            color: var(--slate-600);
+            font-weight: 700;
+        }
+
+        .kpi-bar {
+            display: flex;
+            gap: 14px;
+        }
+
+        .kpi-pill {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            padding: 10px 18px;
+            border-radius: 14px;
+            text-align: center;
+            min-width: 130px;
+        }
+
+        .kpi-pill .val {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--emerald-700);
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .kpi-pill .lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--slate-600);
+        }
+
+        /* 3-Column Top Grid: Problem vs Solution & Personas */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 1.1fr 1.8fr;
+            gap: 20px;
+        }
+
+        .card-box {
+            border-radius: 20px;
+            padding: 22px;
+            border: 1px solid var(--slate-200);
+            background: var(--slate-50);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card-box.problem {
+            background: #fff8f8;
+            border-color: #fecdd3;
+        }
+
+        .card-box.solution {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .problem .card-title { color: var(--rose-600); }
+        .solution .card-title { color: var(--emerald-800); }
+
+        .card-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card-list li {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--slate-700);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.5;
+        }
+
+        .problem .card-list li::before {
+            content: "✖";
+            color: var(--rose-500);
+            font-weight: 900;
+        }
+
+        .solution .card-list li::before {
+            content: "✔";
+            color: var(--emerald-600);
+            font-weight: 900;
+        }
+
+        /* Personas Row in 3rd Column */
+        .personas-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            height: 100%;
+        }
+
+        .persona-badge-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 12px 16px;
+            border: 1px solid var(--slate-200);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .persona-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 900;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .p-customer { background: var(--blue-600); }
+        .p-tech { background: var(--amber-600); }
+        .p-admin { background: var(--slate-800); }
+
+        .persona-details h4 {
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--slate-900);
+        }
+
+        .persona-details p {
+            font-size: 11.5px;
+            color: var(--slate-600);
+            font-weight: 600;
+        }
+
+        /* Middle Grid: 6 Core Technical Pillars */
+        .pillars-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .pillars-header h2 {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--emerald-900);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pillars-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 14px;
+        }
+
+        .pillar-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid var(--slate-200);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            border-top: 4px solid var(--emerald-600);
+        }
+
+        .pillar-card:nth-child(2) { border-top-color: var(--blue-600); }
+        .pillar-card:nth-child(3) { border-top-color: var(--amber-500); }
+        .pillar-card:nth-child(4) { border-top-color: var(--rose-500); }
+        .pillar-card:nth-child(5) { border-top-color: #8b5cf6; }
+        .pillar-card:nth-child(6) { border-top-color: #06b6d4; }
+
+        .pillar-number {
+            font-size: 11px;
+            font-weight: 900;
+            color: var(--slate-400);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .pillar-title {
+            font-size: 13.5px;
+            font-weight: 900;
+            color: var(--slate-900);
+            line-height: 1.3;
+        }
+
+        .pillar-desc {
+            font-size: 11.5px;
+            color: var(--slate-600);
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        /* Bottom Row: Full Process Sequence Timeline */
+        .workflow-strip {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+            border-radius: 20px;
+            padding: 20px 24px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .workflow-strip-title {
+            font-size: 15px;
+            font-weight: 900;
+            color: #a7f3d0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .strip-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .strip-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+            flex: 1;
+            position: relative;
+        }
+
+        .strip-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid #a7f3d0;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 900;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .strip-step.active .strip-circle {
+            background: #10b981;
+            border-color: #ffffff;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.6);
+        }
+
+        .strip-step-title {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .strip-step-sub {
+            font-size: 10.5px;
+            color: #d1fae5;
+            font-weight: 600;
+            max-width: 170px;
+        }
+
+        .strip-arrow {
+            color: #a7f3d0;
+            font-size: 20px;
+            font-weight: 900;
+            margin-top: -16px;
+        }
+
+        /* Footer Value Line */
+        .info-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 2px solid var(--slate-100);
+            padding-top: 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--slate-600);
+        }
+
+        .info-footer .rights {
+            color: var(--emerald-800);
+            font-weight: 800;
+        }
+
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+            }
+            .infographic-canvas {
+                border: none;
+                box-shadow: none;
+                width: 100%;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="infographic-canvas">
+    
+    <!-- Header -->
+    <div class="info-header">
+        <div class="brand-box">
+            <div class="brand-logo">ص</div>
+            <div class="brand-text">
+                <h1>منصة صنعتي | San3ty Home Services</h1>
+                <p>المنظومة الرقمية الذكية المعتمدة لخدمات الصيانة والتشغيل الميداني وفق معايير الأمان الدولية</p>
+            </div>
+        </div>
+
+        <div class="kpi-bar">
+            <div class="kpi-pill">
+                <span class="val">7 أيام</span>
+                <span class="lbl">ضمان رقمي معتمد</span>
+            </div>
+            <div class="kpi-pill">
+                <span class="val">25 كم</span>
+                <span class="lbl">نطاق GPS أقصى</span>
+            </div>
+            <div class="kpi-pill">
+                <span class="val">150 ج.م</span>
+                <span class="lbl">عربون كشف ثابت</span>
+            </div>
+            <div class="kpi-pill">
+                <span class="val">15%</span>
+                <span class="lbl">عمولة تشغيل المنصة</span>
+            </div>
+            <div class="kpi-pill">
+                <span class="val">AI Model</span>
+                <span class="lbl">تشخيص دقيق للعطل</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main 3-Column Grid: Problem, Solution, Personas -->
+    <div class="main-grid">
+        <!-- 1. المشكلة في السوق -->
+        <div class="card-box problem">
+            <div class="card-title">
+                <span>المشكلة الواقعية في السوق (Problem Statement)</span>
+            </div>
+            <ul class="card-list">
+                <li><strong>عشوائية الأسعار والمغالاة:</strong> تفاوت مبالغ فيه في أسعار المصنعية وقطع الغيار دون مرجعية واضحة.</li>
+                <li><strong>انعدام الثقة والأمان:</strong> الخوف من إدخال فنيين غير معتمدين ومجهولي الهوية إلى المنازل.</li>
+                <li><strong>عدم الالتزام بالمواعيد:</strong> إهدار أوقات العملاء وإلغاءات مفاجئة بدون أي مساءلة أو تعويض.</li>
+                <li><strong>غياب الضمان وسوء الجودة:</strong> عودة نفس العطل فور مغادرة الفني دون إمكانية إلزامه بإصلاحه مجاناً.</li>
+            </ul>
+        </div>
+
+        <!-- 2. الحل الذي تقدمه المنصة -->
+        <div class="card-box solution">
+            <div class="card-title">
+                <span>الحل المبتكر لمنصة صنعتي (The Solution)</span>
+            </div>
+            <ul class="card-list">
+                <li><strong>فنيون موثقون بالرقم القومي:</strong> فحص واعتماد الهوية والمستندات قبل تفعيل الحساب على المنصة.</li>
+                <li><strong>تسعير موحد وشفافية مطلقة:</strong> رسوم كشف ثابتة (150 ج.م) وفاتورة رقمية تفصيلية لكل بند ومصنعية.</li>
+                <li><strong>حجز ذكي مؤكد بعربون:</strong> ضمان حضور الفني وجدية العميل عبر سداد العربون مسبقاً.</li>
+                <li><strong>ضمان رسمي معتمد 7 أيام:</strong> حماية العميل بصيانة مجانية سريعة حال تكرار العطل خلال أسبوع.</li>
+            </ul>
+        </div>
+
+        <!-- 3. المستخدمون المستهدفون -->
+        <div class="personas-container">
+            <!-- عميل -->
+            <div class="persona-badge-card">
+                <div class="persona-icon p-customer">👤</div>
+                <div class="persona-details">
+                    <h4>العميل (Customer / Client)</h4>
+                    <p>تشخيص فوري للأعطال بالذكاء الاصطناعي، تتبع وصول الفني، دفع إلكتروني آمن بـ GPS، وضمان 7 أيام.</p>
+                </div>
+            </div>
+
+            <!-- فني -->
+            <div class="persona-badge-card">
+                <div class="persona-icon p-tech">🔧</div>
+                <div class="persona-details">
+                    <h4>الفني الميداني (Technician)</h4>
+                    <p>جدولة المواعيد المتاحة، ضمان حقه في العربون وحماية الإلغاء المتأخر، محفظة رقمية لسحب الأرباح فوراً.</p>
+                </div>
+            </div>
+
+            <!-- إدارة -->
+            <div class="persona-badge-card">
+                <div class="persona-icon p-admin">🛡️</div>
+                <div class="persona-details">
+                    <h4>الإدارة والمشرفون (Admin / Supervisor)</h4>
+                    <p>توثيق الأوراق والتحقق الجغرافي الصارم، رقابة الفواتير، وفض النزاعات بزيارة بديلة أو استرداد نقدي.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6 Core Pillars Section -->
+    <div>
+        <div class="pillars-header">
+            <h2>ركائز المنظومة وأهم الميزات التقنية والتجارية (Core Features & Architectural Pillars)</h2>
+            <span style="font-size: 11px; font-weight: 800; color: var(--slate-400); font-family: 'JetBrains Mono';">ARCHITECTURE v2.4</span>
+        </div>
+
+        <div class="pillars-grid" style="margin-top: 10px;">
+            <!-- 1 -->
+            <div class="pillar-card">
+                <span class="pillar-number">FEATURE 01</span>
+                <div class="pillar-title">تشخيص الأعطال بالذكاء الاصطناعي (AI Diagnosis)</div>
+                <div class="pillar-desc">
+                    تحليل صور وفيديوهات ووصف العطل بالـ AI وتقدير التكلفة التقريبية وتوجيه الحجز للتخصص الصحيح.
+                </div>
+            </div>
+
+            <!-- 2 -->
+            <div class="pillar-card">
+                <span class="pillar-number">FEATURE 02</span>
+                <div class="pillar-title">التحقق الجغرافي الصارم (GPS Geolocation Guard)</div>
+                <div class="pillar-desc">
+                    التحقق الصارم من إحداثيات GPS ونطاق 25 كم قبل إنشاء جلسة الدفع أو سداد الفاتورة لمنع التحايل.
+                </div>
+            </div>
+
+            <!-- 3 -->
+            <div class="pillar-card">
+                <span class="pillar-number">FEATURE 03</span>
+                <div class="pillar-title">بوابة سداد Stripe الرسمية (Checkout Sessions)</div>
+                <div class="pillar-desc">
+                    توليد الجلسات في السيرفر فقط وحساب المبالغ داخلياً مع تأكيد السداد عبر Webhook مشفر بـ HMAC-SHA256.
+                </div>
+            </div>
+
+            <!-- 4 -->
+            <div class="pillar-card">
+                <span class="pillar-number">FEATURE 04</span>
+                <div class="pillar-title">قفل البدء التنفيذي (Prepayment Execution Lock)</div>
+                <div class="pillar-desc">
+                    زر "بدء التنفيذ الميداني" يظل معطلاً ومقفلاً للفني حتى يكتمل سداد العربون وتأكيد الحجز رسمياً.
+                </div>
+            </div>
+
+            <!-- 5 -->
+            <div class="pillar-card">
+                <span class="pillar-number">FEATURE 05</span>
+                <div class="pillar-title">الفاتورة والموافقة المسبقة (Itemized Invoicing)</div>
+                <div class="pillar-desc">
+                    خصم العربون تلقائياً من الإجمالي، ومنع إضافة أي قطع غيار إضافية إلا بموافقة وسداد العميل الرقمي.
+                </div>
+            </div>
+
+            <!-- 6 -->
+            <div class="pillar-card">
+                <span class="pillar-number">FEATURE 06</span>
+                <div class="pillar-title">الضمان الرقمي 7 أيام (Digital Warranty System)</div>
+                <div class="pillar-desc">
+                    سريان الضمان فور سداد الفاتورة مع إمكانية تقديم مطالبة بنقرة زر لحل النزاعات بزيارة مجانية فورية.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Full Process Sequence Timeline -->
+    <div class="workflow-strip">
+        <div class="workflow-strip-title">
+            <span>ملخص دورة عمل المشروع من البداية للنهاية (End-to-End Business Flow)</span>
+            <span style="font-family: 'JetBrains Mono'; font-size: 11px;">5-STAGE CONTINUOUS PIPELINE</span>
+        </div>
+
+        <div class="strip-steps">
+            <!-- 1 -->
+            <div class="strip-step active">
+                <div class="strip-circle">01</div>
+                <div class="strip-step-title">طلب وتشخيص AI</div>
+                <div class="strip-step-sub">تحليل العطل بالذكاء الاصطناعي وتحديد الفترة الزمنية</div>
+            </div>
+
+            <div class="strip-arrow">◀</div>
+
+            <!-- 2 -->
+            <div class="strip-step active">
+                <div class="strip-circle">02</div>
+                <div class="strip-step-title">قبول الفني وسداد العربون</div>
+                <div class="strip-step-sub">تحقق GPS (أقل من 25 كم) وسداد عربون 150 ج.م بـ Stripe</div>
+            </div>
+
+            <div class="strip-arrow">◀</div>
+
+            <!-- 3 -->
+            <div class="strip-step active">
+                <div class="strip-circle">03</div>
+                <div class="strip-step-title">وصول الفني وبدء الصيانة</div>
+                <div class="strip-step-sub">فك قفل البدء التنفيذي وموافقة رقمية على قطع الغيار</div>
+            </div>
+
+            <div class="strip-arrow">◀</div>
+
+            <!-- 4 -->
+            <div class="strip-step active">
+                <div class="strip-circle">04</div>
+                <div class="strip-step-title">إصدار وسداد الفاتورة</div>
+                <div class="strip-step-sub">خصم العربون من الفاتورة وسداد المتبقي إلكترونياً</div>
+            </div>
+
+            <div class="strip-arrow">◀</div>
+
+            <!-- 5 -->
+            <div class="strip-step active">
+                <div class="strip-circle">05</div>
+                <div class="strip-step-title">تفعيل الضمان والأرباح</div>
+                <div class="strip-step-sub">بدء ضمان 7 أيام + إيداع 85% في محفظة الفني و 15% للمنصة</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="info-footer">
+        <div>
+            <strong>نموذج الربحية:</strong> 15% عمولة منصة على المصنعية | رسوم كشف ثابتة 150 ج.م | تعويضات عادلة عند الإلغاء المتأخر
+        </div>
+        <div class="rights">
+            مشروع منصة صنعتي (San3ty) © 2026 | وثيقة العرض الرسمية للجنة المناقشة والتقييم
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

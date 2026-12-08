@@ -127,6 +127,36 @@ IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[Bookings
 BEGIN
     ALTER TABLE [Bookings] ADD [Longitude] float NULL;
 END
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[Payments]') AND name = 'ClientLatitude')
+BEGIN
+    ALTER TABLE [Payments] ADD [ClientLatitude] float NULL;
+END
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[Payments]') AND name = 'ClientLongitude')
+BEGIN
+    ALTER TABLE [Payments] ADD [ClientLongitude] float NULL;
+END
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[Payments]') AND name = 'LocationAccuracy')
+BEGIN
+    ALTER TABLE [Payments] ADD [LocationAccuracy] float NULL;
+END
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[Payments]') AND name = 'LocationTimestamp')
+BEGIN
+    ALTER TABLE [Payments] ADD [LocationTimestamp] datetime2 NULL;
+END
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[Payments]') AND name = 'IsLocationVerified')
+BEGIN
+    ALTER TABLE [Payments] ADD [IsLocationVerified] bit NOT NULL DEFAULT 0;
+END
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[Payments]') AND name = 'DistanceFromServiceKm')
+BEGIN
+    ALTER TABLE [Payments] ADD [DistanceFromServiceKm] float NULL;
+END
 ";
         await context.Database.ExecuteSqlRawAsync(sql);
     }

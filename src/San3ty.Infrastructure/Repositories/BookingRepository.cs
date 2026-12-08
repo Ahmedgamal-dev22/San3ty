@@ -14,6 +14,7 @@ namespace San3ty.Infrastructure.Repositories;
 /// Enforces database-level Search and Sorting (PDF Section 2.1 Warning).
 /// Replaces BookingBL and AvailabilitySlotBL responsibilities.
 /// </summary>
+// مستودع بيانات الحجوزات (Repository Pattern): مسؤول عن كافة استعلامات وعمليات جدول الحجوزات والربط والتحميل السريع (Eager Loading)
 public class BookingRepository(AppDbContext context) : IBookingRepository
 {
     // =========================================================================

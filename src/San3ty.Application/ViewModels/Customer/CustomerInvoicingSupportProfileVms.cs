@@ -21,6 +21,8 @@ public class CustomerInvoiceViewModel
     public decimal RemainingBalance { get; set; }
     public List<CustomerInvoiceItemViewModel> Items { get; set; } = [];
     public bool IsWarrantyEligible { get; set; }
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
 }
 
 public class CustomerInvoiceItemViewModel

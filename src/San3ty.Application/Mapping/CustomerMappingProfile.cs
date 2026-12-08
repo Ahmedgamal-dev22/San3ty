@@ -88,7 +88,9 @@ public class CustomerMappingProfile : Profile
             .ForMember(d => d.ExtraCostPaid, opt => opt.MapFrom(s => s.Booking != null ? s.Booking.ExtraCostRequests.Where(e => e.Status == ExtraCostStatus.Paid).Sum(e => e.Amount) : 0m))
             .ForMember(d => d.RemainingBalance, opt => opt.MapFrom(s => s.TotalAmount - (s.Booking != null ? s.Booking.DepositAmount : 0m) - (s.Booking != null ? s.Booking.ExtraCostRequests.Where(e => e.Status == ExtraCostStatus.Paid).Sum(e => e.Amount) : 0m)))
             .ForMember(d => d.IsWarrantyEligible, opt => opt.MapFrom(s => s.PaymentStatus == InvoicePaymentStatus.Paid && (DateTime.UtcNow - s.IssuedAt).TotalDays <= 7))
-            .ForMember(d => d.Items, opt => opt.MapFrom(s => s.Items));
+            .ForMember(d => d.Items, opt => opt.MapFrom(s => s.Items))
+            .ForMember(d => d.Latitude, opt => opt.MapFrom(s => s.Booking != null ? s.Booking.Latitude : null))
+            .ForMember(d => d.Longitude, opt => opt.MapFrom(s => s.Booking != null ? s.Booking.Longitude : null));
 
         CreateMap<InvoiceItem, CustomerInvoiceItemViewModel>()
             .ForMember(d => d.UnitPrice, opt => opt.MapFrom(s => s.Amount))

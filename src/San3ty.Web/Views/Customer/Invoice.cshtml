@@ -167,20 +167,51 @@
             <form asp-controller="Customer" asp-action="PayInvoice" method="post" class="space-y-4 pt-4 border-t border-slate-200">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="bookingId" value="@Model.BookingId" />
+                <input type="hidden" name="latitude" id="invLatitude" value="" />
+                <input type="hidden" name="longitude" id="invLongitude" value="" />
+                <input type="hidden" name="accuracy" id="invAccuracy" value="" />
+                <input type="hidden" name="timestamp" id="invTimestamp" value="" />
+
+                <!-- كارت التحقق الجغرافي الصارم (Geolocation Verification Card) -->
+                <div id="invGeoCard" class="p-4 rounded-2xl border transition-all space-y-2 bg-amber-50/70 border-amber-200">
+                    <div class="flex items-start gap-3">
+                        <div id="invGeoIconBox" class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <span id="invGeoSpinner" class="inline-block w-4 h-4 border-2 border-amber-600 border-t-transparent rounded-full animate-spin"></span>
+                            <span id="invGeoIcon" class="material-symbols-outlined text-lg hidden">location_on</span>
+                        </div>
+                        <div class="flex-1 space-y-1">
+                            <div class="flex items-center justify-between">
+                                <h5 id="invGeoTitle" class="text-xs font-black text-amber-900">التحقق الأمني من الموقع الجغرافي</h5>
+                                <span id="invGeoBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-800">جارٍ التحديد...</span>
+                            </div>
+                            <p id="invGeoDesc" class="text-[11px] text-amber-800 font-medium leading-relaxed">
+                                جارٍ فحص موقعك الجغرافي للتأكد من التواجد ضمن نطاق خدمة الصيانة (حد أقصى 25 كم) لحماية العملية وتأكيد الفاتورة وتفعيل الضمان.
+                            </p>
+                        </div>
+                    </div>
+                    <div id="invGeoActionBox" class="hidden pt-1 border-t border-amber-200 flex justify-end">
+                        <button type="button" id="btnRetryInvGeo" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-black text-[11px] rounded-xl transition-colors flex items-center gap-1 shadow-xs">
+                            <span class="material-symbols-outlined text-sm">refresh</span>
+                            <span>إعادة محاولة تحديد الموقع</span>
+                        </button>
+                    </div>
+                </div>
 
                 <label class="text-xs font-black text-slate-800 block">@Loc["PaymentMethod"]:</label>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <label class="p-3 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer text-xs font-bold flex items-center gap-2 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
-                        <input type="radio" name="paymentMethod" value="CreditCard" checked class="text-emerald-600" />
-                        <span>@Loc["CreditDebitCard"]</span>
-                    </label>
-                    <label class="p-3 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer text-xs font-bold flex items-center gap-2 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
-                        <input type="radio" name="paymentMethod" value="VodafoneCash" class="text-emerald-600" />
-                        <span>@Loc["VodafoneCash"]</span>
-                    </label>
-                    <label class="p-3 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer text-xs font-bold flex items-center gap-2 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
-                        <input type="radio" name="paymentMethod" value="Fawry" class="text-emerald-600" />
-                        <span>@Loc["FawryPay"]</span>
+                <!-- وسيلة الدفع بالبطاقة البنكية المعتمدة فقط -->
+                <div class="space-y-2">
+                    <label class="p-3.5 rounded-xl border border-emerald-600 bg-emerald-50/50 cursor-pointer text-xs font-bold flex items-center justify-between shadow-xs">
+                        <div class="flex items-center gap-2.5">
+                            <input type="radio" name="paymentMethod" value="CreditCard" checked class="text-emerald-600 focus:ring-emerald-500" />
+                            <div>
+                                <span class="text-xs font-black text-slate-900 block">@Loc["CreditDebitCard"]</span>
+                                <span class="text-[11px] text-emerald-700 font-bold">@Loc["PaymentSecureNotice"]</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 text-slate-500">
+                            <span class="text-[10px] font-bold bg-white px-2 py-0.5 rounded border border-slate-200">Visa / Mastercard / Meeza</span>
+                            <span class="material-symbols-outlined text-xl text-emerald-600">credit_card</span>
+                        </div>
                     </label>
                 </div>
 
@@ -198,20 +229,26 @@
                     <div class="space-y-2">
                         <div>
                             <label class="text-[11px] font-bold text-slate-600 block mb-0.5">رقم البطاقة</label>
-                            <input type="text" id="invCardNumber" placeholder="4242 •••• •••• 4242" maxlength="19"
-                                   class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl border border-slate-300 focus:border-emerald-600 outline-none bg-white ltr" />
+                            <input type="text" id="invCardNumber" name="cardNumber" placeholder="4242 •••• •••• 4242" maxlength="19" autocomplete="cc-number"
+                                   class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl border border-slate-300 focus:border-emerald-600 outline-none bg-white ltr transition-colors" />
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="text-[11px] font-bold text-slate-600 block mb-0.5">تاريخ الانتهاء</label>
-                                <input type="text" id="invCardExpiry" placeholder="12/28" maxlength="5"
-                                       class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl border border-slate-300 focus:border-emerald-600 outline-none bg-white ltr text-center" />
+                                <input type="text" id="invCardExpiry" name="cardExpiry" placeholder="12/28" maxlength="5" autocomplete="cc-exp"
+                                       class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl border border-slate-300 focus:border-emerald-600 outline-none bg-white ltr text-center transition-colors" />
                             </div>
                             <div>
                                 <label class="text-[11px] font-bold text-slate-600 block mb-0.5">رمز الأمان (CVC)</label>
-                                <input type="password" id="invCardCvc" placeholder="123" maxlength="3"
-                                       class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl border border-slate-300 focus:border-emerald-600 outline-none bg-white ltr text-center" />
+                                <input type="password" id="invCardCvc" name="cardCvc" placeholder="123" maxlength="4" autocomplete="cc-csc"
+                                       class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl border border-slate-300 focus:border-emerald-600 outline-none bg-white ltr text-center transition-colors" />
                             </div>
+                        </div>
+
+                        <!-- تنبيه أخطاء البطاقة البنكية -->
+                        <div id="invCardError" class="hidden text-[11px] text-rose-700 font-bold bg-rose-50 border border-rose-200 p-2.5 rounded-xl flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm text-rose-600 shrink-0">error</span>
+                            <span id="invCardErrorText">يرجى إدخال بيانات البطاقة البنكية كاملة وصحيحة.</span>
                         </div>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400 font-bold pt-1">
@@ -223,9 +260,11 @@
                     </div>
                 </div>
 
-                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
-                    <span class="material-symbols-outlined text-base">check_circle</span>
-                    <span>@Loc["PayAndConfirmBtn"] (@Model.RemainingBalance.ToString("N0") @currency)</span>
+                <!-- Pay CTA with Geolocation Protection -->
+                <button type="submit" id="btnPayInvoiceSubmit" disabled
+                        class="w-full py-3.5 bg-slate-200 text-slate-400 font-black text-xs sm:text-sm rounded-xl shadow-none transition-all flex items-center justify-center gap-2 cursor-not-allowed">
+                    <span class="material-symbols-outlined text-base" id="btnPayInvoiceIcon">lock_clock</span>
+                    <span id="btnPayInvoiceText">في انتظار التحقق من الموقع الجغرافي...</span>
                 </button>
             </form>
         }
@@ -283,6 +322,100 @@
         const invCardNum = document.getElementById('invCardNumber');
         const invCardExp = document.getElementById('invCardExpiry');
         const invCardCvc = document.getElementById('invCardCvc');
+        const invCardErr = document.getElementById('invCardError');
+        const invCardErrText = document.getElementById('invCardErrorText');
+
+        let isInvLocationVerified = false;
+
+        function cleanInvDigits(val) {
+            return (val || '').replace(/\D/g, '');
+        }
+
+        function formatInvCardNumber(val) {
+            const digits = cleanInvDigits(val).substring(0, 16);
+            return digits.match(/.{1,4}/g)?.join(' ') || digits;
+        }
+
+        function formatInvCardExpiry(val) {
+            let digits = cleanInvDigits(val).substring(0, 4);
+            if (digits.length >= 3) {
+                return digits.substring(0, 2) + '/' + digits.substring(2, 4);
+            }
+            return digits;
+        }
+
+        function showInvCardError(msg) {
+            if (invCardErr && invCardErrText) {
+                invCardErrText.innerText = msg;
+                invCardErr.classList.remove('hidden');
+            }
+        }
+
+        function hideInvCardError() {
+            if (invCardErr) {
+                invCardErr.classList.add('hidden');
+            }
+        }
+
+        function validateInvCard() {
+            const isCreditCard = document.querySelector('input[name="paymentMethod"]:checked')?.value === 'CreditCard';
+            if (!isCreditCard) return { valid: true };
+
+            const rawNum = cleanInvDigits(invCardNum ? invCardNum.value : '');
+            const rawExp = invCardExp ? invCardExp.value.trim() : '';
+            const rawCvc = cleanInvDigits(invCardCvc ? invCardCvc.value : '');
+
+            // رقم البطاقة 16 رقم
+            if (rawNum.length < 16) {
+                return { valid: false, field: invCardNum, msg: 'يرجى إدخال رقم بطاقة صالح مكون من 16 رقماً.' };
+            }
+
+            // تاريخ الانتهاء
+            const expMatch = rawExp.match(/^(0[1-9]|1[0-2])\/?([0-9]{2})$/);
+            if (!expMatch) {
+                return { valid: false, field: invCardExp, msg: 'يرجى إدخال تاريخ انتهاء صحيح بصيغة شهر/سنة (مثال: 12/28).' };
+            }
+
+            const month = parseInt(expMatch[1], 10);
+            const year = 2000 + parseInt(expMatch[2], 10);
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const currentMonth = now.getMonth() + 1;
+
+            if (year < currentYear || (year === currentYear && month < currentMonth)) {
+                return { valid: false, field: invCardExp, msg: 'تاريخ انتهاء البطاقة غير صالح (منتهي الصلاحية).' };
+            }
+
+            // رمز الأمان 3 أو 4 أرقام
+            if (rawCvc.length < 3 || rawCvc.length > 4) {
+                return { valid: false, field: invCardCvc, msg: 'يرجى إدخال رمز أمان (CVC) صالح مكون من 3 أو 4 أرقام.' };
+            }
+
+            return { valid: true };
+        }
+
+        function updateInvPayButtonState() {
+            if (!btnPayInvoiceSubmit) return;
+            const isCreditCard = document.querySelector('input[name="paymentMethod"]:checked')?.value === 'CreditCard';
+            const cardStatus = validateInvCard();
+
+            if (!isInvLocationVerified) {
+                btnPayInvoiceSubmit.disabled = true;
+                btnPayInvoiceSubmit.className = "w-full py-3.5 bg-slate-200 text-slate-400 font-black text-xs sm:text-sm rounded-xl shadow-none transition-all flex items-center justify-center gap-2 cursor-not-allowed";
+                btnPayInvoiceIcon.innerText = "lock_clock";
+                btnPayInvoiceText.innerText = "في انتظار التحقق من الموقع الجغرافي...";
+            } else if (isCreditCard && !cardStatus.valid) {
+                btnPayInvoiceSubmit.disabled = true;
+                btnPayInvoiceSubmit.className = "w-full py-3.5 bg-slate-200 text-slate-400 font-black text-xs sm:text-sm rounded-xl shadow-none transition-all flex items-center justify-center gap-2 cursor-not-allowed";
+                btnPayInvoiceIcon.innerText = "credit_card";
+                btnPayInvoiceText.innerText = "يرجى إدخال بيانات البطاقة البنكية لإتمام الدفع";
+            } else {
+                btnPayInvoiceSubmit.disabled = false;
+                btnPayInvoiceSubmit.className = "w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer";
+                btnPayInvoiceIcon.innerText = "check_circle";
+                btnPayInvoiceText.innerText = originalInvPayText;
+            }
+        }
 
         if (radioInvs && stripeInv) {
             radioInvs.forEach(r => {
@@ -292,7 +425,35 @@
                     } else {
                         stripeInv.style.display = 'none';
                     }
+                    updateInvPayButtonState();
                 });
+            });
+        }
+
+        if (invCardNum) {
+            invCardNum.addEventListener('input', function () {
+                this.value = formatInvCardNumber(this.value);
+                this.classList.remove('border-rose-500', 'bg-rose-50/30');
+                hideInvCardError();
+                updateInvPayButtonState();
+            });
+        }
+
+        if (invCardExp) {
+            invCardExp.addEventListener('input', function () {
+                this.value = formatInvCardExpiry(this.value);
+                this.classList.remove('border-rose-500', 'bg-rose-50/30');
+                hideInvCardError();
+                updateInvPayButtonState();
+            });
+        }
+
+        if (invCardCvc) {
+            invCardCvc.addEventListener('input', function () {
+                this.value = cleanInvDigits(this.value).substring(0, 4);
+                this.classList.remove('border-rose-500', 'bg-rose-50/30');
+                hideInvCardError();
+                updateInvPayButtonState();
             });
         }
 
@@ -301,6 +462,154 @@
                 invCardNum.value = '4242 4242 4242 4242';
                 invCardExp.value = '12/28';
                 invCardCvc.value = '123';
+                invCardNum.classList.remove('border-rose-500', 'bg-rose-50/30');
+                invCardExp.classList.remove('border-rose-500', 'bg-rose-50/30');
+                invCardCvc.classList.remove('border-rose-500', 'bg-rose-50/30');
+                hideInvCardError();
+                updateInvPayButtonState();
+            });
+        }
+
+        // =========================================================================
+        // Geolocation Verification Logic (Strict Security Guard for Invoice Settlement)
+        // =========================================================================
+        const invGeoCard = document.getElementById('invGeoCard');
+        const invGeoIconBox = document.getElementById('invGeoIconBox');
+        const invGeoSpinner = document.getElementById('invGeoSpinner');
+        const invGeoIcon = document.getElementById('invGeoIcon');
+        const invGeoTitle = document.getElementById('invGeoTitle');
+        const invGeoBadge = document.getElementById('invGeoBadge');
+        const invGeoDesc = document.getElementById('invGeoDesc');
+        const invGeoActionBox = document.getElementById('invGeoActionBox');
+        const btnRetryInvGeo = document.getElementById('btnRetryInvGeo');
+        const btnPayInvoiceSubmit = document.getElementById('btnPayInvoiceSubmit');
+        const btnPayInvoiceIcon = document.getElementById('btnPayInvoiceIcon');
+        const btnPayInvoiceText = document.getElementById('btnPayInvoiceText');
+
+        const invLat = document.getElementById('invLatitude');
+        const invLng = document.getElementById('invLongitude');
+        const invAcc = document.getElementById('invAccuracy');
+        const invTime = document.getElementById('invTimestamp');
+
+        const originalInvPayText = '@Loc["PayAndConfirmBtn"] (@Model.RemainingBalance.ToString("N0") @currency)';
+
+        function requestInvoiceLocation() {
+            if (!invGeoCard) return;
+
+            isInvLocationVerified = false;
+            invGeoCard.className = "p-4 rounded-2xl border transition-all space-y-2 bg-amber-50/70 border-amber-200";
+            invGeoIconBox.className = "w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5";
+            invGeoSpinner.classList.remove('hidden');
+            invGeoIcon.classList.add('hidden');
+            invGeoTitle.innerText = "التحقق الأمني من الموقع الجغرافي";
+            invGeoBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-800";
+            invGeoBadge.innerText = "جارٍ التحديد...";
+            invGeoDesc.innerText = "جارٍ فحص موقعك الجغرافي (GPS) للتأكد من التواجد ضمن نطاق خدمة الصيانة (حد أقصى 25 كم) لحماية العملية وتأكيد الفاتورة وتفعيل الضمان.";
+            invGeoActionBox.classList.add('hidden');
+
+            updateInvPayButtonState();
+
+            if (!navigator.geolocation) {
+                showInvGeoError("متصفحك لا يدعم خاصية تحديد الموقع الجغرافي (Geolocation). يرجى فتح الموقع من متصفح حديث ومصرح له بالوصول للـ GPS.");
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                function(pos) {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    const accuracy = Math.round(pos.coords.accuracy || 0);
+                    const timestamp = pos.timestamp || Date.now();
+
+                    if (invLat) invLat.value = lat;
+                    if (invLng) invLng.value = lng;
+                    if (invAcc) invAcc.value = accuracy;
+                    if (invTime) invTime.value = timestamp;
+
+                    isInvLocationVerified = true;
+
+                    invGeoCard.className = "p-4 rounded-2xl border transition-all space-y-2 bg-emerald-50 border-emerald-200";
+                    invGeoIconBox.className = "w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5";
+                    invGeoSpinner.classList.add('hidden');
+                    invGeoIcon.classList.remove('hidden');
+                    invGeoIcon.innerText = "verified";
+                    invGeoTitle.innerText = "تم التحقق من الموقع الجغرافي بنجاح";
+                    invGeoBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-800";
+                    invGeoBadge.innerText = `دقة ${accuracy}م ✓`;
+                    invGeoDesc.innerText = "تم تأكيد تواجدك الجغرافي بنجاح. يمكنك الآن سداد متبقي الفاتورة وبدء فترة الضمان.";
+                    invGeoActionBox.classList.add('hidden');
+
+                    updateInvPayButtonState();
+                },
+                function(err) {
+                    isInvLocationVerified = false;
+                    let msg = "تعذر تحديد موقعك الحالي. يرجى تفعيل الـ GPS والسماح للمتصفح بالوصول لموقعك.";
+                    if (err.code === 1) {
+                        msg = "تم رفض إذن الوصول للموقع الجغرافي. يشترط السماح بالوصول للموقع للتأكد من تواجدك في نطاق خدمة الصيانة قبل السداد.";
+                    } else if (err.code === 2) {
+                        msg = "خدمة الموقع الجغرافي غير متوفرة على جهازك حالياً. يرجى التأكد من تشغيل الـ Location والمحاولة ثانية.";
+                    } else if (err.code === 3) {
+                        msg = "استغرق تحديد الموقع وقتاً طويلاً. يرجى الضغط على زر إعادة المحاولة.";
+                    }
+                    showInvGeoError(msg);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        function showInvGeoError(message) {
+            isInvLocationVerified = false;
+            if (!invGeoCard) return;
+            invGeoCard.className = "p-4 rounded-2xl border transition-all space-y-2 bg-rose-50 border-rose-200";
+            invGeoIconBox.className = "w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5";
+            invGeoSpinner.classList.add('hidden');
+            invGeoIcon.classList.remove('hidden');
+            invGeoIcon.innerText = "location_off";
+            invGeoTitle.innerText = "فشل التحقق من الموقع الجغرافي";
+            invGeoBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-200 text-rose-800";
+            invGeoBadge.innerText = "مطلوب الإذن";
+            invGeoDesc.innerText = message;
+            invGeoActionBox.classList.remove('hidden');
+
+            updateInvPayButtonState();
+        }
+
+        if (btnRetryInvGeo) {
+            btnRetryInvGeo.addEventListener('click', requestInvoiceLocation);
+        }
+
+        // Form Submit Validation Guard for Invoice
+        const invoiceForm = btnPayInvoiceSubmit?.closest('form');
+        if (invoiceForm) {
+            invoiceForm.addEventListener('submit', function (e) {
+                if (!isInvLocationVerified || !invLat?.value) {
+                    e.preventDefault();
+                    showInvGeoError("يشترط تفعيل الـ GPS والتحقق من النطاق الجغرافي قبل إتمام الدفع.");
+                    return false;
+                }
+
+                const cardStatus = validateInvCard();
+                if (!cardStatus.valid) {
+                    e.preventDefault();
+                    showInvCardError(cardStatus.msg);
+                    if (cardStatus.field) {
+                        cardStatus.field.classList.add('border-rose-500', 'bg-rose-50/30');
+                        cardStatus.field.focus();
+                    }
+                    updateInvPayButtonState();
+                    return false;
+                }
+            });
+        }
+
+        if (invGeoCard) {
+            document.addEventListener('DOMContentLoaded', function () {
+                requestInvoiceLocation();
+                updateInvPayButtonState();
             });
         }
     </script>

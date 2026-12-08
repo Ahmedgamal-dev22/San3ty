@@ -73,11 +73,7 @@ public class EndToEndWorkflowIntegrationTests
         var bookingId = await customerService.CreateBookingRequestAsync(bookingInput, customerId);
         Assert.True(bookingId > 0, "Booking ID should be generated and persisted.");
 
-        // Act 2: Customer confirms deposit payment
-        var depositPaid = await customerService.ConfirmBookingDepositPaymentAsync(bookingId, "CreditCard", customerId);
-        Assert.True(depositPaid, "Deposit payment should succeed.");
-
-        // Assert 1: Database persistence
+        // Assert 1: Database persistence (Created as Pending waiting for technician approval)
         var dbBooking = await context.Bookings
             .Include(b => b.Customer)
             .Include(b => b.Technician)
@@ -88,8 +84,7 @@ public class EndToEndWorkflowIntegrationTests
         Assert.Equal(customerId, dbBooking.CustomerId);
         Assert.Equal(assignedTechId, dbBooking.TechnicianId);
         Assert.Equal(BookingStatus.Pending, dbBooking.Status);
-        Assert.Single(dbBooking.Payments);
-        Assert.Equal(PaymentStatus.Succeeded, dbBooking.Payments.First().Status);
+        Assert.Empty(dbBooking.Payments);
 
         // Assert 2: Assigned Technician receives it in incoming queue
         var assignedIncoming = await technicianService.GetIncomingBookingsAsync(assignedTechId);
@@ -106,6 +101,7 @@ public class EndToEndWorkflowIntegrationTests
         Assert.Equal(dbBooking.OrderNumber, adminBooking.OrderNumber);
         Assert.Equal(dbBooking.Customer!.FullName, adminBooking.CustomerName);
         Assert.Equal(dbBooking.Technician!.FullName, adminBooking.TechnicianName);
+        Assert.Equal(BookingStatus.Pending, adminBooking.Status);
         Assert.Equal(BookingStatus.Pending, adminBooking.Status);
     }
 
@@ -133,27 +129,39 @@ public class EndToEndWorkflowIntegrationTests
             AddressDetails = "شارع دجلة 25"
         }, customerId);
 
-        await customerService.ConfirmBookingDepositPaymentAsync(bookingId, "VodafoneCash", customerId);
-
-        // Act: Technician accepts booking
+        // Act 1: Technician accepts booking first
         var accepted = await technicianService.AcceptBookingAsync(bookingId, techId);
         Assert.True(accepted, "Technician should successfully accept the pending booking.");
 
-        // Assert: Database state
+        // Assert: Database state after acceptance
         var dbBooking = await context.Bookings.FindAsync(bookingId);
         Assert.NotNull(dbBooking);
         Assert.Equal(BookingStatus.Accepted, dbBooking.Status);
 
+        // Act 2: Customer pays deposit after tech accepts
+        var validLocation = new San3ty.Application.Common.PaymentLocationDto
+        {
+            Latitude = 30.0444,
+            Longitude = 31.2357,
+            Accuracy = 10,
+            Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+        };
+        var (depositPaid, depositError) = await customerService.ConfirmBookingDepositPaymentAsync(bookingId, "CreditCard", customerId, validLocation);
+        Assert.True(depositPaid, $"Deposit payment should succeed: {depositError}");
+
+        var confirmedBooking = await context.Bookings.FindAsync(bookingId);
+        Assert.Equal(BookingStatus.Confirmed, confirmedBooking?.Status);
+
         // Assert: Customer views updated status
         var customerTracking = await customerService.GetBookingTrackingDetailsAsync(bookingId, customerId);
         Assert.NotNull(customerTracking);
-        Assert.Equal(BookingStatus.Accepted, customerTracking.Status);
+        Assert.Equal(BookingStatus.Confirmed, customerTracking.Status);
 
         // Assert: Admin views updated status
         var adminDashboard = await adminService.GetDashboardDataAsync();
         var adminBooking = adminDashboard.RecentBookings.FirstOrDefault(b => b.Id == bookingId);
         Assert.NotNull(adminBooking);
-        Assert.Equal(BookingStatus.Accepted, adminBooking.Status);
+        Assert.Equal(BookingStatus.Confirmed, adminBooking.Status);
     }
 
     [Fact]
@@ -170,7 +178,7 @@ public class EndToEndWorkflowIntegrationTests
         var customerId = customer.Id;
         var techId = tech.Id;
 
-        // 1. Create booking & pay deposit
+        // 1. Create booking (Pending)
         var bookingId = await customerService.CreateBookingRequestAsync(new CreateBookingViewModel
         {
             TechnicianId = techId,
@@ -180,12 +188,23 @@ public class EndToEndWorkflowIntegrationTests
             District = "مدينة نصر",
             AddressDetails = "شارع الطيران"
         }, customerId);
-        await customerService.ConfirmBookingDepositPaymentAsync(bookingId, "CreditCard", customerId);
 
-        // 2. Technician accepts
-        await technicianService.AcceptBookingAsync(bookingId, techId);
+        // 2. Technician accepts (Accepted)
+        var accepted = await technicianService.AcceptBookingAsync(bookingId, techId);
+        Assert.True(accepted);
 
-        // 3. Technician starts field service
+        // 3. Customer pays deposit with valid geolocation (Confirmed)
+        var validLocation = new San3ty.Application.Common.PaymentLocationDto
+        {
+            Latitude = 30.0444,
+            Longitude = 31.2357,
+            Accuracy = 10,
+            Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+        };
+        var (depositPaid, depositErr) = await customerService.ConfirmBookingDepositPaymentAsync(bookingId, "CreditCard", customerId, validLocation);
+        Assert.True(depositPaid, $"Deposit payment should succeed: {depositErr}");
+
+        // 4. Technician starts field service (InProgress)
         var started = await technicianService.StartServiceAsync(bookingId, techId);
         Assert.True(started, "Technician should be able to start service.");
 
@@ -222,9 +241,9 @@ public class EndToEndWorkflowIntegrationTests
         }, techId);
         Assert.True(invoiceIssued);
 
-        // 7. Customer pays remaining balance
-        var remainingPaid = await customerService.PayInvoiceRemainingBalanceAsync(bookingId, "CreditCard", customerId);
-        Assert.True(remainingPaid);
+        // 7. Customer pays remaining balance with verified geolocation
+        var (remainingPaid, remainingError) = await customerService.PayInvoiceRemainingBalanceAsync(bookingId, "CreditCard", customerId, validLocation);
+        Assert.True(remainingPaid, $"Invoice payment should succeed: {remainingError}");
 
         // 8. Assert Completion, Commission and Warranty
         var completedBooking = await context.Bookings
@@ -299,5 +318,62 @@ public class EndToEndWorkflowIntegrationTests
         var dbComplaint = await context.Complaints.FindAsync(complaint.Id);
         Assert.NotNull(dbComplaint);
         Assert.Equal(ComplaintStatus.Resolved, dbComplaint.Status);
+    }
+
+    [Fact]
+    public async Task ScenarioE_TechnicianCannotStartServiceBeforeCustomerPaysDeposit()
+    {
+        // Arrange
+        using var context = CreateTestDbContext();
+        var customerService = new CustomerService(context, _mapper);
+        var technicianService = new TechnicianService(context, _mapper);
+
+        var customer = await context.Customers.FirstAsync();
+        var tech = await context.Technicians.FirstAsync();
+
+        // 1. Create booking (Pending)
+        var bookingId = await customerService.CreateBookingRequestAsync(new CreateBookingViewModel
+        {
+            TechnicianId = tech.Id,
+            PreferredDate = DateTime.UtcNow.AddDays(1),
+            ProblemDescription = "عطل صيانة تجريبي لاختبار القفل",
+            Governorate = "القاهرة",
+            District = "مدينة نصر",
+            AddressDetails = "شارع عباس العقاد"
+        }, customer.Id);
+
+        // 2. Technician accepts booking (Accepted)
+        var accepted = await technicianService.AcceptBookingAsync(bookingId, tech.Id);
+        Assert.True(accepted);
+
+        var booking = await context.Bookings.FindAsync(bookingId);
+        Assert.NotNull(booking);
+        Assert.Equal(BookingStatus.Accepted, booking.Status);
+
+        // 3. ATTEMPT: Technician tries to start service BEFORE customer pays deposit -> MUST BE REJECTED!
+        var canStartWhileAccepted = await technicianService.StartServiceAsync(bookingId, tech.Id);
+        Assert.False(canStartWhileAccepted, "Technician must NOT be able to start service when status is Accepted and deposit is unpaid.");
+        Assert.False(booking.CanTransitionTo(BookingStatus.InProgress), "State machine must forbid Accepted -> InProgress.");
+
+        // 4. Customer pays deposit (Confirmed)
+        var validLocation = new San3ty.Application.Common.PaymentLocationDto
+        {
+            Latitude = 30.0444,
+            Longitude = 31.2357,
+            Accuracy = 10,
+            Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+        };
+        var (depositPaid, _) = await customerService.ConfirmBookingDepositPaymentAsync(bookingId, "CreditCard", customer.Id, validLocation);
+        Assert.True(depositPaid);
+
+        var confirmedBooking = await context.Bookings.FindAsync(bookingId);
+        Assert.Equal(BookingStatus.Confirmed, confirmedBooking?.Status);
+
+        // 5. ATTEMPT: Technician starts service AFTER customer pays deposit -> MUST SUCCEED!
+        var canStartAfterPayment = await technicianService.StartServiceAsync(bookingId, tech.Id);
+        Assert.True(canStartAfterPayment, "Technician must be able to start service once deposit is paid and status is Confirmed.");
+
+        var startedBooking = await context.Bookings.FindAsync(bookingId);
+        Assert.Equal(BookingStatus.InProgress, startedBooking?.Status);
     }
 }

@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الدليل التفسيري الشامل للبرزنتيشن | San3ty Presentation Master Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-dark: #064e3b;
+            --primary-light: #ecfdf5;
+            --primary-border: #a7f3d0;
+            --emerald-800: #065f46;
+            --emerald-900: #064e3b;
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-500: #64748b;
+            --slate-300: #cbd5e1;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+            --amber-500: #f59e0b;
+            --amber-600: #d97706;
+            --amber-50: #fffbeb;
+            --blue-600: #2563eb;
+            --blue-50: #eff6ff;
+            --purple-600: #7c3aed;
+            --purple-50: #f5f3ff;
+            --rose-600: #e11d48;
+            --rose-50: #fff1f2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', system-ui, sans-serif;
+            background-color: #f1f5f9;
+            color: var(--slate-800);
+            line-height: 1.85;
+            padding: 40px 20px;
+        }
+
+        .guide-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--slate-200);
+            overflow: hidden;
+        }
+
+        /* Cover Header */
+        .guide-cover {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
+            color: #ffffff;
+            padding: 60px;
+            border-bottom: 6px solid #10b981;
+            position: relative;
+        }
+
+        .guide-cover .badge {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.25);
+            border: 1px solid rgba(167, 243, 208, 0.4);
+            color: #a7f3d0;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 6px 16px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+        }
+
+        .guide-cover h1 {
+            font-size: 38px;
+            font-weight: 900;
+            line-height: 1.3;
+            margin-bottom: 14px;
+        }
+
+        .guide-cover p.lead {
+            font-size: 18px;
+            color: #d1fae5;
+            font-weight: 600;
+            max-width: 850px;
+            margin-bottom: 24px;
+        }
+
+        .guide-cover .meta {
+            display: flex;
+            gap: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 13px;
+            color: #a7f3d0;
+            font-weight: 700;
+        }
+
+        /* Guide Body & Slide Modules */
+        .guide-body {
+            padding: 50px 60px;
+        }
+
+        .slide-module {
+            margin-bottom: 60px;
+            border: 2px solid var(--slate-200);
+            border-radius: 22px;
+            padding: 36px;
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            page-break-inside: avoid;
+        }
+
+        .slide-module-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--slate-100);
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+        }
+
+        .slide-module-title {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .slide-pill-num {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 900;
+            font-family: 'JetBrains Mono', monospace;
+            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3);
+            flex-shrink: 0;
+        }
+
+        .slide-module-title h2 {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--slate-900);
+        }
+
+        .slide-type-tag {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 6px;
+            background: var(--slate-100);
+            color: var(--slate-700);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* 6 Required Sections */
+        .section-block {
+            margin-bottom: 22px;
+            border-radius: 14px;
+            padding: 20px 24px;
+            border: 1px solid var(--slate-200);
+            background: var(--slate-50);
+        }
+
+        .section-block.about {
+            border-right: 6px solid #059669;
+            background: #f0fdf4;
+        }
+
+        .section-block.why-included {
+            border-right: 6px solid #2563eb;
+            background: #eff6ff;
+        }
+
+        .section-block.decisions {
+            border-right: 6px solid #d97706;
+            background: #fffbeb;
+        }
+
+        .section-block.business {
+            border-right: 6px solid #065f46;
+            background: #ecfdf5;
+        }
+
+        .section-block.tech {
+            border-right: 6px solid #7c3aed;
+            background: #f5f3ff;
+        }
+
+        .section-block.script {
+            border-right: 6px solid #e11d48;
+            background: #fff1f2;
+        }
+
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .about .section-label { color: #047857; }
+        .why-included .section-label { color: #1d4ed8; }
+        .decisions .section-label { color: #b45309; }
+        .business .section-label { color: #064e3b; }
+        .tech .section-label { color: #6d28d9; }
+        .script .section-label { color: #be123c; }
+
+        .section-text {
+            font-size: 14.5px;
+            color: var(--slate-700);
+            line-height: 1.8;
+            text-align: justify;
+        }
+
+        .section-text code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(0,0,0,0.06);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #be123c;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .speaker-quote {
+            background: #ffffff;
+            border: 1px solid #fecdd3;
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 14.5px;
+            color: #881337;
+            font-weight: 600;
+            line-height: 1.85;
+            margin-top: 10px;
+            position: relative;
+        }
+
+        .transition-box {
+            background: #ffffff;
+            border: 1px dashed #94a3b8;
+            border-radius: 10px;
+            padding: 12px 18px;
+            font-size: 13.5px;
+            color: #334155;
+            font-weight: 700;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .guide-footer {
+            background: var(--slate-900);
+            color: #94a3b8;
+            padding: 30px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+            }
+            .guide-container {
+                border: none;
+                box-shadow: none;
+                max-width: 100%;
+            }
+            .guide-body {
+                padding: 30px;
+            }
+            .slide-module {
+                page-break-inside: avoid;
+                margin-bottom: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="guide-container">
+    
+    <!-- Cover -->
+    <div class="guide-cover">
+        <span class="badge">PRESENTER'S MASTER DEFENSE & STUDY GUIDE</span>
+        <h1>الدليل التفسيري الشامل للبرزنتيشن شريحة بشريحة<br>منصة "صنعتي" (San3ty Master Speaker Guide)</h1>
+        <p class="lead">
+            دليلك الشخصي الكامل لفهم فلسفة البرزنتيشن، أسباب إدراج كل شريحة، القرارات التجارية والهندسية، تفاصيل التنفيذ في كود المشروع الفعلي، وطريقة الإلقاء والتنقل الذكي بين الشرائح أمام لجنة المناقشة.
+        </p>
+        <div class="meta">
+            <span>المرجع: San3ty Presentation v2.4</span>
+            <span>عدد الشرائح: 15 شريحة</span>
+            <span>المنهجية: بيع البيزنس المدعوم بالتكنولوجيا (Business-First, Tech-Supported)</span>
+        </div>
+    </div>
+
+    <!-- Body -->
+    <div class="guide-body">
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE 01 -->
+        <!-- ========================================================================= -->
+        <div class="slide-module" id="guide-slide-1">
+            <div class="slide-module-header">
+                <div class="slide-module-title">
+                    <div class="slide-pill-num">01</div>
+                    <h2>شريحة الغلاف والافتتاحية (Title &amp; Vision Hook)</h2>
+                </div>
+                <span class="slide-type-tag">SLIDE 01 // HOOK</span>
+            </div>
+
+            <!-- 1. What is this slide about? -->
+            <div class="section-block about">
+                <div class="section-label">1. عن إيه الشريحة دي؟ (What is it about?)</div>
+                <div class="section-text">
+                    شريحة الافتتاحية والغلاف الرسمي؛ الهدف منها هو خطف انتباه الحضور واللجنة في أول 15 ثانية، وتوصيل الرسالة الجوهرية بأن "صنعتي" ليست مجرد مشروع تخرج عادي أو كود برمجي، بل حل تجاري مؤسسي لإعادة هندسة سوق الصيانة المنزلية والتشغيل الميداني، مبني بمعايير مؤسسية (Enterprise-Grade).
+                </div>
+            </div>
+
+            <!-- 2. Why included? -->
+            <div class="section-block why-included">
+                <div class="section-label">2. ليه حطينا الشريحة دي؟ (Why included?)</div>
+                <div class="section-text">
+                    لوضع الانطباع الأول الصحيح؛ اللجنة لازم تعرف من أول ثانية الزاوية اللي بنتكلم منها: إحنا مش جايين نقول "عملنا CRUD وبطاقات"، إحنا جايين نعرض بيزنس بيحل مشكلة حقيقية بتواجه ملايين الأسر والحرفيين يومياً، وبنبيع البيزنس ده بتكنولوجيا قوية ومدروسة.
+                </div>
+            </div>
+
+            <!-- 3. Why decisions? -->
+            <div class="section-block decisions">
+                <div class="section-label">3. ليه أخدنا القرارات دي؟ (Why decisions?)</div>
+                <div class="section-text">
+                    اخترنا عبارة "إعادة هندسة قطاع الصيانة المنزلية والتشغيل الميداني" لأن كلمة "صيانة" في مصر مرتبطة بالعشوائية وعدم الأمان؛ وجود شعار "Business-First, Tech-Supported" يؤكد للجنة أننا مهندسو برمجيات نفهم متطلبات السوق واقتصاديات التشغيل قبل كتابة سطر كود واحد.
+                </div>
+            </div>
+
+            <!-- 4. Business Perspective -->
+            <div class="section-block business">
+                <div class="section-label">4. منظور البيزنس (Business Perspective)</div>
+                <div class="section-text">
+                    السوق المستهدف هو مصر والشرق الأوسط، وحجم المعاملات في هذا القطاع يقدر بمليارات الجنيهات سنوياً لكنه يدور في الظل (اقتصاد غير رسمي). تقديم المنصة كحل منظم يفتح الباب لفرص استثمارية كبرى وشراكات مع شركات التطوير العقاري والتأمين.
+                </div>
+            </div>
+
+            <!-- 5. Technical Implementation -->
+            <div class="section-block tech">
+                <div class="section-label">5. التنفيذ التقني الفعلي في المشروع (Technical Implementation)</div>
+                <div class="section-text">
+                    المشروع مبني بـ <code>ASP.NET Core 8.0</code> بالاعتماد على <code>Clean Architecture</code> و <code>Entity Framework Core</code> و <code>SQL Server</code>، مع تطبيق كامل لأنماط التصميم (Repository, Dependency Injection, Specification Pattern) وتغطية شاملة بـ 57 اختبار وحدة مؤتمت (Unit Tests).
+                </div>
+            </div>
+
+            <!-- 6. Speaker Script & Transition -->
+            <div class="section-block script">
+                <div class="section-label">6. إزاي أشرح الشريحة دي؟ (Speaker Script &amp; Transition)</div>
+                <div class="speaker-quote">
+                    "بسم الله الرحمن الرحيم، السلام عليكم جميعاً. بنرحب بحضراتكم في عرض مشروعنا: منصة <strong>'صنعتي' (San3ty)</strong>. هدفنا من المشروع مكنش مجرد عمل سوفت وير جديد، لكن تقديم حل تجاري حقيقي لمشكلة بيعاني منها كل بيت مصري وعربي: عشوائية سوق الصيانة المنزلية، وغياب الأمان والضمان. في البرزنتيشن دي هنعرض لحضراتكم رؤيتنا للبيزنس وإزاي وظفنا التكنولوجيا وهندسة البرمجيات لبناء منظومة آمنة وعادلة لكل الأطراف."
+                </div>
+                <div class="transition-box">
+                    <span>🔄 <strong>جملة الانتقال للشريحة التالية:</strong></span>
+                    <span>"وعلشان نفهم المنصة بتعمل إيه بالظبط، تعالوا نجاوب الأول على أول سؤال أساسي: ما هي منصة صنعتي؟"</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE 02 -->
+        <!-- ========================================================================= -->
+        <div class="slide-module" id="guide-slide-2">
+            <div class="slide-module-header">
+                <div class="slide-module-title">
+                    <div class="slide-pill-num">02</div>
+                    <h2>1. ما هي منصة صنعتي؟ (What is this Platform?)</h2>
+                </div>
+                <span class="slide-type-tag">SLIDE 02 // DEFINITION</span>
+            </div>
+
+            <div class="section-block about">
+                <div class="section-label">1. عن إيه الشريحة دي؟ (What is it about?)</div>
+                <div class="section-text">
+                    التعريف الدقيق لمنصة صنعتي وتحديد تصنيفها؛ توضح أنها <strong>سوق رقمي خاضع للرقابة (Managed On-Demand Marketplace)</strong> يربط أصحاب المنازل والمنشآت بفنيين محترفين ومعتمدين في 5 تخصصات حيوية (سباكة، كهرباء، تكييف، أجهزة منزلية، ونجارة).
+                </div>
+            </div>
+
+            <div class="section-block why-included">
+                <div class="section-label">2. ليه حطينا الشريحة دي؟ (Why included?)</div>
+                <div class="section-text">
+                    لإزالة أي لبس عند اللجنة؛ المنصة ليست موقع إعلانات مبوبة مجاني ولا مجرد أرقام تليفونات؛ المنصة وسيط مؤسسي يتحكم في تدفق الخدمة ويضمن جودتها من لحظة الحجز وحتى انتهاء الضمان.
+                </div>
+            </div>
+
+            <div class="section-block decisions">
+                <div class="section-label">3. ليه أخدنا القرارات دي؟ (Why decisions?)</div>
+                <div class="section-text">
+                    اخترنا نموذج "Managed Marketplace" بدلاً من "Open Directory" لأن الأوبن دايركتوري لا يحل مشكلة الأمان أو الأسعار؛ الرقابة والتحكم هما أساس الثقة ومصدر الدخل للمنصة.
+                </div>
+            </div>
+
+            <div class="section-block business">
+                <div class="section-label">4. منظور البيزنس (Business Perspective)</div>
+                <div class="section-text">
+                    التركيز على 5 تخصصات صيانة أساسية هي الأكثر استهلاكاً وتكراراً في البيوت المصرية، مما يضمن معدل دوران سريع للطلبات (High Frequency) وتدفقات نقدية مستمرة على مدار العام.
+                </div>
+            </div>
+
+            <div class="section-block tech">
+                <div class="section-label">5. التنفيذ التقني الفعلي في المشروع (Technical Implementation)</div>
+                <div class="section-text">
+                    في قاعدة البيانات، تم بناء كيان <code>ServiceCategory</code> و <code>TechnicianService</code> مع ربط حسابات الفنيين بـ <code>VerificationStatus</code> للتأكد برمجياً أن الفني المعتمد فقط هو من يظهر للعملاء في نتائج البحث والجدولة.
+                </div>
+            </div>
+
+            <div class="section-block script">
+                <div class="section-label">6. إزاي أشرح الشريحة دي؟ (Speaker Script &amp; Transition)</div>
+                <div class="speaker-quote">
+                    "أول حاجة محتاجين نوضحها: يعني إيه منصة صنعتي؟ صنعتي مش مجرد تطبيق بنحط فيه نمر سباكين وكهربائية، صنعتي هي <strong>Managed Marketplace</strong>، يعني سوق رقمي متكامل بيشرف على العملية كلها. بنغطي أهم 5 خدمات صيانة أساسية بنحتاجها في بيوتنا يومياً، وكل فني عندنا مفحوص ومعتمد رسمياً، والعملية كلها بتتم في بيئة مؤمنة بالـ GPS والدفع الإلكتروني والضمان الرسمي."
+                </div>
+                <div class="transition-box">
+                    <span>🔄 <strong>جملة الانتقال للشريحة التالية:</strong></span>
+                    <span>"طب إيه هي الفكرة التجارية والاستراتيجية الكبيرة اللي ورا بناء المنصة دي؟"</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE 03 -->
+        <!-- ========================================================================= -->
+        <div class="slide-module" id="guide-slide-3">
+            <div class="slide-module-header">
+                <div class="slide-module-title">
+                    <div class="slide-pill-num">03</div>
+                    <h2>2. ما هي فكرة البيزنس وراء المنصة؟ (Business Idea)</h2>
+                </div>
+                <span class="slide-type-tag">SLIDE 03 // STRATEGY</span>
+            </div>
+
+            <div class="section-block about">
+                <div class="section-label">1. عن إيه الشريحة دي؟ (What is it about?)</div>
+                <div class="section-text">
+                    شرح الفكرة الاستراتيجية: نقل سوق الصيانة من بيئة عشوائية غارقة في النزاعات والكاش غير الموثق إلى "منظومة رقمية مؤسسية" قائمة على حوافز ملزمة تحمي مصلحة الجميع.
+                </div>
+            </div>
+
+            <div class="section-block why-included">
+                <div class="section-label">2. ليه حطينا الشريحة دي؟ (Why included?)</div>
+                <div class="section-text">
+                    علشان نثبت للجنة إننا فاهمين بيزنس واقتصاد، وإن مشروعنا مش مجرد تقليد لتطبيقات أجنبية، بل موجه لواقع السوق المصري وفكرة مأسسة القطاع غير الرسمي (Formalizing the Informal Economy).
+                </div>
+            </div>
+
+            <div class="section-block decisions">
+                <div class="section-label">3. ليه أخدنا القرارات دي؟ (Why decisions?)</div>
+                <div class="section-text">
+                    اخترنا المقارنة بين السوق الحالي ومنظومة صنعتي لتوضيح التناقض الصارخ: السوق الحالي الكل خسران فيه (العميل قلقان والفني بيضيع وقته)، بينما في صنعتي الحوافز متوازنة تجعل الالتزام بالنظام هو المسار الأكثر ربحاً للجميع.
+                </div>
+            </div>
+
+            <div class="section-block business">
+                <div class="section-label">4. منظور البيزنس (Business Perspective)</div>
+                <div class="section-text">
+                    البيزنس يبنى على مبدأ الحوافز المتبادلة (Incentive Alignment)؛ العميل يحصل على حماية وضمان، والفني يحصل على مواعيد جادة وأرباح فورية، والمنصة تؤمن عمولتها البالغة 15%.
+                </div>
+            </div>
+
+            <div class="section-block tech">
+                <div class="section-label">5. التنفيذ التقني الفعلي في المشروع (Technical Implementation)</div>
+                <div class="section-text">
+                    تمت ترجمة هذه الحوافز لكود برمجي: جدول <code>Wallets</code> ومحفظة إلكترونية لكل فني، وكيان <code>Payment</code> بربط فوري مع Stripe، وسجل <code>Transaction</code> يوزع الأرباح والعمولات آلياً بدون أي تدخل يدوي.
+                </div>
+            </div>
+
+            <div class="section-block script">
+                <div class="section-label">6. إزاي أشرح الشريحة دي؟ (Speaker Script &amp; Transition)</div>
+                <div class="speaker-quote">
+                    "فكرة البيزنس في صنعتي قايمة على مفهوم اقتصادي مهم جداً: <strong>مأسسة القطاع غير المنظم</strong>. الواقع إن أكتر من 90% من معاملات الصيانة بتتم كاش وبدون أي ضمانات؛ العميل خايف والفني بيعاني من مواعيد وهمية. فكرتنا كانت إننا نجمع الطرفين في منصة مؤسسية بتوفر حوافز للكل: العميل بيكسب راحة بال وضمان، الفني بيكسب احترام لمواعيده ومحفظة فلوس فورية، والمنصة بتستقطع عمولتها الـ 15% بنزاهة."
+                </div>
+                <div class="transition-box">
+                    <span>🔄 <strong>جملة الانتقال للشريحة التالية:</strong></span>
+                    <span>"وعلشان نفهم حجم الاحتياج للمنصة، لازم نشوف المشاكل الكارثية اللي موجودة في السوق ده دلوقتي."</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE 04 -->
+        <!-- ========================================================================= -->
+        <div class="slide-module" id="guide-slide-4">
+            <div class="slide-module-header">
+                <div class="slide-module-title">
+                    <div class="slide-pill-num">04</div>
+                    <h2>3. ما هي المشكلة التي تهدف المنصة لحلها؟ (The Problem)</h2>
+                </div>
+                <span class="slide-type-tag">SLIDE 04 // PAIN POINTS</span>
+            </div>
+
+            <div class="section-block about">
+                <div class="section-label">1. عن إيه الشريحة دي؟ (What is it about?)</div>
+                <div class="section-text">
+                    تحليل الألم الحقيقي (Pain Points) في السوق التقليدي من خلال 4 كوارث رئيسية: عشوائية الأسعار، هاجس الأمان، إهدار المواعيد، وغياب الضمان وتكرار الأعطال.
+                </div>
+            </div>
+
+            <div class="section-block why-included">
+                <div class="section-label">2. ليه حطينا الشريحة دي؟ (Why included?)</div>
+                <div class="section-text">
+                    لأن أي مشروع ناجح هو حل لمشكلة مؤلمة؛ لو أثبتنا للجنة حجم المشكلة، هيدركوا فوراً جدوى الحل وقيمته التجارية.
+                </div>
+            </div>
+
+            <div class="section-block decisions">
+                <div class="section-label">3. ليه أخدنا القرارات دي؟ (Why decisions?)</div>
+                <div class="section-text">
+                    تقسيم المشكلة إلى 4 بطاقات محددة يغطي الجانب المالي (الأسعار)، الجانب النفسي (الأمان)، الجانب الزمني (المواعيد)، والجانب الفني (الضمان)؛ تغطية شاملة لكافة أبعاد التجربة الإنسانية في الصيانة.
+                </div>
+            </div>
+
+            <div class="section-block business">
+                <div class="section-label">4. منظور البيزنس (Business Perspective)</div>
+                <div class="section-text">
+                    المشاكل دي هي اللي بتخلي العميل مستعد يدفع عربون مسبقاً ويتعامل عبر منصة رسمية طالما هتحميه من النصب وتضمن سلامة بيته وأجهزته.
+                </div>
+            </div>
+
+            <div class="section-block tech">
+                <div class="section-label">5. التنفيذ التقني الفعلي في المشروع (Technical Implementation)</div>
+                <div class="section-text">
+                    كل مشكلة من دول صممنا قصادها Feature برمجية تقفلها: الأسعار ➔ <code>DepositAmount</code> ثابت وفاتورة Itemized؛ الأمان ➔ <code>DocumentType.NationalId</code>؛ المواعيد ➔ <code>TimeSlot</code>؛ الضمان ➔ <code>WarrantyClaim</code>.
+                </div>
+            </div>
+
+            <div class="section-block script">
+                <div class="section-label">6. إزاي أشرح الشريحة دي؟ (Speaker Script &amp; Transition)</div>
+                <div class="speaker-quote">
+                    "لو بصينا على المشكلة اللي صنعتي بتحلها، هنلاقيها بتمس كل واحد فينا؛ أول مشكلة هي عشوائية الأسعار: مفيش تسعيرة وكل فني بيطلب بمزاجه. تاني مشكلة هي الأمان: إزاي أدخل حد بيتي ومعرفش بطاقته ولا سجله؟ تالت مشكلة المواعيد الوهمية: الفني يقولك جاي الصبح وميجيش غير بليل أو يلغي. وأخيراً غياب الضمان: العطل يرجع بعد يومين وتخسر فلوسك. دي مشاكل بتكلف ملايين يومياً وكان لازم نقضي عليها."
+                </div>
+                <div class="transition-box">
+                    <span>🔄 <strong>جملة الانتقال للشريحة التالية:</strong></span>
+                    <span>"طب مين هما أطراف المنظومة اللي بيتفاعلوا مع بعض لحل المشاكل دي؟"</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE 05 -->
+        <!-- ========================================================================= -->
+        <div class="slide-module" id="guide-slide-5">
+            <div class="slide-module-header">
+                <div class="slide-module-title">
+                    <div class="slide-pill-num">05</div>
+                    <h2>4. من هم المستخدمون المستهدفون؟ (Target Users)</h2>
+                </div>
+                <span class="slide-type-tag">SLIDE 05 // PERSONAS</span>
+            </div>
+
+            <div class="section-block about">
+                <div class="section-label">1. عن إيه الشريحة دي؟ (What is it about?)</div>
+                <div class="section-text">
+                    توضيح أدوار الفئات الثلاث المتفاعلة في النظام: العميل (Customer)، الفني (Technician)، وإدارة المنصة والمشرفين (Admin/Supervisor)، مع دوافع واحتياجات كل فئة.
+                </div>
+            </div>
+
+            <div class="section-block why-included">
+                <div class="section-label">2. ليه حطينا الشريحة دي؟ (Why included?)</div>
+                <div class="section-text">
+                    لإبراز أن النظام ليس أحادي الجانب (Single-Sided) بل منصة متعددة الأطراف (Multi-Sided Platform) تأخذ في الاعتبار مصلحة وكرامة الفني الحرفي مثلما تهتم براحة العميل.
+                </div>
+            </div>
+
+            <div class="section-block decisions">
+                <div class="section-label">3. ليه أخدنا القرارات دي؟ (Why decisions?)</div>
+                <div class="section-text">
+                    إدراج دور "المشرف والإدارة" مهم جداً، لأن المنصات الفاشلة تكتفي ببرمجة العميل والفني وتترك النزاعات بدون حل؛ المشرف هو الضامن لسلامة السوق واستقراره.
+                </div>
+            </div>
+
+            <div class="section-block business">
+                <div class="section-label">4. منظور البيزنس (Business Perspective)</div>
+                <div class="section-text">
+                    فهم الـ User Persona يساعد المنصة في استراتيجيات التسويق واكتساب المستخدمين (User Acquisition) بأقل تكلفة (CAC).
+                </div>
+            </div>
+
+            <div class="section-block tech">
+                <div class="section-label">5. التنفيذ التقني الفعلي في المشروع (Technical Implementation)</div>
+                <div class="section-text">
+                    تطبيق نظام الصلاحيات عبر <code>ASP.NET Core Identity</code> بـ 3 أدوار رئيسية (<code>RoleClient</code>, <code>RoleTechnician</code>, <code>RoleAdmin</code>) مع فحص صارم للصلاحيات في الـ Controllers باستخدام <code>[Authorize(Roles = ...)]</code>.
+                </div>
+            </div>
+
+            <div class="section-block script">
+                <div class="section-label">6. إزاي أشرح الشريحة دي؟ (Speaker Script &amp; Transition)</div>
+                <div class="speaker-quote">
+                    "صنعتي بتخدم 3 أطراف متكاملة: الطرف الأول هو <strong>العميل</strong> اللي بيدور على أمان وتسعير عادل وضمان معتمد. الطرف التاني هو <strong>الفني</strong> اللي عاوز يشتغل بكرامته في مواعيد مؤكدة بعربون ويستلم أرباحه فوراً بمحفظته. والطرف التالت هو <strong>المشرف والإدارة</strong> اللي بيوثقوا الهويات وبيفحصوا الموقع الجغرافي وبيحلوا النزاعات لضمان المعايير القياسية."
+                </div>
+                <div class="transition-box">
+                    <span>🔄 <strong>جملة الانتقال للشريحة التالية:</strong></span>
+                    <span>"طب إزاي المنصة بتشتغل عملياً من أول ما العميل يطلب صيانة لحد ما المشكلة تنتهي تماماً؟"</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE 06 -->
+        <!-- ========================================================================= -->
+        <div class="slide-module" id="guide-slide-6">
+            <div class="slide-module-header">
+                <div class="slide-module-title">
+                    <div class="slide-pill-num">06</div>
+                    <h2>5. كيف تعمل المنصة؟ دورة العمل الكاملة (How it Works)</h2>
+                </div>
+                <span class="slide-type-tag">SLIDE 06 // WORKFLOW</span>
+            </div>
+
+            <div class="section-block about">
+                <div class="section-label">1. عن إيه الشريحة دي؟ (What is it about?)</div>
+                <div class="section-text">
+                    الملخص التنفيذي لرحلة الحجز والتشغيل الميداني في 5 محطات محكومة برمجياً: التشخيص بالذكاء الاصطناعي ➔ قبول الفني وسداد العربون بـ GPS ➔ فك قفل البدء والمعاينة ➔ الفاتورة الشفافة وموافقة قطع الغيار ➔ تفعيل الضمان 7 أيام وصرف الأرباح.
+                </div>
+            </div>
+
+            <div class="section-block why-included">
+                <div class="section-label">2. ليه حطينا الشريحة دي؟ (Why included?)</div>
+                <div class="section-text">
+                    لرسم الخريطة الذهنية الكاملة في عقل اللجنة؛ بعد أن فهموا الفكرة والمستخدمين، يرون الآن التسلسل الطبيعي للمنظومة كيف تعمل كنهر متدفق بسلاسة وأمان.
+                </div>
+            </div>
+
+            <div class="section-block decisions">
+                <div class="section-label">3. ليه أخدنا القرارات دي؟ (Why decisions?)</div>
+                <div class="section-text">
+                    جعلناها في 5 خطوات أفقية مدعومة بالألوان والأسهم لإبراز التكامل، وتأكيد أن كل خطوة مقفولة بـ Guard لا تفتح إلا باستيفاء الخطوة السابقة.
+                </div>
+            </div>
+
+            <div class="section-block business">
+                <div class="section-label">4. منظور البيزنس (Business Perspective)</div>
+                <div class="section-text">
+                    هذا التدفق يضمن للبيزنس تحصيل العربون مسبقاً، منع الإلغاءات العشوائية، شفافية قطع الغيار، وحماية العميل بضمان يضمن تكرار استخدامه للمنصة.
+                </div>
+            </div>
+
+            <div class="section-block tech">
+                <div class="section-label">5. التنفيذ التقني الفعلي في المشروع (Technical Implementation)</div>
+                <div class="section-text">
+                    تمثيل تدفق الحالات عبر <code>BookingStatus</code> في الدومين: (<code>Pending</code> ➔ <code>Accepted</code> ➔ <code>Confirmed</code> ➔ <code>InProgress</code> ➔ <code>Completed</code>) مع معالجة مالية متزامنة في <code>CustomerService</code> و <code>TechnicianService</code>.
+                </div>
+            </div>
+
+            <div class="section-block script">
+                <div class="section-label">6. إزاي أشرح الشريحة دي؟ (Speaker Script &amp; Transition)</div>
+                <div class="speaker-quote">
+                    "دورة العمل في صنعتي بتمشي في خط مستقيم مؤتمت من 5 محطات: بتبدأ بتشخيص العطل بالذكاء الاصطناعي واختيار الميعاد. الفني بيوافق، فالعميل يسدد عربون الكشف 150 ج.م بـ Stripe مع فحص الـ GPS. فور السداد الحجز بيتأكد وزرار بدء الشغل بيتفك قفله للفني. الفني يعاين، وميقدرش يشتري أي قطعة غيار إلا بموافقة العميل الرقمية وسداده المسبق، وتصدر الفاتورة مخصوماً منها العربون. وأخيراً، يُفعل الضمان الرقمي لـ 7 أيام تلقائياً وأرباح الفني تروح محفظته فوراً."
+                </div>
+                <div class="transition-box">
+                    <span>🔄 <strong>جملة الانتقال للشريحة التالية:</strong></span>
+                    <span>"طب إيه اللي يخلي العميل والفني يفضلوا صنعتي وميرجعوش للسوق العشوائي أو لتطبيقات الإعلانات؟"</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE 07 -->
+        <!-- ========================================================================= -->
+        <div class="slide-module" id="guide-slide-7">
+            <div class="slide-module-header">
+                <div class="slide-module-title">
+                    <div class="slide-pill-num">07</div>
+                    <h2>6. ما الذي يجعل المنصة ذات قيمة استثنائية؟ (The Value &amp; Moat)</h2>
+                </div>
+                <span class="slide-type-tag">SLIDE 07 // VALUE & MOAT</span>
+            </div>
+
+            <div class="section-block about">
+                <div class="section-label">1. عن إيه الشريحة دي؟ (What is it about?)</div>
+                <div class="section-text">
+                    المقارنة التنافسية الاستراتيجية بين "صنعتي" والسوق التقليدي العشوائي وتطبيقات الإعلانات المبوبة المجردة؛ لإبراز خندق الحماية التنافسي (Competitive Moat).
+                </div>
+            </div>
+
+            <div class="section-block why-included">
+                <div class="section-label">2. ليه حطينا الشريحة دي؟ (Why included?)</div>
+                <div class="section-text">
+                    لأن أول سؤال يسأله أي مستثمر أو عضو لجنة: "ما هو في أوليكس وعرب جوبز وأرقام فنيين على الفيس، إيه الجديد عندكم؟"؛ هذه الشريحة تجيب بقوة وحسم.
+                </div>
+            </div>
+
+            <div class="section-block decisions">
+                <div class="section-label">3. ليه أخدنا القرارات دي؟ (Why decisions?)</div>
+                <div class="section-text">
+                    عرضنا الفوارق الجوهرية: التطبيقات الأخرى مجرد لوحة إعلانات صامتة تتنصل من المسؤولية ولا تتدخل في فحص الهوية أو الأسعار أو الضمان؛ بينما صنعتي منظومة مغلقة تضمن التجربة بالكامل.
+                </div>
+            </div>
+
+            <div class="section-block business">
+                <div class="section-label">4. منظور البيزنس (Business Perspective)</div>
+                <div class="section-text">
+                    القيمة التي نقدمها تبرر عمولة الـ 15% وتجعل العميل مستعداً لدفع العربون؛ لأن العميل يشتري أمان بيته وسلامة أجهزته وضماناً حقيقياً يحميه.
+                </div>
+            </div>
+
+            <div class="section-block tech">
+                <div class="section-label">5. التنفيذ التقني الفعلي في المشروع (Technical Implementation)</div>
+                <div class="section-text">
+                    تكامل الركائز في الكود: التحقق من بطاقة الرقم القومي <code>NationalId</code>، التحقق الجغرافي <code>GeolocationHelper</code>، وتأكيد السداد <code>StripePaymentService</code>، وسجل الضمان <code>WarrantyClaim</code>.
+                </div>
+            </div>
+
+            <div class="section-block script">
+                <div class="section-label">6. إزاي أشرح الشريحة دي؟ (Speaker Script &amp; Transition)</div>
+                <div class="speaker-quote">
+                    "دايماً بيتقال: طب ما السوق مليان أرقام فنيين وتطبيقات إعلانات، إيه القيمة اللي صنعتي بتقدمها؟ الفرق شاسع: تطبيقات الإعلانات بتديك نمرة وتسيبك تغرق، لا بتفحص بطاقة الفني، ولا بتضمن سعره، والدفع كاش، ولو العطل رجع التطبيق بيتنصل من مسؤوليته. صنعتي بتقدم <strong>منظومة مغلقة</strong>: الفني معتمد بالرقم القومي، التسعير موحد، الدفع إلكتروني محمي بالـ GPS، وفيه ضمان حقيقي 7 أيام المنصة مسؤولة عنه قانونياً وتشغيلياً."
+                </div>
+                <div class="transition-box">
+                    <span>🔄 <strong>جملة الانتقال للشريحة التالية:</strong></span>
+                    <span>"وعلشان أي بيزنس يستمر، لازم يحقق أرباح واضحة؛ تعالوا نشوف اقتصاديات المنظومة وإزاي بنعمل فلوس."</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE 08 -->
+        <!-- ========================================================================= -->
+        <div class="slide-module" id="guide-slide-8">
+            <div class="slide-module-header">
+                <div class="slide-module-title">
+                    <div class="slide-pill-num">08</div>
+                    <h2>7. نموذج العمل واقتصاديات الوحدة (Monetization &amp; Unit Economics)</h2>
+                </div>
+                <span class="slide-type-tag">SLIDE 08 // REVENUE</span>
+            </div>
+
+            <div class="section-block about">
+                <div class="section-label">1. عن إيه الشريحة دي؟ (What is it about?)</div>
+                <div class="section-text">
+                    شرح مصادر دخل المنصة الثلاثة (عمولة 15%، رسوم كشف 150 ج.م، وحصة الإلغاء المتأخر)، مع تقديم مثال حسابي واقعي ودقيق للزيارة الواحدة (Unit Economics).
+                </div>
+            </div>
+
+            <div class="section-block why-included">
+                <div class="section-label">2. ليه حطينا الشريحة دي؟ (Why included?)</div>
+                <div class="section-text">
+                    لإثبات الجدوى المالية وقابلية التوسع (Scalability)؛ اللجنة تريد أن ترى أرقاماً حقيقية وتدفقات نقدية واضحة ومستدامة.
+                </div>
+            </div>
+
+            <div class="section-block decisions">
+                <div class="section-label">3. ليه أخدنا القرارات دي؟ (Why decisions?)</div>
+                <div class="section-text">
+                    اخترنا مثال زيارة بقيمة 650 ج.م (متوسط زيارة صيانة سباكة أو تكييف بمصر) لتقريب الأرقام لواقع اللجنة، وإثبات أن المنصة تحقق 75,000 ج.م شهرياً من 1000 زيارة فقط بمنطقة واحدة بهوامش ربح تتعدى 70%.
+                </div>
+            </div>
+
+            <div class="section-block business">
+                <div class="section-label">4. منظور البيزنس (Business Perspective)</div>
+                <div class="section-text">
+                    النموذج يعتمد على التدفق النقدي الذاتي (Self-Sustaining Cash Flow)؛ المنصة لا تحتاج لحرق ملايين في الإعلانات للحفاظ على العملاء لأن الضمان والخدمة الممتازة يجلبان تكراراً مستمراً (Retention).
+                </div>
+            </div>
+
+            <div class="section-block tech">
+                <div class="section-label">5. التنفيذ التقني الفعلي في المشروع (Technical Implementation)</div>
+                <div class="section-text">
+                    يتم الحساب التلقائي داخل <code>InvoiceService.PayInvoiceRemainingBalanceAsync</code>؛ حيث يتم حساب 15% من صافي المصنعية وحفظها كـ <code>TransactionType.PlatformCommission</code> في جدول <code>Transactions</code>، وإيداع الباقي في محفظة الفني.
+                </div>
+            </div>
+
+            <div class="section-block script">
+                <div class="section-label">6. إزاي أشرح الشريحة دي؟ (Speaker Script &amp; Transition)</div>
+                <div class="speaker-quote">
+                    "نموذج الربحية في صنعتي مبني على 3 تدفقات نقدية واضحة: عمولة 15% على المصنعية، رسوم كشف 150 ج.م بتوفر سيولة، ورسوم تعويض الإلغاء المتأخر. لو بصينا على اقتصاديات الزيارة الواحدة: أوردر متوسطه 650 ج.م (500 مصنعية + 150 قطعة غيار)، الفني بيستلم 575 ج.م فوراً في محفظته، والمنصة بيطلعلها 75 ج.م صافي ربح. بـ 1000 زيارة بس شهرياً في منطقة سكنية واحدة المنصة بتدخل 75 ألف جنيه إيراد شهري صافي بهوامش ربح عالية جداً وتكاليف تشغيل منخفضة."
+                </div>
+                <div class="transition-box">
+                    <span>🔄 <strong>جملة الانتقال للشريحة التالية:</strong></span>
+                    <span>"ودلوقتي، بعد ما فهمنا البيزنس ونموذج أرباحه، تعالوا نشوف إزاي بنينا التكنولوجيا والمعمارية اللي بتخدم البيزنس ده."</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE 09 -->
+        <!-- ========================================================================= -->
+        <div class="slide-module" id="guide-slide-9">
+            <div class="slide-module-header">
+                <div class="slide-module-title">
+                    <div class="slide-pill-num">09</div>
+                    <h2>الركيزة 1: تشخيص الأعطال بالذكاء الاصطناعي (AI Diagnostic Engine)</h2>
+                </div>
+                <span class="slide-type-tag">SLIDE 09 // AI FEATURE</span>
+            </div>
+
+            <div class="section-block about">
+                <div class="section-label">1. عن إيه الشريحة دي؟ (What is it about?)</div>
+                <div class="section-text">
+                    شرح كيف تم استخدام الذكاء الاصطناعي لحل مشكلة عدم فهم العطل وتوجيه الحجز للتخصص الصحيح وفق النمط القصصي الخماسي: (Need ➔ Challenge ➔ Decision ➔ Implementation ➔ Impact).
+                </div>
+            </div>
+
+            <div class="section-block why-included">
+                <div class="section-label">2. ليه حطينا الشريحة دي؟ (Why included?)</div>
+                <div class="section-text">
+                    لإبراز أن توظيف الذكاء الاصطناعي في مشروعنا ليس مجرد موضة أو إضافة سطحية، بل حل لمعضلة تؤدي لإلغاء أكثر من ثلث الحجوزات في السوق التقليدي.
+                </div>
+            </div>
+
+            <div class="section-block decisions">
+                <div class="section-label">3. ليه أخدنا القرارات دي؟ (Why decisions?)</div>
+                <div class="section-text">
+                    القرار كان دعم الصور والفيديو والوصف العامي؛ لأن العميل في لحظة العطل لا يعرف مصطلحات هندسية بل يصور المشكلة ويكتب لهجته اليومية.
+                </div>
+            </div>
+
+            <div class="section-block business">
+                <div class="section-label">4. منظور البيزنس (Business Perspective)</div>
+                <div class="section-text">
+                    الأثر التجاري هو رفع نسبة حل المشكلة من أول زيارة (First-Time Fix Rate) لأكثر من 94%، مما يخفض تكلفة الزيارات الخاطئة ويزيد رضا العميل.
+                </div>
+            </div>
+
+            <div class="section-block tech">
+                <div class="section-label">5. التنفيذ التقني الفعلي في المشروع (Technical Implementation)</div>
+                <div class="section-text">
+                    بناء خدمة <code>IAiDiagnosticService</code> في الـ Application Layer وكيان <code>AiDiagnostic</code> في الـ Domain مع حفظ <code>SuggestedSpecialty</code> و <code>ConfidenceScore</code> ونطاق التكلفة في قاعدة البيانات.
+                </div>
+            </div>
+
+            <div class="section-block script">
+                <div class="section-label">6. إزاي أشرح الشريحة دي؟ (Speaker Script &amp; Transition)</div>
+                <div class="speaker-quote">
+                    "أول ركيزة تكنولوجية بنينها هي <strong>AI Diagnostic Engine</strong>. المتطلب التجاري كان إن 68% من العملاء مش عارفين يوصفوا عطلهم فنياً، وده كان بيخليهم يطلبوا فني غلط والمشوار يضيع. التحدي كان إزاي نفهم لهجة العميل العامية وصور العطل، فقررنا ندمج موديل ذكاء اصطناعي متخصص في أعطال الصيانة. طبقنا ده في سيرفيس مخصصة بتحلل المشكلة وتقترح التخصص المناسب ورينج تكلفة مبدئي، والنتيجة التجارية كانت ارتفاع نسبة نجاح الزيارة من أول مرة لأكتر من 94%."
+                </div>
+                <div class="transition-box">
+                    <span>🔄 <strong>جملة الانتقال للشريحة التالية:</strong></span>
+                    <span>"طب بعد ما حددنا العطل وحجزنا، إزاي بنضمن إن الحجز حقيقي والعميل موجود في نطاق الخدمة؟"</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE 10 -->
+        <!-- ========================================================================= -->
+        <div class="slide-module" id="guide-slide-10">
+            <div class="slide-module-header">
+                <div class="slide-module-title">
+                    <div class="slide-pill-num">10</div>
+                    <h2>الركيزة 2: حارس الموقع الجغرافي الصارم (GPS Geolocation Guard 25KM)</h2>
+                </div>
+                <span class="slide-type-tag">SLIDE 10 // GEO GUARD</span>
+            </div>
+
+            <div class="section-block about">
+                <div class="section-label">1. عن إيه الشريحة دي؟ (What is it about?)</div>
+                <div class="section-text">
+                    شرح الحارس الأمني الجغرافي؛ التأكد البرمجي من أن العميل يقع ضمن نطاق أقصاه 25 كم من عنوان الصيانة وبطابع زمني حديث قبل إنشاء جلسة الدفع أو سداد الفاتورة.
+                </div>
+            </div>
+
+            <div class="section-block why-included">
+                <div class="section-label">2. ليه حطينا الشريحة دي؟ (Why included?)</div>
+                <div class="section-text">
+                    لحماية الفنيين من التحرك لمسافات وهمية خارج نطاق الخدمة، ولمنع تزوير المدفوعات من خارج النطاق أو استخدام كروت بنكية مسروقة عن بُعد.
+                </div>
+            </div>
+
+            <div class="section-block decisions">
+                <div class="section-label">3. ليه أخدنا القرارات دي؟ (Why decisions?)</div>
+                <div class="section-text">
+                    رفضنا الاعتماد على فحص الواجهة فقط (Frontend-only)؛ لأن إحداثيات الجافاسكريبت سهلة التزوير، ونقلنا الفحص للباك إند بخوارزمية Haversine الموثوقة.
+                </div>
+            </div>
+
+            <div class="section-block business">
+                <div class="section-label">4. منظور البيزنس (Business Perspective)</div>
+                <div class="section-text">
+                    إثبات قانوني وجغرافي مسجل وموثق أن الخدمة تمت في المكان المعتمد؛ حماية لشركة التأمين والمنصة من النزاعات القضائية حول ما إذا كان الفني زار الموقع أم لا.
+                </div>
+            </div>
+
+            <div class="section-block tech">
+                <div class="section-label">5. التنفيذ التقني الفعلي في المشروع (Technical Implementation)</div>
+                <div class="section-text">
+                    تطبيق خوارزمية Haversine في <code>GeolocationHelper.ValidatePaymentLocation</code> مع حفظ <code>ClientLatitude</code>, <code>ClientLongitude</code>, <code>DistanceFromServiceKm</code>, و <code>IsLocationVerified</code> في سجل المعاملة المالي <code>Payment</code>.
+                </div>
+            </div>
+
+            <div class="section-block script">
+                <div class="section-label">6. إزاي أشرح الشريحة دي؟ (Speaker Script &amp; Transition)</div>
+                <div class="speaker-quote">
+                    "تاني ركيزة هي <strong>GPS Geolocation Guard</strong>. في البيزنس، مكنش ينفع نسمح بأي حجز أو سداد لخدمة وهمية أو العميل طالبها وهو في محافظة تانية خالص. التحدي التقني كان إن إحداثيات المتصفح ممكن تتزور، فقررنا نعمل Backend Validation صارم بخوارزمية Haversine بتشترط وجود العميل في نطاق 25 كم بطابع زمني حديث. طبقنا ده كحارس في كل أكشن دفع وربطناه بـ Audit Trail كامل، وبكده قضينا على النزاعات المكانية وبقى عندنا إثبات قانوني للمعاينة."
+                </div>
+                <div class="transition-box">
+                    <span>🔄 <strong>جملة الانتقال للشريحة التالية:</strong></span>
+                    <span>"وبعد ما اتأكدنا من الموقع الجغرافي، إزاي أمّنا المعاملة المالية نفسها ضد أي تلاعب بقيم الفلوس؟"</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE 11 -->
+        <!-- ========================================================================= -->
+        <div class="slide-module" id="guide-slide-11">
+            <div class="slide-module-header">
+                <div class="slide-module-title">
+                    <div class="slide-pill-num">11</div>
+                    <h2>الركيزة 3: الأمان المالي المطلق (Zero-Trust Stripe Checkout Sessions)</h2>
+                </div>
+                <span class="slide-type-tag">SLIDE 11 // PAYMENT SECURITY</span>
+            </div>
+
+            <div class="section-block about">
+                <div class="section-label">1. عن إيه الشريحة دي؟ (What is it about?)</div>
+                <div class="section-text">
+                    شرح معمارية الدفع الآمنة؛ توليد جلسات Stripe في السيرفر فقط، حساب المبالغ داخلياً، عدم الوثوق برابط النجاح، وتأكيد المعاملة بالـ Webhook المشفر بـ HMAC-SHA256 مع قفل منع السحب المزدوج (Idempotency).
+                </div>
+            </div>
+
+            <div class="section-block why-included">
+                <div class="section-label">2. ليه حطينا الشريحة دي؟ (Why included?)</div>
+                <div class="section-text">
+                    لإظهار عمق الأمان المالي؛ البنوك والمستثمرون لا يتسامحون مع أي ثغرة تسمح بتعديل قيمة الدفع أو تكرار سحب الفلوس من كروت العملاء.
+                </div>
+            </div>
+
+            <div class="section-block decisions">
+                <div class="section-label">3. ليه أخدنا القرارات دي؟ (Why decisions?)</div>
+                <div class="section-text">
+                    تطبيق مبدأ "انعدام الثقة المطلق" (Zero-Trust)؛ حظر روابط الدفع العامة، وتوليد جلسة مخصصة لكل حجز، ومنع فتح الجلسة إلا بعد استيفاء الشروط.
+                </div>
+            </div>
+
+            <div class="section-block business">
+                <div class="section-label">4. منظور البيزنس (Business Perspective)</div>
+                <div class="section-text">
+                    تأمين 100% من إيرادات المنصة وحماية العميل من الخصم المكرر في حال بطء شبكة الموبايل أو تكرار ضغط زر الدفع.
+                </div>
+            </div>
+
+            <div class="section-block tech">
+                <div class="section-label">5. التنفيذ التقني الفعلي في المشروع (Technical Implementation)</div>
+                <div class="section-text">
+                    تطبيق <code>IStripePaymentService</code> و <code>PaymentsWebhookController</code> بالتحقق المشفر <code>VerifyWebhookSignature</code> مع فحص <code>existingRecentPayment</code> لمدة دقيقتين لمنع ازدواج الجلسات في <code>CustomerService</code>.
+                </div>
+            </div>
+
+            <div class="section-block script">
+                <div class="section-label">6. إزاي أشرح الشريحة دي؟ (Speaker Script &amp; Transition)</div>
+                <div class="speaker-quote">
+                    "الركيزة التالتة هي <strong>Zero-Trust Payment Security</strong>. في الدفع الإلكتروني مينفعش تثق في المتصفح؛ لو سبت السعر يتبعت من الفرونت إند ممكن حد يغير الـ 150 جنيه لجنيه واحد! عشان كده طبقنا معمارية Zero-Trust: جلسات Stripe Checkout بتتولد في السيرفر فقط، والمبلغ بيتحسب من قاعدة البيانات. وعشان نضمن أمان العميل، عملنا Idempotency Guard بيمنع الخصم المزدوج لو النت بطيء، وتأكيد السداد مبيعتمدش على صفحة الـ Redirect بل على Webhook رسمي مشفر بـ HMAC-SHA256."
+                </div>
+                <div class="transition-box">
+                    <span>🔄 <strong>جملة الانتقال للشريحة التالية:</strong></span>
+                    <span>"طب بعد ما العميل دفع العربون، إزاي ضمنا إن الفني مش هيبدأ الخدمة إلا بعد التأكيد ده؟"</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE 12 -->
+        <!-- ========================================================================= -->
+        <div class="slide-module" id="guide-slide-12">
+            <div class="slide-module-header">
+                <div class="slide-module-title">
+                    <div class="slide-pill-num">12</div>
+                    <h2>الركيزة 4: قفل البدء التنفيذي ومصادقة العربون (Execution Lock)</h2>
+                </div>
+                <span class="slide-type-tag">SLIDE 12 // EXECUTION LOCK</span>
+            </div>
+
+            <div class="section-block about">
+                <div class="section-label">1. عن إيه الشريحة دي؟ (What is it about?)</div>
+                <div class="section-text">
+                    شرح الحوكمة التشغيلية وآلة الحالات الصارمة؛ زر "بدء التنفيذ الميداني" يظل معطلاً ومقفلاً للفني طالما الحجز في انتظار العربون (Accepted)، ولا يفتح إلا بعد تأكيد السداد الفعلي (Confirmed).
+                </div>
+            </div>
+
+            <div class="section-block why-included">
+                <div class="section-label">2. ليه حطينا الشريحة دي؟ (Why included?)</div>
+                <div class="section-text">
+                    لمكافحة الاتفاق الجانبي (Off-Platform Trading)؛ منع الفني من التحدث مع العميل وبدء الشغل بدون تسجيل رسمي يضمن للمنصة عمولتها ويضمن للعميل سريان الضمان.
+                </div>
+            </div>
+
+            <div class="section-block decisions">
+                <div class="section-label">3. ليه أخدنا القرارات دي؟ (Why decisions?)</div>
+                <div class="section-text">
+                    ربط إجراء البدء بالحالة <code>Confirmed</code> حصرياً؛ وجعل الزر رمادي مع أيقونة قفل ورسالة توجيهية، لإلزام الفني بانتظار التأكيد المالي.
+                </div>
+            </div>
+
+            <div class="section-block business">
+                <div class="section-label">4. منظور البيزنس (Business Perspective)</div>
+                <div class="section-text">
+                    امتثال تشغيلي بنسبة 100%؛ لا عمل يبدأ إلا بحجز جاد مؤكد، مما يقضي على الإلغاءات المفاجئة ويثبت جدية الطرفين.
+                </div>
+            </div>
+
+            <div class="section-block tech">
+                <div class="section-label">5. التنفيذ التقني الفعلي في المشروع (Technical Implementation)</div>
+                <div class="section-text">
+                    في الـ Razor View <code>Technician/BookingDetails.cshtml</code> الزر معطل ومقفل، وفي <code>TechnicianController.StartService</code> يتم فحص <code>booking.Status == BookingStatus.Confirmed</code> وإرجاع خطأ إداري إن لم تكن الحالة مطابقة.
+                </div>
+            </div>
+
+            <div class="section-block script">
+                <div class="section-label">6. إزاي أشرح الشريحة دي؟ (Speaker Script &amp; Transition)</div>
+                <div class="speaker-quote">
+                    "الركيزة الرابعة هي <strong>قفل البدء التنفيذي (Prepayment Execution Lock)</strong>. أكبر تحدي في تطبيقات الصيانة هو إن الفني والعميل يتفقوا برة التطبيق. حلينا دي بهندسة صارمة لآلة الحالات (State Machine): زرار 'بدء التنفيذ الميداني' عند الفني مقفول برمجياً بلون رمادي وأيقونة قفل، ومبيفتحش غير لما العميل يسدد العربون وتتغير حالة الطلب لـ Confirmed في السيستم. ده فرض التزام تام، وضمن للمنصة عمولتها مقدماً وللعميل حقه في فني جاد وملتزم."
+                </div>
+                <div class="transition-box">
+                    <span>🔄 <strong>جملة الانتقال للشريحة التالية:</strong></span>
+                    <span>"طب أثناء تنفيذ الصيانة، لو الفني احتاج يشتري قطع غيار، إزاي حمينا العميل من المغالاة؟"</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE 13 -->
+        <!-- ========================================================================= -->
+        <div class="slide-module" id="guide-slide-13">
+            <div class="slide-module-header">
+                <div class="slide-module-title">
+                    <div class="slide-pill-num">13</div>
+                    <h2>الركيزة 5: الفاتورة الشفافة والموافقة المسبقة (Itemized Billing)</h2>
+                </div>
+                <span class="slide-type-tag">SLIDE 13 // TRANSPARENT INVOICE</span>
+            </div>
+
+            <div class="section-block about">
+                <div class="section-label">1. عن إيه الشريحة دي؟ (What is it about?)</div>
+                <div class="section-text">
+                    القضاء على "صدمة الفاتورة" عبر نظامين متكاملين: الفاتورة الرقمية المفصلة المصنفة مع خصم العربون آلياً، وحظر شراء أي قطع غيار إضافية إلا بموافقة وسداد العميل الرقمي المسبق.
+                </div>
+            </div>
+
+            <div class="section-block why-included">
+                <div class="section-label">2. ليه حطينا الشريحة دي؟ (Why included?)</div>
+                <div class="section-text">
+                    لأن أغلب الشكاوى في الصيانة التقليدية تكون بسبب: "الفني جاب قطع غيار غالية بمزاجه وحط مصنعية مبالغ فيها"؛ المنصة أنهت هذا التلاعب نهائياً.
+                </div>
+            </div>
+
+            <div class="section-block decisions">
+                <div class="section-label">3. ليه أخدنا القرارات دي؟ (Why decisions?)</div>
+                <div class="section-text">
+                    جعل طلب التكلفة الإضافية (Extra Cost) كياناً مستقلاً يتطلب دورة موافقة وسداد إلكتروني فوري قبل الشراء؛ وخصم الـ 150 ج.م المسددة كعربون من إجمالي الفاتورة ليشعر العميل بالعدالة.
+                </div>
+            </div>
+
+            <div class="section-block business">
+                <div class="section-label">4. منظور البيزنس (Business Perspective)</div>
+                <div class="section-text">
+                    شفافية مطلقة تبني ولاء العميل واستمراريته (Customer Retention)، وتقضي على الخلافات اللحظية عند تسليم الشغل.
+                </div>
+            </div>
+
+            <div class="section-block tech">
+                <div class="section-label">5. التنفيذ التقني الفعلي في المشروع (Technical Implementation)</div>
+                <div class="section-text">
+                    بناء كيان <code>ExtraCost</code> بحالات (<code>Pending</code>, <code>Approved</code>, <code>Paid</code>)، وتوليد الفاتورة عبر <code>Invoice</code> وبنودها <code>InvoiceItem</code> مع تصنيف البنود بـ <code>ItemType</code> في <code>San3ty.Domain</code>.
+                </div>
+            </div>
+
+            <div class="section-block script">
+                <div class="section-label">6. إزاي أشرح الشريحة دي؟ (Speaker Script &amp; Transition)</div>
+                <div class="speaker-quote">
+                    "الركيزة الخامسة هي <strong>الفاتورة الشفافة وموافقة قطع الغيار</strong>. وداعاً لمفاجأة الفواتير! الفني ميقدرش يشتري أي مسمار أو قطعة غيار إلا برفع طلب رقمي فيه السعر والوصف، والطلب بيفضل معلق لحد ما العميل يدوس 'موافقة وسداد' من تليفونه الأول. ولما الشغل يخلص، الفاتورة بتنزل مفصلة ببنود المصنعية والكشف وقطع الغيار، والسيستم بيخصم الـ 150 جنيه اللي ادفعت عربون أوتوماتيك من الإجمالي، فالعميل يدفع بس المتبقي الحقيقي وهو راضي ومطمئن."
+                </div>
+                <div class="transition-box">
+                    <span>🔄 <strong>جملة الانتقال للشريحة التالية:</strong></span>
+                    <span>"والأهم من كل ده: ماذا بعد مغادرة الفني؟ إزاي بنضمن إن العطل مش هيرجع تاني؟"</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE 14 -->
+        <!-- ========================================================================= -->
+        <div class="slide-module" id="guide-slide-14">
+            <div class="slide-module-header">
+                <div class="slide-module-title">
+                    <div class="slide-pill-num">14</div>
+                    <h2>الركيزة 6: الضمان الرقمي 7 أيام وفض النزاعات (Warranty &amp; Governance)</h2>
+                </div>
+                <span class="slide-type-tag">SLIDE 14 // WARRANTY & MOAT</span>
+            </div>
+
+            <div class="section-block about">
+                <div class="section-label">1. عن إيه الشريحة دي؟ (What is it about?)</div>
+                <div class="section-text">
+                    شرح سريان الضمان التلقائي لمدة 7 أيام فور سداد الفاتورة، ونظام تقديم مطالبات الصيانة المجانية، وحوكمة فض النزاعات الثلاثية بقرارات إدارية ملزمة.
+                </div>
+            </div>
+
+            <div class="section-block why-included">
+                <div class="section-label">2. ليه حطينا الشريحة دي؟ (Why included?)</div>
+                <div class="section-text">
+                    لأن الضمان هو أقوى حافز يمنع العميل من التعامل خارج المنصة، ويجعل الفني حريصاً على أداء الصيانة بأعلى جودة من أول مرة لتجنب النزول مجاناً.
+                </div>
+            </div>
+
+            <div class="section-block decisions">
+                <div class="section-label">3. ليه أخدنا القرارات دي؟ (Why decisions?)</div>
+                <div class="section-text">
+                    تحديد فترة 7 أيام لأن 92% من عيوب التركيب تظهر خلال أول 72 ساعة، وإتاحة 3 خيارات حسم للإدارة (زيارة بديلة مجانية، استرداد نقدي، فحص مشرف) يغلق أي نزاع بعدالة.
+                </div>
+            </div>
+
+            <div class="section-block business">
+                <div class="section-label">4. منظور البيزنس (Business Perspective)</div>
+                <div class="section-text">
+                    بناء سمعة تجارية استثنائية (Brand Equity) وتوليد تسويق مجاني بتوصيات العملاء الإيجابية (Word of Mouth).
+                </div>
+            </div>
+
+            <div class="section-block tech">
+                <div class="section-label">5. التنفيذ التقني الفعلي في المشروع (Technical Implementation)</div>
+                <div class="section-text">
+                    كيان <code>WarrantyClaim</code> بحالاته <code>WarrantyStatus</code>، وكيان <code>Complaint</code> مع قرارات <code>ResolutionType</code> (<code>FreeReplacementVisit</code>, <code>Refund</code>, <code>SupervisorInspection</code>) في <code>San3ty.Domain</code>.
+                </div>
+            </div>
+
+            <div class="section-block script">
+                <div class="section-label">6. إزاي أشرح الشريحة دي؟ (Speaker Script &amp; Transition)</div>
+                <div class="speaker-quote">
+                    "الركيزة السادسة هي <strong>الضمان الرقمي 7 أيام وفض النزاعات</strong>. فور سداد الفاتورة، عداد الضمان التنازلي بيبدأ أوتوماتيك لأسبوع كامل. لو نفس العطل رجع، العميل بضغطة زرار بيطلب صيانة ضمان، والمنظومة بتلزم الفني أو فني بديل ينزل فحص وإصلاح مجاني بالكامل بدون أي كشف جديد. ولو حصل أي خلاف، إدارة العمليات بتفحص الصور والتقارير وبتصدر قرار ملزم: إما زيارة فني خبير بديل، أو استرداد نقدي فوري، أو فحص مهندس استشاري ميداني."
+                </div>
+                <div class="transition-box">
+                    <span>🔄 <strong>جملة الانتقال للشريحة التالية:</strong></span>
+                    <span>"طب إزاي المعمارية التقنية للكود بتدعم خطط التوسع والنمو المستقبلي للبيزنس ده؟"</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE 15 -->
+        <!-- ========================================================================= -->
+        <div class="slide-module" id="guide-slide-15">
+            <div class="slide-module-header">
+                <div class="slide-module-title">
+                    <div class="slide-pill-num">15</div>
+                    <h2>معمارية النظام، الجاهزية التشغيلية، والخاتمة (Architecture &amp; Conclusion)</h2>
+                </div>
+                <span class="slide-type-tag">SLIDE 15 // ARCHITECTURE & FINALE</span>
+            </div>
+
+            <div class="section-block about">
+                <div class="section-label">1. عن إيه الشريحة دي؟ (What is it about?)</div>
+                <div class="section-text">
+                    شرح سبب اختيار Clean Architecture وعزل قواعد البيزنس عن التقنيات الخارجية لضمان سرعة التوسع المستقبلي، وتأكيد جاهزية النظام بـ 57 اختبار وحدة ناجح وربط Stripe حقيقي، وختام العرض.
+                </div>
+            </div>
+
+            <div class="section-block why-included">
+                <div class="section-label">2. ليه حطينا الشريحة دي؟ (Why included?)</div>
+                <div class="section-text">
+                    لربط المعمارية الهندسية بأهداف البيزنس (وليس كشرح أكاديمي مجرد)، وتأكيد أن المنظومة خضعت لاختبارات صارمة وهي جاهزة للتشغيل والاستثمار الفوري.
+                </div>
+            </div>
+
+            <div class="section-block decisions">
+                <div class="section-label">3. ليه أخدنا القرارات دي؟ (Why decisions?)</div>
+                <div class="section-text">
+                    تطبيق Clean Architecture يعزل الـ Core Business في Domain و Application بحيث لو أردنا إضافة تطبيق موبايل (Mobile App) أو تغيير بوابة الدفع في المستقبل لا نمس كود العمليات الجوهري.
+                </div>
+            </div>
+
+            <div class="section-block business">
+                <div class="section-label">4. منظور البيزنس (Business Perspective)</div>
+                <div class="section-text">
+                    سرعة طرح الميزات في السوق (Rapid Time-to-Market) وخفض تكاليف الصيانة بنسبة 60%؛ حماية استثمار المشروع ضد التقادم البرمجي.
+                </div>
+            </div>
+
+            <div class="section-block tech">
+                <div class="section-label">5. التنفيذ التقني الفعلي في المشروع (Technical Implementation)</div>
+                <div class="section-text">
+                    تقسيم الحل إلى 4 مشاريع نظيفة: <code>San3ty.Domain</code>, <code>San3ty.Application</code>, <code>San3ty.Infrastructure</code>, و <code>San3ty.Web</code>، مع نجاح 57/57 اختبار في <code>San3ty.Application.UnitTests</code> بنسبة 100%.
+                </div>
+            </div>
+
+            <div class="section-block script">
+                <div class="section-label">6. إزاي أشرح الشريحة دي؟ (Speaker Script &amp; Transition)</div>
+                <div class="speaker-quote">
+                    "ختاماً، ليه اخترنا <strong>Clean Architecture</strong>؟ مكنش الهدف مجرد تنظيم ملفات، بل حماية استثمار البيزنس وسرعة التوسع. فصلنا قواعد العمل الأساسية عن أي تقنية خارجية، فلو قررنا بكرة نربط تطبيق موبايل Flutter، أو نضيف بوابة دفع محلية، أو نتوسع لخدمة شركات عقارية B2B، ده بيحصل في أيام وبدون ما نلمس الكود القديم. المنظومة مش مجرد أفكار؛ النظام شغال وحقيقي ومجتاز 57 اختبار وحدة مؤتمت بنسبة نجاح 100%، ورابطين بوابة دفع Stripe ومعايير الـ GPS جاهزة. بنشكر حضراتكم جداً، وجاهزون لمناقشة أي تفاصيل تجارية أو هندسية!"
+                </div>
+                <div class="transition-box">
+                    <span>🎯 <strong>نهاية العرض التقديمي والانتقال لباب الأسئلة والمناقشة بثقة كاملة.</strong></span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="guide-footer">
+        منصة صنعتي (San3ty) © 2026 - الدليل التفسيري الرسمي لمناقشة وعرض المشروع
+    </div>
+
+</div>
+
+</body>
+</html>

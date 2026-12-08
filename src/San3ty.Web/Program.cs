@@ -164,8 +164,9 @@ using (var scope = app.Services.CreateScope())
             context.Database.EnsureCreated();
         }
 
-        await IdentitySeeder.SeedAsync(services);
+        await IdentitySeeder.EnsureIdentitySchemaAsync(context);
         DbSeeder.Seed(context, includeDemoData: app.Environment.IsDevelopment());
+        await IdentitySeeder.SeedAsync(services);
         logger.LogInformation("Database seeded with mock data and Identity roles successfully.");
     }
     catch (Exception ex)
@@ -174,8 +175,9 @@ using (var scope = app.Services.CreateScope())
         try
         {
             context.Database.EnsureCreated();
-            await IdentitySeeder.SeedAsync(services);
+            await IdentitySeeder.EnsureIdentitySchemaAsync(context);
             DbSeeder.Seed(context, includeDemoData: app.Environment.IsDevelopment());
+            await IdentitySeeder.SeedAsync(services);
         }
         catch (Exception innerEx)
         {

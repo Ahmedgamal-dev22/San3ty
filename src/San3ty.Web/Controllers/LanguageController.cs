@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace San3ty.Web.Controllers;
 
+// كنترولر إدارة وتغيير لغات المنصة (العربية / الإنجليزية) وحفظ اختيار المستخدم في الكوكيز
 public class LanguageController : Controller
 {
     // زرار تبديل لغة الموقع بين العربية والإنجليزية

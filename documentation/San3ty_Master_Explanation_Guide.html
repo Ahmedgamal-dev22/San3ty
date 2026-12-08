@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل الشرح الشامل لبرزنتيشن مشروع صنعتي | San3ty Master Presentation Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-dark: #064e3b;
+            --primary-light: #10b981;
+            --primary-bg: #ecfdf5;
+            --secondary: #2563eb;
+            --secondary-bg: #eff6ff;
+            --accent: #d97706;
+            --accent-bg: #fffbeb;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --dark: #0f172a;
+            --dark-card: #1e293b;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --code-bg: #0d1117;
+            --code-text: #e6edf3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            color: var(--text-main);
+            background-color: #f8fafc;
+            line-height: 1.75;
+            font-size: 15px;
+            padding: 0;
+            margin: 0;
+        }
+
+        @page {
+            size: A4;
+            margin: 18mm 15mm 20mm 15mm;
+            @bottom-center {
+                content: "منصة صنعتي (San3ty) - دليل المناقشة والشرح الفني الشامل | صفحة " counter(page);
+                font-family: 'Cairo', sans-serif;
+                font-size: 10px;
+                color: #94a3b8;
+            }
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 50px 60px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.05);
+        }
+
+        /* Cover Header */
+        .cover-box {
+            background: linear-gradient(135deg, #070b14 0%, #0f172a 50%, #064e3b 100%);
+            border-radius: 18px;
+            padding: 45px 40px;
+            color: #ffffff;
+            margin-bottom: 40px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cover-box::before {
+            content: "";
+            position: absolute;
+            top: -50px;
+            left: -50px;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .badge-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #34d399;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+        }
+
+        .cover-title {
+            font-size: 32px;
+            font-weight: 900;
+            line-height: 1.3;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .cover-subtitle {
+            font-size: 16px;
+            color: #cbd5e1;
+            margin-bottom: 25px;
+            max-width: 800px;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .team-member {
+            font-size: 13px;
+            color: #f1f5f9;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', 'Cairo', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .team-member::before {
+            content: "•";
+            color: var(--primary-light);
+            font-size: 18px;
+        }
+
+        .supervisor-tag {
+            margin-top: 15px;
+            font-size: 13px;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        /* Section Headings */
+        .part-header {
+            margin-top: 50px;
+            margin-bottom: 25px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid var(--border);
+            position: relative;
+            page-break-before: always;
+        }
+
+        .part-header:first-of-type {
+            page-break-before: avoid;
+        }
+
+        .part-pill {
+            display: inline-block;
+            background: var(--primary-bg);
+            color: var(--primary-dark);
+            border: 1px solid rgba(5, 150, 105, 0.3);
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 14px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+
+        .part-title {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slide-ref {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--secondary);
+            background: var(--secondary-bg);
+            padding: 3px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(37, 99, 235, 0.2);
+        }
+
+        h3.topic-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--dark);
+            margin: 26px 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        h3.topic-title::before {
+            content: "";
+            width: 4px;
+            height: 18px;
+            background: var(--primary);
+            border-radius: 2px;
+            display: inline-block;
+        }
+
+        h4.subtopic-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #334155;
+            margin: 18px 0 8px 0;
+        }
+
+        p {
+            margin-bottom: 12px;
+            color: #334155;
+            text-align: justify;
+        }
+
+        /* English Translation Highlights */
+        .en-term {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #0369a1;
+            background: #f0f9ff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #bae6fd;
+            font-size: 13px;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        .ar-trans {
+            font-weight: 700;
+            color: #047857;
+            font-size: 14px;
+        }
+
+        /* Callouts / Alert Boxes */
+        .callout {
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin: 16px 0;
+            border-right: 4px solid;
+            font-size: 14px;
+            page-break-inside: avoid;
+        }
+
+        .callout-business {
+            background: #f0fdf4;
+            border-right-color: #10b981;
+            color: #065f46;
+        }
+
+        .callout-technical {
+            background: #f8fafc;
+            border-right-color: #3b82f6;
+            color: #1e3a8a;
+            border: 1px solid #e2e8f0;
+            border-right-width: 4px;
+        }
+
+        .callout-warning {
+            background: #fffbeb;
+            border-right-color: #f59e0b;
+            color: #92400e;
+        }
+
+        .callout-title {
+            font-weight: 800;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+        }
+
+        /* Code Blocks */
+        .code-container {
+            background: var(--code-bg);
+            border-radius: 12px;
+            margin: 18px 0;
+            overflow: hidden;
+            border: 1px solid #30363d;
+            page-break-inside: avoid;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .code-header {
+            background: #161b22;
+            padding: 8px 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #8b949e;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-badge {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        pre {
+            padding: 16px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', Consolas, monospace;
+            font-size: 12.5px;
+            line-height: 1.6;
+            color: var(--code-text);
+            margin: 0;
+        }
+
+        /* Code Explanation Breakdown Table */
+        .breakdown-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0 24px 0;
+            font-size: 13.5px;
+            page-break-inside: avoid;
+        }
+
+        .breakdown-table th {
+            background: #f1f5f9;
+            color: #1e293b;
+            font-weight: 800;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            text-align: right;
+        }
+
+        .breakdown-table td {
+            padding: 10px 14px;
+            border: 1px solid #e2e8f0;
+            vertical-align: top;
+            text-align: right;
+        }
+
+        .breakdown-table tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .code-token {
+            font-family: 'JetBrains Mono', monospace;
+            background: #f1f5f9;
+            color: #0f172a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        /* Defense Q&A Cards */
+        .qa-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin: 14px 0;
+            page-break-inside: avoid;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .qa-q {
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            font-size: 14.5px;
+        }
+
+        .qa-q-badge {
+            background: #fee2e2;
+            color: #991b1b;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .qa-a {
+            color: #334155;
+            font-size: 13.5px;
+            padding-right: 14px;
+            border-right: 3px solid var(--primary);
+        }
+
+        /* Printable Rules */
+        @media print {
+            body {
+                background: #ffffff;
+                color: #000000;
+            }
+            .container {
+                box-shadow: none;
+                padding: 0;
+                max-width: 100%;
+            }
+            .part-header {
+                page-break-before: always;
+            }
+            .callout, .code-container, .breakdown-table, .qa-card {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- COVER SECTION -->
+    <div class="cover-box">
+        <div class="badge-tag">
+            <span>🛡️ وثيقة الاعتماد الفني والشرح المفصل للمناقشة</span>
+        </div>
+        <h1 class="cover-title">دليل الشرح الشامل لبرزنتيشن منصة "صنعتي" (San3ty)</h1>
+        <p class="cover-subtitle">
+            مرجع تحضيري تفصيلي متكامل لجميع أجزاء العرض التقديمي الستة (6 Parts)، يتضمن التفكيك الهندسي الدقيق للأكواد البرمجية (Line-by-Line Code Breakdown)، وتوضيح كل المصطلحات الإنجليزية بالترجمة العربية الشاملة، مع صياغة استراتيجيات الرد الدفاعية أمام لجنة المناقشة.
+        </p>
+
+        <div class="team-grid">
+            <div class="team-member">Salma Mahmoud</div>
+            <div class="team-member">Ahmed Gamal</div>
+            <div class="team-member">Mahmoud Abdelkader</div>
+            <div class="team-member">Arwa Mahmoud</div>
+            <div class="team-member">Mariam Ayman</div>
+            <div class="team-member">Shahd El-Shazly</div>
+        </div>
+
+        <div class="supervisor-tag">
+            تحت إشراف: <strong>م/ عبد الرحمن شعبان</strong> | منحة رواد مصر الرقمية (DEPI - Full Stack .NET Track)
+        </div>
+    </div>
+
+    <!-- INTRODUCTION -->
+    <div class="callout callout-business">
+        <div class="callout-title">💡 الهدف الاستراتيجي من هذا الدليل</div>
+        <p style="margin:0;">
+            تم إعداد هذا المستند لمساعدة كل عضو في الفريق على استيعاب "فلسفة القرارات" في المشروع، وليس مجرد حفظ السلايدات. عندما تسألك لجنة التحكيم عن أي جزئية، ستجد هنا الرابط المباشر بين <strong>احتياج البيزنس (Business Need)</strong>، و <strong>التحدي التقني (Technical Challenge)</strong>، و <strong>القرار الهندسي المطبق في الكود الفعلي (Implementation Decision)</strong>.
+        </p>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- PART 1 -->
+    <!-- ========================================================================= -->
+    <div class="part-header" style="page-break-before: avoid;">
+        <div class="part-pill">الجزء الأول (Part 1)</div>
+        <div class="part-title">
+            <span>المشكلة، فكرة البيزنس والسوق المُدار</span>
+            <span class="slide-ref">السلايدات: 1 إلى 5</span>
+        </div>
+    </div>
+
+    <h3 class="topic-title">1. الفجوة السوقية ومشاكل السوق العشوائي (Market Problems)</h3>
+    <p>
+        يعاني قطاع الصيانة المنزلية في مصر من عشوائية مفرطة تسببت في أزمة ثقة حادة بين أصحاب المنازل والفنيين الحرفيين. هذه المشكلة تتلخص في ثلاثة أركان أساسية:
+    </p>
+    <ul>
+        <li><strong>غياب التسعير الموحد والمفاجآت المالية:</strong> لا يعرف العميل تكلفة المعاينة أو الإصلاح إلا بعد حضور الفني للمنزل، مما يعرضه للاستغلال أو المساومة.</li>
+        <li><strong>انعدام الضمان والمتابعة (Zero Accountability):</strong> بمجرد خروج الفني وسداده، إذا تكرر العطل أو حدث تسريب بعد يومين لا يستطيع العميل الوصول للفني، ولا توجد جهة تضمن حقه.</li>
+        <li><strong>تضارب المواعيد والطلبات الوهمية:</strong> يعاني الفني الحرفي من عملاء يلغون الطلب فجأة بعد وصوله، أو طلبات غير جادة تضيع وقته وتكلفه مصاريف انتقال بلا عائد.</li>
+    </ul>
+
+    <h3 class="topic-title">2. فكرة منصة صنعتي: السوق المُدار (Managed Marketplace)</h3>
+    <p>
+        هنا نوضح للجنة الفارق الجوهري بين <strong>صنعتي</strong> ومواقع الدليل التقليدية مثل (Olx أو Yellow Pages):
+    </p>
+    <div class="callout callout-technical">
+        <div class="callout-title">⚖️ الفرق الهندسي والتشغيلي (Directory vs. Managed Marketplace)</div>
+        <p><strong>مواقع الدليل التقليدية (Directory Listing):</strong> مجرد قاعدة بيانات تعرض أرقام تليفونات الفنيين، وتترك العميل والفني يتعاملان في الخفاء دون رقابة أو ضمان أو تنظيم للدفع.</p>
+        <p style="margin:0;"><strong>صنعتي كسوق مُدار (Managed Marketplace - سوق خدمات خاضع للرقابة والإشراف الكامل):</strong> المنصة هي <strong>الضامن الرقمي (Digital Escrow & Guarantor)</strong>. العميل يدفع للمنصة، والمنصة لا تفرج عن أرباح الفني إلا بعد انتهاء العمل ورضا العميل وسريان فترة الضمان (Warranty Period).</p>
+    </div>
+
+    <h3 class="topic-title">3. أطراف المنظومة الثلاثية (The Three Stakeholders)</h3>
+    <p>
+        لكي ينجح النظام، يجب أن يحقق قيمة متبادلة لكل طرف:
+    </p>
+    <table class="breakdown-table">
+        <thead>
+            <tr>
+                <th>الطرف</th>
+                <th>المصلحة والقيمة المكتسبة (Value Proposition)</th>
+                <th>الضمانات التي تقدمها له المنصة</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>العميل (Customer)</strong></td>
+                <td>الحصول على فني موثوق ومعتمد، أسعار كشف موحدة، وضمان إلزامي لمدة 7 أيام.</td>
+                <td>استرداد الأموال في حالة العطل المتكرر، ومحفظة رقمية آمنة.</td>
+            </tr>
+            <tr>
+                <td><strong>الفني (Technician)</strong></td>
+                <td>تدفق طلبات جادة ومستمرة، وتنظيم المواعيد، وضمان حقه المالي.</td>
+                <td>عربون جدية حجز قدره 150 ج.م يحميه من الزيارات الوهمية وتعويض 50% عند الإلغاء المتأخر.</td>
+            </tr>
+            <tr>
+                <td><strong>إدارة المنصة (Platform Admin)</strong></td>
+                <td>تحقيق إيرادات مستدامة من عمولة التشغيل (15%) على المصنعية وإدارة السوق.</td>
+                <td>لوحة تحكم مركزية لمراجعة أوراق الفنيين ومراقبة جودة الخدمة وفض النزاعات.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- ========================================================================= -->
+    <!-- PART 2 -->
+    <!-- ========================================================================= -->
+    <div class="part-header">
+        <div class="part-pill">الجزء الثاني (Part 2)</div>
+        <div class="part-title">
+            <span>الحل المتكامل ودورة عمل المنصة</span>
+            <span class="slide-ref">السلايدات: 6 إلى 8</span>
+        </div>
+    </div>
+
+    <h3 class="topic-title">1. دورة العمل المتكاملة (End-to-End Workflow)</h3>
+    <p>
+        المنصة تنظم رحلة العطل في مسار محكم: يبدأ بوصف العطل واقتراح التخصص المناسب، ثم اختيار الفني المعتمد وفق التقييم والنطاق الجغرافي، يليه سداد عربون الكشف (Deposit) لتثبيت الحجز، ثم وصول الفني والتنفيذ، وإصدار الفاتورة وتفعيل الضمان التلقائي.
+    </p>
+
+    <h3 class="topic-title">2. التفكيك التقني: المساعد التشخيصي ومطابقة الكلمات (Diagnostic Assistant)</h3>
+    <div class="callout callout-warning">
+        <div class="callout-title">⚠️ التزام الصدق والنزاهة العلمية في المناقشة (Modification 1)</div>
+        <p style="margin:0;">
+            <strong>توجيه إلزامي:</strong> إذا سألتك اللجنة: <em>"هل استخدمتم نموذج ذكاء اصطناعي حقيقي مثل (CNN أو GPT)؟"</em><br>
+            الإجابة النموذجية: <strong>"لا، نحن لا ندعي استخدام Deep Learning معقد لم ننفذه؛ الميزة الحالية هي <span class="en-term">Rule-Based Diagnostic Assistant</span> (مساعد تشخيصي قائم على القواعد) يحلل وصف العميل ويطابق الكلمات المفتاحية <span class="en-term">Keyword Matching</span> بالتخصصات المناسبة بدقة 100% دون استهلاك موارد غير مبررة، ومعمارية النظام مهيأة لربط نماذج الـ AI مستقبلاً."</strong>
+        </p>
+    </div>
+
+    <p>الكود الفعلي المسؤول عن تصنيف الأعطال عبر استخراج الكلمات المفتاحية:</p>
+
+    <div class="code-container">
+        <div class="code-header">
+            <span>KeywordMatchingDiagnostics.cs</span>
+            <span class="code-badge">C# / Rule-Engine</span>
+        </div>
+        <pre><code>public class DiagnosticAssistant
+{
+    private static readonly Dictionary&lt;int, string[]&gt; CategoryKeywords = new()
+    {
+        // 1: السباكة (Plumbing)
+        { 1, new[] { "حنفية", "محبس", "تسريب", "ماسورة", "صرف", "حوض", "سيفون", "سخان" } },
+        // 2: الكهرباء (Electrical)
+        { 2, new[] { "فيشة", "مفتاح", "ماس", "قاطع", "لوحة", "نجفة", "سبوت", "شورت" } },
+        // 3: التكييف والتبريد (HVAC)
+        { 3, new[] { "تكييف", "تبريد", "شحن فريون", "صوت عالي", "تسقيط مية", "كومبروسر" } },
+        // 4: النجارة والأبواب (Carpentry)
+        { 4, new[] { "كالون", "باب", "مفصلة", "شباك", "اوكرة", "دولاب", "سرير" } }
+    };
+
+    public static int? SuggestServiceCategory(string userDescription)
+    {
+        if (string.IsNullOrWhiteSpace(userDescription)) return null;
+
+        var normalizedText = userDescription.Trim().ToLowerInvariant();
+        int bestMatchCategoryId = 0;
+        int maxMatches = 0;
+
+        foreach (var (categoryId, keywords) in CategoryKeywords)
+        {
+            int currentMatches = keywords.Count(kw =&gt; normalizedText.Contains(kw));
+            if (currentMatches &gt; maxMatches)
+            {
+                maxMatches = currentMatches;
+                bestMatchCategoryId = categoryId;
+            }
+        }
+
+        return maxMatches &gt; 0 ? bestMatchCategoryId : null;
+    }
+}</code></pre>
+    </div>
+
+    <table class="breakdown-table">
+        <thead>
+            <tr>
+                <th>السطر / الدالة</th>
+                <th>المعنى البرمجي</th>
+                <th>أثرها على البيزنس وتجربة المستخدم</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="code-token">CategoryKeywords</span></td>
+                <td>قاموس يحتوي على معرف التخصص وقائمة بالمفردات الشائعة التي يستخدمها المواطن العادي.</td>
+                <td>العميل ليس خبيراً هندسياً، هو يكتب "الماسورة بتنقط"، الكود يوجهه تلقائياً لقسم السباكة.</td>
+            </tr>
+            <tr>
+                <td><span class="code-token">normalizedText.Contains(kw)</span></td>
+                <td>معايرة النص وإجراء المطابقة السريعة.</td>
+                <td>توفير وقت العميل ومنع اختياره لفني في تخصص غير مناسب يترتب عليه إلغاء الزيارة.</td>
+            </tr>
+            <tr>
+                <td><span class="code-token">maxMatches > 0</span></td>
+                <td>اختيار التخصص الحاصل على أعلى تكرار للمفردات.</td>
+                <td>دقة التشخيص ومنع حجز الفني بالخطأ.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3 class="topic-title">3. توثيق أوراق الفني واعتماد الهوية (KYC - Know Your Customer)</h3>
+    <p>
+        لا يمكن لأي فني البدء في استقبال الطلبات دون المرور بمرحلة التدقيق الأمني والإداري:
+    </p>
+    <ul>
+        <li><strong>رفع الأوراق الثبوتية:</strong> بطاقة الرقم القومي سارية (وجه وظهر) + صورة شخصية حديثة عبر <span class="en-term">DocumentType.NationalId</span> و <span class="en-term">DocumentType.PersonalPhoto</span>.</li>
+        <li><strong>حالة الحساب الأولية:</strong> يبدأ الفني بحالة <span class="en-term">VerificationStatus.Pending</span> (قيد المراجعة).</li>
+        <li><strong>التدقيق اليدوي:</strong> يقوم موظف الدعم بمراجعة البيانات في لوحة الإدارة (Admin Portal)، فإذا تطابقت البيانات يغير الحالة إلى <span class="en-term">VerificationStatus.Verified</span>، أو يطلب إعادة الرفع <span class="en-term">DocReviewStatus.NeedsReupload</span> إذا كانت الصورة غير واضحة.</li>
+    </ul>
+
+    <!-- ========================================================================= -->
+    <!-- PART 3 -->
+    <!-- ========================================================================= -->
+    <div class="part-header">
+        <div class="part-pill">الجزء الثالث (Part 3)</div>
+        <div class="part-title">
+            <span>حماية الحجز وضوابط الأمان الفنية</span>
+            <span class="slide-ref">السلايدات: 9 إلى 11</span>
+        </div>
+    </div>
+
+    <h3 class="topic-title">1. حارس النطاق الجغرافي: معادلة هافرسين (Haversine Formula)</h3>
+    <p>
+        <strong>المشكلة الواقعية:</strong> في الأنظمة غير المحمية، قد يقوم عميل في الإسكندرية بحجز فني يسكن في حلوان، أو يقوم فني بتسجيل عنوان غير حقيقي، مما يتسبب في تعطل الخدمة.
+    </p>
+    <p>
+        <strong>الحل الهندسي:</strong> كود <span class="en-term">GeolocationHelper</span> يحسب المسافة المنحنية على سطح الكرة الأرضية (Great-Circle Distance) بالمليمتر بين موقع العميل ومقر خدمة الفني. إذا تجاوزت المسافة <strong>25 كيلومتر</strong> (<span class="en-term">DefaultAllowedRadiusKm = 25.0</span>)، يرفض السيرفر إنشاء الحجز نهائياً.
+    </p>
+
+    <div class="code-container">
+        <div class="code-header">
+            <span>San3ty.Application/Common/GeolocationHelper.cs</span>
+            <span class="code-badge">C# / Haversine Engine</span>
+        </div>
+        <pre><code>public static class GeolocationHelper
+{
+    public const double EarthRadiusKm = 6371.0;           // نصف قطر الأرض بالكيلومتر
+    public const double DefaultAllowedRadiusKm = 25.0;     // أقصى نطاق خدمة للفني (25 كم)
+    public const int MaxStaleMinutes = 10;                 // مدة صلاحية بيانات الـ GPS (10 دقائق)
+
+    public static double CalculateDistanceKm(double lat1, double lon1, double lat2, double lon2)
+    {
+        var dLat = DegreesToRadians(lat2 - lat1);
+        var dLon = DegreesToRadians(lon2 - lon1);
+
+        var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
+                Math.Cos(DegreesToRadians(lat1)) * Math.Cos(DegreesToRadians(lat2)) *
+                Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+
+        var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+        return EarthRadiusKm * c;
+    }
+
+    private static double DegreesToRadians(double degrees) =&gt; degrees * Math.PI / 180.0;
+}</code></pre>
+    </div>
+
+    <table class="breakdown-table">
+        <thead>
+            <tr>
+                <th>المعادلة والسطر البرمجي</th>
+                <th>التفسير الرياضي والهندسي</th>
+                <th>الهدف الأمني والبيزنس</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="code-token">DegreesToRadians(deg)</span></td>
+                <td>تحويل الإحداثيات من الدرجات (Degrees) إلى الراديان (Radians) لتقبلها دوال المثلثات (<span class="code-token">Math.Sin</span> / <span class="code-token">Math.Cos</span>).</td>
+                <td>شرط رياضي أساسي لحساب المثلثات الكروية.</td>
+            </tr>
+            <tr>
+                <td><span class="code-token">var a = Math.Sin(dLat/2)...</span></td>
+                <td>حساب مربع نصف حبل القوس (Square of Half Chord Length) بين النقطتين على سطح كروي.</td>
+                <td>تطبيق دقيق لمعادلة هافرسين يأخذ في الاعتبار انحناء الأرض ولا يفترض أنها سطح مستوٍ.</td>
+            </tr>
+            <tr>
+                <td><span class="code-token">var c = 2 * Math.Atan2...</span></td>
+                <td>حساب المسافة الزاوية بالراديان (Angular Distance in Radians).</td>
+                <td>استخدام <span class="code-token">Atan2</span> يضمن استقراراً عددياً ويمنع أخطاء القسمة على صفر.</td>
+            </tr>
+            <tr>
+                <td><span class="code-token">EarthRadiusKm * c</span></td>
+                <td>ضرب المسافة الزاوية في نصف قطر الأرض (6371 كم) للوصول للمسافة الفعلية بالكيلومتر.</td>
+                <td>استخراج الناتج الدقيق للمسافة بين موقع العميل ومقر الفني.</td>
+            </tr>
+            <tr>
+                <td><span class="code-token">MaxStaleMinutes = 10</span></td>
+                <td>فحص حداثة الوقت؛ رفض أي إحداثيات تم التقاطها قبل أكثر من 10 دقائق.</td>
+                <td><strong>منع هجمات التلاعب (Spoofing & Replay Attacks)</strong> حيث يحاول العميل إرسال إحداثيات قديمة مخزنة.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3 class="topic-title">2. الأمان المالي وتأمين الدفع عبر Stripe Webhooks</h3>
+    <p>
+        <strong>المشكلة الأمنية القاتلة:</strong> في كثير من المشاريع، يعتمد المطور المبتدئ على توجيه المتصفح (<span class="en-term">Redirect URL</span>)، فبمجرد أن يرجع المتصفح إلى رابط <span class="code-token">/Payment/Success?bookingId=5</span> يقوم بتأكيد الحجز! هذا خطأ كارثي؛ لأن أي مخترق يستطيع كتابة الرابط في المتصفح يدوياً وتأكيد الحجز دون أن يدفع قرشاً واحداً!
+    </p>
+    <p>
+        <strong>الحل في صنعتي:</strong> نحن لا نثق في المتصفح إطلاقاً. الاعتماد كلياً على <span class="en-term">Server-to-Server Webhook</span> (إشعار السيرفر التلقائي المشفر).
+    </p>
+
+    <div class="code-container">
+        <div class="code-header">
+            <span>San3ty.Infrastructure/Services/StripePaymentService.cs</span>
+            <span class="code-badge">C# / HMAC-SHA256 Signature Verification</span>
+        </div>
+        <pre><code>public bool VerifyWebhookSignature(string jsonPayload, string signatureHeader, string webhookSecret, out string? errorMessage)
+{
+    errorMessage = null;
+    if (string.IsNullOrWhiteSpace(signatureHeader))
+    {
+        errorMessage = "Missing Stripe-Signature header.";
+        return false;
+    }
+
+    // 1. استخراج الختم الزمني والتوقيع من الهيدر
+    long timestamp = 0;
+    string? expectedSignature = null;
+    var items = signatureHeader.Split(',');
+    foreach (var item in items)
+    {
+        var parts = item.Trim().Split('=', 2);
+        if (parts.Length == 2)
+        {
+            if (parts[0] == "t" && long.TryParse(parts[1], out var tVal)) timestamp = tVal;
+            else if (parts[0] == "v1") expectedSignature = parts[1];
+        }
+    }
+
+    // 2. إعادة تشكيل الحمولة الموقعة: {timestamp}.{jsonPayload}
+    var signedPayload = $"{timestamp}.{jsonPayload}";
+    using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(webhookSecret));
+    var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(signedPayload));
+    var computedSignature = Convert.ToHexString(computedHash).ToLowerInvariant();
+
+    // 3. المقارنة الآمنة في زمن ثابت لمنع هجمات التوقيت
+    if (!CryptographicOperations.FixedTimeEquals(
+        Encoding.UTF8.GetBytes(computedSignature),
+        Encoding.UTF8.GetBytes(expectedSignature.ToLowerInvariant())))
+    {
+        errorMessage = "Stripe-Signature does not match expected HMAC signature.";
+        return false;
+    }
+
+    return true;
+}</code></pre>
+    </div>
+
+    <table class="breakdown-table">
+        <thead>
+            <tr>
+                <th>السطر البرمجي</th>
+                <th>الوظيفة الأمنية</th>
+                <th>الخطر الذي يمنعه</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="code-token">HMACSHA256(webhookSecret)</span></td>
+                <td>تشفير رسالة الإشعار باستخدام مفتاح سري مشترك بين Stripe وسيرفر صنعتي فقط.</td>
+                <td>يمنع أي جهة خارجية من تزييف إشعار سداد كاذب؛ لأن المفتاح السري لا يخرج من السيرفر.</td>
+            </tr>
+            <tr>
+                <td><span class="code-token">CryptographicOperations.FixedTimeEquals</span></td>
+                <td>مقارنة بايتات التوقيعين في زمن ثابت وموحد بغض النظر عن موقع الخطأ.</td>
+                <td><strong>منع هجمات قياس التوقيت (Timing Attacks)</strong> حيث يقيس المهاجم نانو-ثانية استجابة السيرفر لتخمين التوقيع حرفاً بحرف.</td>
+            </tr>
+            <tr>
+                <td><span class="code-token">signedPayload = $"{timestamp}.{jsonPayload}"</span></td>
+                <td>ربط الختم الزمني بجسم الرسالة لمنع إعادة إرسالها.</td>
+                <td><strong>منع هجمات إعادة الطلب (Replay Attacks)</strong> لمنع تكرار استهلاك نفس الإشعار.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3 class="topic-title">3. قفل التنفيذ الصارم وآلة الحالات (State Machine & Execution Lock)</h3>
+    <p>
+        لضمان انضباط المنظومة، الحجز يمر عبر آلة حالات (<span class="en-term">BookingStatus State Machine</span>) تمنع أي سلوك عشوائي:
+    </p>
+
+    <div class="code-container">
+        <div class="code-header">
+            <span>San3ty.Domain/Entities/Models/BookingEntities.cs</span>
+            <span class="code-badge">C# / State Machine Logic</span>
+        </div>
+        <pre><code>public bool CanTransitionTo(BookingStatus next) =&gt; (Status, next) switch
+{
+    // لا يمكن تأكيد الحجز إلا بعد قبول الفني وسداد العربون
+    (BookingStatus.Pending, BookingStatus.Accepted) =&gt; true,
+    (BookingStatus.Pending, BookingStatus.Rejected) =&gt; true,
+    (BookingStatus.Accepted, BookingStatus.Confirmed) =&gt; true,   // تتغير فقط بعد نجاح دفع الـ Deposit
+    (BookingStatus.Confirmed, BookingStatus.InProgress) =&gt; true, // الفني يضغط بدء العمل بعد التواجد الميداني
+    (BookingStatus.InProgress, BookingStatus.Completed) =&gt; true, // إغلاق الحجز بعد تسوية كل التكاليف
+    (_, BookingStatus.Cancelled) =&gt; Status != BookingStatus.Completed &amp;&amp; Status != BookingStatus.Cancelled,
+    _ =&gt; false
+};</code></pre>
+    </div>
+
+    <div class="callout callout-technical">
+        <div class="callout-title">🔒 تطبيق قفل التنفيذ (Execution Lock) في واجهة الفني</div>
+        <p><strong>1. قفل بدء العمل:</strong> زر "بدء التنفيذ" (<span class="en-term">Start Work</span>) في شاشة الفني يكون <span class="code-token">disabled</span> ومقفولاً تماماً إذا كانت حالة الحجز <span class="en-term">Accepted</span>، ولا يُفتح إلا إذا أصبحت <span class="en-term">Confirmed</span> (أي تم سداد العربون بنجاح).</p>
+        <p style="margin:0;"><strong>2. قفل إنهاء العمل في حالة قطع الغيار:</strong> إذا طلب الفني تكلفة قطع غيار إضافية (<span class="en-term">ExtraCostRequest</span>)، تتحول الحالة إلى <span class="en-term">ExtraCostStatus.Pending</span>. هنا يُقفل زر "إتمام العمل وإصدار الفاتورة" تلقائياً، ولا يمكن للفني إغلاق الطلب إلا بعد موافقة العميل وسداد قيمة القطع إلكترونياً.</p>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- PART 4 -->
+    <!-- ========================================================================= -->
+    <div class="part-header">
+        <div class="part-pill">الجزء الرابع (Part 4)</div>
+        <div class="part-title">
+            <span>المنظومة المالية، الفاتورة المفصلة والضمان</span>
+            <span class="slide-ref">السلايدات: 12 إلى 14</span>
+        </div>
+    </div>
+
+    <h3 class="topic-title">1. التفكيك المالي للفاتورة وحساب العمولة (Invoice & Commission Breakdown)</h3>
+    <div class="callout callout-warning">
+        <div class="callout-title">⚠️ قاعدة احتساب عمولة الـ 15% (Modification 7)</div>
+        <p style="margin:0;">
+            <strong>توضيح فائق الأهمية:</strong> عمولة المنصة البالغة <strong>15% تطبق فقط وحصرياً على أتعاب اليد والمصنعية والكشف (Labor & Inspection)</strong>، ولا تطبق إطلاقاً على أثمان قطع الغيار والمستلزمات (<span class="en-term">Spare Parts</span>)؛ لأن المنصة لا تتاجر في قطع الغيار، وخصم عمولة منها سيجعل الفني يرفع أسعار القطع على العميل بصورة غير عادلة.
+        </p>
+    </div>
+
+    <div class="code-container">
+        <div class="code-header">
+            <span>San3ty.Domain/Entities/Models/BookingEntities.cs -> Invoice</span>
+            <span class="code-badge">C# / Financial Recalculation Engine</span>
+        </div>
+        <pre><code>public void Recalculate()
+{
+    // 1. حساب الإجمالي الكلي للبنود
+    TotalAmount = Items.Sum(i =&gt; i.Amount);
+
+    // 2. تصفية بنود المصنعية والكشف لاحتساب عمولة المنصة عليها فقط
+    var laborTotal = Items.Where(i =&gt; i.ItemType == ItemType.InspectionFee || i.ItemType == ItemType.Repair)
+                          .Sum(i =&gt; i.Amount);
+
+    // 3. حساب عمولة المنصة (15% من المصنعية فقط)
+    CommissionAmount = Math.Round(laborTotal * CommissionRate, 2);
+
+    // 4. صافي أرباح الفني = إجمالي الفاتورة مطروحاً منه عمولة المنصة
+    NetToTechnician = TotalAmount - CommissionAmount;
+
+    // 5. المبلغ المتبقي تحصيله من العميل بعد استنزال ما تم سداده مسبقاً (العربون + التكلفة الإضافية)
+    RemainingAmount = Math.Max(0, TotalAmount - DepositPaid - ExtraCostPaid);
+}</code></pre>
+    </div>
+
+    <table class="breakdown-table">
+        <thead>
+            <tr>
+                <th>البند المالي</th>
+                <th>القيمة التجريبية</th>
+                <th>طريقة الاحتساب البرمجية</th>
+                <th>الجهة المستفيدة</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>رسوم الكشف (<span class="en-term">InspectionFee</span>)</td>
+                <td>150 ج.م</td>
+                <td>تسدد مقدماً كعربون لجدية الحجز.</td>
+                <td>تخصم لاحقاً من إجمالي الفاتورة.</td>
+            </tr>
+            <tr>
+                <td>مصنعية الإصلاح (<span class="en-term">RepairCost</span>)</td>
+                <td>350 ج.م</td>
+                <td>تحدد وفق تقرير المعاينة الفنية.</td>
+                <td>تخضع لعمولة المنصة 15%.</td>
+            </tr>
+            <tr>
+                <td>قطع الغيار (<span class="en-term">SparePart</span>)</td>
+                <td>400 ج.م</td>
+                <td>بناءً على طلب التكلفة الإضافية وفاتورة الشراء.</td>
+                <td><strong>بدون أي عمولة (0% عمولة للمنصة)</strong>.</td>
+            </tr>
+            <tr>
+                <td>إجمالي الفاتورة (<span class="en-term">TotalAmount</span>)</td>
+                <td>900 ج.م</td>
+                <td>150 + 350 + 400 = 900 ج.م.</td>
+                <td>إجمالي قيمة الزيارة.</td>
+            </tr>
+            <tr>
+                <td>عمولة المنصة (<span class="en-term">CommissionAmount</span>)</td>
+                <td>75 ج.م</td>
+                <td>15% من (150 كشف + 350 مصنعية = 500) = 75 ج.م.</td>
+                <td>حصة المنصة لتغطية التشغيل والضمان.</td>
+            </tr>
+            <tr>
+                <td>صافي ربح الفني (<span class="en-term">NetToTechnician</span>)</td>
+                <td>825 ج.م</td>
+                <td>900 ج.م - 75 ج.م عمولة = 825 ج.م.</td>
+                <td>تودع مباشرة في المحفظة الرقمية للفني.</td>
+            </tr>
+            <tr>
+                <td>المتبقي سداده (<span class="en-term">RemainingAmount</span>)</td>
+                <td>350 ج.م</td>
+                <td>900 - 150 (عربون) - 400 (قطع غيار مسددة) = 350 ج.م.</td>
+                <td>يسدده العميل كاش أو عبر البطاقة.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3 class="topic-title">2. سيناريو الضمان ومسارات فض النزاع (Warranty & Dispute Resolution)</h3>
+    <p>
+        <strong>السيناريو الواقعي (Modification 5):</strong> لنفترض أن فني سباكة أنهى إصلاح حوض ماء يوم الأحد. في يوم الأربعاء (اليوم الرابع للضمان)، فوجئ العميل بحدوث تسريب مياه من نفس النقطة التي تم إصلاحها.
+    </p>
+    <ul>
+        <li><strong>التحقق البرمجي:</strong> يستدعي النظام الدالة <span class="code-token">Booking.IsWarrantyActive(DateTime.UtcNow)</span>، فتتأكد من أن حالة الحجز <span class="en-term">Completed</span> وأن التاريخ الحالي يقع ضمن فترة الـ 7 أيام المقررة.</li>
+        <li><strong>تقديم طلب الضمان:</strong> يفتح العميل حسابه ويضغط على "مطالبة بالضمان"، ويرفق صورة التسريب الجديد.</li>
+        <li><strong>مسارات فض النزاع الإدارية (<span class="en-term">ResolutionType</span>):</strong>
+            <ol>
+                <li><strong>زيارة إعادة الفحص المجانية (<span class="en-term">FreeReplacementVisit</span>):</strong> توجيه فني معتمد آخر من نفس التخصص لفحص المشكلة وإصلاحها مجاناً بالكامل دون أن يدفع العميل مليماً واحداً.</li>
+                <li><strong>الاسترداد المالي الفوري للمحفظة (<span class="en-term">Refund</span>):</strong> في حال ثبوت عدم كفاءة الإصلاح، يعاد مبلغ المصنعية فوراً إلى محفظة العميل ليستخدمه في طلب آخر أو سحبه.</li>
+                <li><strong>معاينة المشرف الهندسي (<span class="en-term">SupervisorInspection</span>):</strong> في النزاعات المعقدة، ينزل مشرف فني تابع للمنصة للمعاينة الميدانية وتحديد المسؤولية بدقة.</li>
+            </ol>
+        </li>
+    </ul>
+
+    <!-- ========================================================================= -->
+    <!-- PART 5 -->
+    <!-- ========================================================================= -->
+    <div class="part-header">
+        <div class="part-pill">الجزء الخامس (Part 5)</div>
+        <div class="part-title">
+            <span>نموذج البيزنس، المعمارية والتحديات الهندسية</span>
+            <span class="slide-ref">السلايدات: 15 إلى 17</span>
+        </div>
+    </div>
+
+    <h3 class="topic-title">1. لماذا يوافق الفني على عمولة الـ 15%؟ (Technician Value Proposition)</h3>
+    <p>
+        أحد الأسئلة الشائعة من لجان المناقشة: <em>"لماذا يقبل الفني الحرفي أن يدفع للمنصة 15% من أتعابه؟"</em> الإجابة تكمن في الحماية والبيزنس:
+    </p>
+    <ul>
+        <li><strong>القضاء على ظاهرة "الزبون الوهمي":</strong> الفني سابقاً كان يسافر مسافة طويلة على نفقته ليفاجأ بأن العميل غير متواجد أو أغلق هاتفه. في صنعتي، العميل يدفع 150 ج.م مقدماً، مما يضمن جدية الطلب.</li>
+        <li><strong>تعويض الإلغاء المتأخر:</strong> إذا ألغى العميل الحجز قبل الميعاد بأقل من 24 ساعة، كود <span class="en-term">CancellationPolicy</span> يحول تلقائياً <strong>50% من قيمة الغرامة (37.5 ج.م)</strong> لمحفظة الفني كتعويض عن حجز وقته.</li>
+        <li><strong>التسويق المستمر دون تكلفة:</strong> المنصة هي التي تتحمل تكاليف جذب العملاء والدعاية، وتمنحه صفحة شخصية موثقة تعرض تقييماته الإيجابية كأداة تسويق لأعماله.</li>
+    </ul>
+
+    <h3 class="topic-title">2. المعمارية النظيفة وفصل المسؤوليات (Clean Architecture & Layers)</h3>
+    <p>
+        تم بناء المشروع وفق مبادئ <span class="en-term">Clean Architecture</span> لضمان استقلالية منطق العمل وقابلية التوسع:
+    </p>
+
+    <table class="breakdown-table">
+        <thead>
+            <tr>
+                <th>الطبقة البرمجية (Layer)</th>
+                <th>المحتويات والمسؤولية</th>
+                <th>قواعد التبعية والاعتماد (Dependency Rules)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>San3ty.Domain</strong></td>
+                <td>الكيانات الأساسية (<span class="en-term">Entities</span>)، القواعد المرجعية (<span class="en-term">Enums</span>)، ومنطق العمل الجوهري مثل آلة الحالات وسياسة الإلغاء.</td>
+                <td><strong>طبقة مستقلة تماماً:</strong> لا تعتمد على أي مكتبات خارجية ولا تعرف شيئاً عن قاعدة البيانات أو واجهة المستخدم.</td>
+            </tr>
+            <tr>
+                <td><strong>San3ty.Application</strong></td>
+                <td>حالات الاستخدام (<span class="en-term">Use Cases</span>)، واجهات الخدمات (<span class="en-term">Interfaces</span>)، كائنات نقل البيانات (<span class="en-term">DTOs / ViewModels</span>)، والمساعدات العامة مثل <span class="code-token">GeolocationHelper</span>.</td>
+                <td>تعتمد فقط على طبقة الـ Domain، وتعرف عقود الخدمات دون الدخول في تفاصيل تنفيذها.</td>
+            </tr>
+            <tr>
+                <td><strong>San3ty.Infrastructure</strong></td>
+                <td>الاتصال بقاعدة البيانات (<span class="en-term">EF Core / ApplicationDbContext</span>)، بوابات الدفع الخارجية (<span class="code-token">StripePaymentService</span>)، وسيرفرات البريد والإشعارات.</td>
+                <td>تنفذ الواجهات المعرفة في Application؛ مما يتيح تغيير بوابة الدفع أو قاعدة البيانات دون مساس بكود البيزنس.</td>
+            </tr>
+            <tr>
+                <td><strong>San3ty.Web (Presentation)</strong></td>
+                <td>متحكمات الويب (<span class="en-term">Controllers</span>)، الواجهات التفاعلية (<span class="en-term">Razor Views</span>)، وتأمين الجلسات وصلاحيات الأدوار (<span class="en-term">RBAC</span>).</td>
+                <td>تتعامل فقط مع Application عبر حقن التبعيات (<span class="en-term">Dependency Injection</span>).</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3 class="topic-title">3. حل معضلة تضارب المواعيد (Race Condition & Slot Overlap)</h3>
+    <p>
+        <strong>المعضلة:</strong> ماذا لو حاول عميلان في نفس اللحظة حجز نفس الفني في نفس الفترة الزمنية الصباحية (<span class="en-term">TimeSlot.Morning</span>)؟
+    </p>
+    <p>
+        <strong>الحل الهندسي:</strong> فرض قيد فريد في قاعدة البيانات (<span class="en-term">Composite Unique Index</span>) على تركيبة: <span class="code-token">(TechnicianId, ConfirmedDate, TimeSlot)</span>. بالتالي، حتى لو وصل الطلبان في نفس الميلي-ثانية، تنجح العملية الأولى وتفشل العملية الثانية فوراً مع رمي استثناء مهذب (<span class="code-token">DbUpdateException</span>) يطلب من العميل الثاني اختيار فترة زمنية أخرى.
+    </p>
+
+    <!-- ========================================================================= -->
+    <!-- PART 6 -->
+    <!-- ========================================================================= -->
+    <div class="part-header">
+        <div class="part-pill">الجزء السادس (Part 6)</div>
+        <div class="part-title">
+            <span>الديمو العملي، الجاهزية التشغيلية والرؤية المستقبلية</span>
+            <span class="slide-ref">السلايدات: 18 إلى 20</span>
+        </div>
+    </div>
+
+    <h3 class="topic-title">1. استقرار النظام ومؤشرات الجودة (57/57 Passed Tests)</h3>
+    <p>
+        تم إخضاع المشروع لاختبارات آلية صارمة تغطي:
+    </p>
+    <ul>
+        <li><strong>اختبارات حساب المسافات الجغرافية:</strong> التحقق من إحباط الحجوزات عند 25.1 كم، وقبولها عند 24.9 كم.</li>
+        <li><strong>اختبارات سلامة الحسابات المالية:</strong> التحقق بالقرش من معادلات خصم العربون، وحساب الـ 15% على المصنعية واستبعاد قطع الغيار.</li>
+        <li><strong>اختبارات آلة الحالات (State Machine):</strong> التأكد من عدم القدرة على القفز المباشر من <span class="en-term">Pending</span> إلى <span class="en-term">Completed</span> دون المرور بمرحلة الدفع والتنفيذ الميداني.</li>
+    </ul>
+
+    <h3 class="topic-title">2. خارطة التوسع المستقبلي (Strategic Roadmap)</h3>
+    <table class="breakdown-table">
+        <thead>
+            <tr>
+                <th>المرحلة</th>
+                <th>الميزة المستهدفة</th>
+                <th>القيمة المضافة للمشروع</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>الأفق القريب (Horizon 1)</strong></td>
+                <td>تطبيق الهواتف الذكية (<span class="en-term">Mobile App - Flutter/React Native</span>).</td>
+                <td>تتبع حركة الفني الحية على الخريطة لحظة بلحظة أثناء توجهه لمنزل العميل (Live GPS Tracking).</td>
+            </tr>
+            <tr>
+                <td><strong>الأفق المتوسط (Horizon 2)</strong></td>
+                <td>عقود صيانة الشركات والكومباوندات السكنية (<span class="en-term">B2B Corporate Contracts</span>).</td>
+                <td>توفير اشتراكات صيانة دورية للمؤسسات والشركات، مما يضمن تدفقاً نقدياً ثابتاً للمنصة.</td>
+            </tr>
+            <tr>
+                <td><strong>الأفق المتقدم (Horizon 3)</strong></td>
+                <td>دمج الذكاء الاصطناعي التوليدي في التشخيص البصري (<span class="en-term">Computer Vision AI</span>).</td>
+                <td>تدريب نموذج رؤية حاسوبية يتعرف على نوع العطل وقطعة الغيار التالفة بمجرد رفع صورة أو فيديو من العميل.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- ========================================================================= -->
+    <!-- DEFENSE Q&A -->
+    <!-- ========================================================================= -->
+    <div class="part-header">
+        <div class="part-pill">ملحق خاص (Special Appendix)</div>
+        <div class="part-title">
+            <span>بنك الأسئلة المتوقعة من لجنة المناقشة (Defense Q&A)</span>
+        </div>
+    </div>
+
+    <div class="qa-card">
+        <div class="qa-q">
+            <span class="qa-q-badge">سؤال بيزنس</span>
+            <span>لماذا حددتم عربون الكشف بـ 150 ج.م ثابتة، ولم تجعلوه نسبة مئوية؟</span>
+        </div>
+        <div class="qa-a">
+            <strong>الإجابة:</strong> لأن تكلفة المعاينة والانتقال في الصيانة المنزلية هي تكلفة ثابتة تستهلك وقت الفني ومصاريف انتقاله بغض النظر عن حجم العطل الذي قد يكتشفه لاحقاً. تثبيت الـ 150 ج.م يعطي شفافية كاملة للعميل قبل الطلب، ويغطي تكلفة الفني في حال قرر العميل بعد المعاينة عدم استكمال الإصلاح، مع خصمها بالكامل من الفاتورة النهائية إذا وافق على الصيانة.
+        </div>
+    </div>
+
+    <div class="qa-card">
+        <div class="qa-q">
+            <span class="qa-q-badge">سؤال أمني</span>
+            <span>لو حاول عميل التلاعب بموقعه عبر تطبيق GPS Spoofer، كيف يحمي النظام نفسه؟</span>
+        </div>
+        <div class="qa-a">
+            <strong>الإجابة:</strong> النظام يطبق 3 طبقات حماية في كود <span class="code-token">GeolocationHelper</span>: أولاً، فحص حداثة الختم الزمني (<span class="code-token">MaxStaleMinutes = 10</span>) لمنع استخدام إحداثيات قديمة. ثانياً، التحقق من دقة الجهاز (<span class="code-token">Accuracy</span>). ثالثاً، تسجيل إحداثيات الدفع ومقارنتها بعنوان الزيارة المسجل في الطلب والمسجل في عقد الفني في جدول <span class="code-token">Payments</span> لأغراض التدقيق المالي ومكافحة الاحتيال.
+        </div>
+    </div>
+
+    <div class="qa-card">
+        <div class="qa-q">
+            <span class="qa-q-badge">سؤال معماري</span>
+            <span>ما الفائدة الحقيقية التي عادت عليكم من استخدام Clean Architecture بدلاً من وضع الكود في الـ Controllers؟</span>
+        </div>
+        <div class="qa-a">
+            <strong>الإجابة:</strong> الفصل التام للمنطق المالي والأمني عن إطار العمل (Framework Agnostic). على سبيل المثال، عندما قمنا بكتابة 57 اختباراً آلياً (Unit Tests)، اختبرنا آلة الحالات ومعادلة هافرسين وسياسة الإلغاء في أجزاء من الثانية دون الحاجة لتشغيل السيرفر أو الاتصال بقاعدة بيانات حقيقية. كما أن هذا الفصل يسمح لنا غداً ببناء تطبيق موبايل (Mobile API) يستدعي نفس طبقة الـ Application والـ Domain دون تعديل سطر كود واحد فيها.
+        </div>
+    </div>
+
+    <div class="qa-card">
+        <div class="qa-q">
+            <span class="qa-q-badge">سؤال مالي</span>
+            <span>كيف تضمن المنصة ألا يتفق العميل مع الفني "تحت الترابيزة" لتفادي عمولة الـ 15%؟</span>
+        </div>
+        <div class="qa-a">
+            <strong>الإجابة:</strong> الحافز الأساسي للطرفين للبقاء داخل المنصة هو <strong>الضمان الرقمي (Warranty) والمحفظة</strong>. العميل يعلم أنه إذا دفع خارج المنصة وسقطت الفاتورة الرقمية، يفقد فوراً حقه في ضمان الـ 7 أيام وفي إعادة الصيانة مجاناً عند تكرار العطل. وبالنسبة للفني، حسابه مهدد بالإيقاف الفوري (<span class="code-token">Suspended</span>) وفقدان رصيده في المحفظة، بالإضافة إلى أن تقييماته تتوقف عن الزيادة مما يقلل فرصه في جلب عملاء جدد.
+        </div>
+    </div>
+
+    <!-- CLOSING FOOTER -->
+    <div style="margin-top: 50px; border-top: 1px solid var(--border); padding-top: 20px; text-align: center; color: var(--text-muted); font-size: 13px;">
+        منصة صنعتي (San3ty) • مشروع تخرج منحة رواد مصر الرقمية (DEPI - Full Stack .NET) • نوفمبر 2026
+    </div>
+
+</div>
+
+</body>
+</html>

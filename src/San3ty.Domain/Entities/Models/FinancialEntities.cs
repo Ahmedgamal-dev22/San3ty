@@ -19,6 +19,14 @@ public class Payment
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? PaidAt { get; set; }
 
+    // Geolocation Audit & Verification Fields
+    public double? ClientLatitude { get; set; }
+    public double? ClientLongitude { get; set; }
+    public double? LocationAccuracy { get; set; }
+    public DateTime? LocationTimestamp { get; set; }
+    public bool IsLocationVerified { get; set; } = false;
+    public double? DistanceFromServiceKm { get; set; }
+
     public ICollection<Refund> Refunds { get; set; } = new List<Refund>();
 }
 
