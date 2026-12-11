@@ -20,7 +20,7 @@ public static class DbSeeder
 
     public static void Seed(AppDbContext context, bool includeDemoData)
     {
-        SeedReferenceData(context);
+        SeedReferenceData(context, includeDemoData);
 
         if (includeDemoData)
         {
@@ -28,11 +28,11 @@ public static class DbSeeder
         }
     }
 
-    private static void SeedReferenceData(AppDbContext context)
+    private static void SeedReferenceData(AppDbContext context, bool includeDemoData)
     {
         using var transaction = context.Database.IsRelational() ? context.Database.BeginTransaction() : null;
 
-        // 1. Seed System Admin first if not present (needed for ChangedByAdminId)
+        // 1. Seed System Admin reference row if not present (needed for ChangedByAdminId FK)
         int adminId;
         var existingAdmin = context.Admins.FirstOrDefault();
         if (existingAdmin == null)
@@ -42,9 +42,9 @@ public static class DbSeeder
                 FullName = "مدير النظام",
                 PhoneNumber = "01000000000",
                 Email = "admin@san3ty.eg",
-                PasswordHash = HashPassword(DefaultPassword), // Test@1234
+                PasswordHash = includeDemoData ? HashPassword(DefaultPassword) : string.Empty,
                 AccountStatus = AccountStatus.Active,
-                IsEmailVerified = true,
+                IsEmailVerified = includeDemoData,
                 CreatedAt = DateTime.UtcNow.AddYears(-1)
             };
             context.Admins.Add(admin);
@@ -528,21 +528,35 @@ public static class DbSeeder
         );
 
         // 11. Withdrawal Requests for Tech 1
+        var seedAdminId = context.Admins.Select(a => (int?)a.Id).FirstOrDefault();
         context.WithdrawalRequests.AddRange(
             new WithdrawalRequest
             {
                 Wallet = wallet1,
+                RequestReference = "WD-SEED-1001",
                 Amount = 1500m,
+                PayoutMethod = "InstaPay",
+                PayoutAccount = "hossam.karam@instapay",
                 Status = WithdrawalStatus.Pending,
                 RequestedAt = DateTime.UtcNow.AddHours(-5)
             },
             new WithdrawalRequest
             {
                 Wallet = wallet1,
+                RequestReference = "WD-SEED-1002",
                 Amount = 2000m,
-                Status = WithdrawalStatus.Approved,
+                PayoutMethod = "VodafoneCash",
+                PayoutAccount = "01001234567",
+                Status = WithdrawalStatus.Paid,
+                PayoutReference = "VF-REF-20261012-8841",
+                AdminNotes = "تم التحويل وتأكيد الصرف المالي للمحفظة الإلكترونية",
                 RequestedAt = DateTime.UtcNow.AddDays(-12),
-                ReviewedAt = DateTime.UtcNow.AddDays(-11)
+                ReviewedByAdminId = seedAdminId,
+                ReviewedAt = DateTime.UtcNow.AddDays(-11).AddHours(-2),
+                ProcessedByAdminId = seedAdminId,
+                ProcessedAt = DateTime.UtcNow.AddDays(-11).AddHours(-1),
+                PaidByAdminId = seedAdminId,
+                PaidAt = DateTime.UtcNow.AddDays(-11)
             }
         );
 

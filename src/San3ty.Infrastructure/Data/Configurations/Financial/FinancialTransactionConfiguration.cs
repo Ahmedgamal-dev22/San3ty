@@ -10,5 +10,9 @@ public class FinancialTransactionConfiguration : IEntityTypeConfiguration<Financ
     {
         builder.Property(ft => ft.Amount).HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(ft => ft.Description).HasMaxLength(500).IsRequired();
+
+        builder.HasIndex(ft => ft.TransactionType);
+        builder.HasIndex(ft => ft.CreatedAt);
+        builder.HasIndex(ft => ft.BookingId);
     }
 }

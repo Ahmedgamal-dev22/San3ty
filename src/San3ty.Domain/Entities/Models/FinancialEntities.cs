@@ -49,15 +49,30 @@ public class Wallet
     public Technician? Technician { get; set; }
     public decimal Balance { get; set; }
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public byte[] RowVersion { get; set; } = [];
 
     public ICollection<WithdrawalRequest> WithdrawalRequests { get; set; } = new List<WithdrawalRequest>();
     public ICollection<FinancialTransaction> Transactions { get; set; } = new List<FinancialTransaction>();
+
+    public decimal GetReservedWithdrawalAmount()
+    {
+        return WithdrawalRequests
+            .Where(w => w.Status == WithdrawalStatus.Pending
+                     || w.Status == WithdrawalStatus.Approved
+                     || w.Status == WithdrawalStatus.Processing)
+            .Sum(w => w.Amount);
+    }
+
+    public decimal GetAvailableBalance()
+    {
+        return Math.Max(0m, Balance - GetReservedWithdrawalAmount());
+    }
 
     public void Credit(decimal amount)
     {
         if (amount > 0)
         {
-            Balance += amount;
+            Balance = Math.Round(Balance + amount, 2, MidpointRounding.AwayFromZero);
             UpdatedAt = DateTime.UtcNow;
         }
     }
@@ -66,7 +81,7 @@ public class Wallet
     {
         if (amount > 0 && Balance >= amount)
         {
-            Balance -= amount;
+            Balance = Math.Round(Balance - amount, 2, MidpointRounding.AwayFromZero);
             UpdatedAt = DateTime.UtcNow;
             return true;
         }
@@ -92,12 +107,59 @@ public class WithdrawalRequest
     public int Id { get; set; }
     public int WalletId { get; set; }
     public Wallet? Wallet { get; set; }
+    public string RequestReference { get; set; } = string.Empty;
     public decimal Amount { get; set; }
+    public string PayoutMethod { get; set; } = "InstaPay";
+    public string PayoutAccount { get; set; } = string.Empty;
     public WithdrawalStatus Status { get; set; } = WithdrawalStatus.Pending;
     public string? RejectionReason { get; set; }
+    public string? PayoutReference { get; set; }
+    public string? AdminNotes { get; set; }
     public DateTime RequestedAt { get; set; } = DateTime.UtcNow;
     public int? ReviewedByAdminId { get; set; }
     public DateTime? ReviewedAt { get; set; }
+    public int? ProcessedByAdminId { get; set; }
+    public DateTime? ProcessedAt { get; set; }
+    public int? PaidByAdminId { get; set; }
+    public DateTime? PaidAt { get; set; }
+    public DateTime? CancelledAt { get; set; }
+    public byte[] RowVersion { get; set; } = [];
+
+    public bool CanTransitionTo(WithdrawalStatus targetStatus) => (Status, targetStatus) switch
+    {
+        (WithdrawalStatus.Pending, WithdrawalStatus.Approved) => true,
+        (WithdrawalStatus.Pending, WithdrawalStatus.Rejected) => true,
+        (WithdrawalStatus.Pending, WithdrawalStatus.Cancelled) => true,
+        (WithdrawalStatus.Approved, WithdrawalStatus.Processing) => true,
+        (WithdrawalStatus.Approved, WithdrawalStatus.Paid) => true,
+        (WithdrawalStatus.Approved, WithdrawalStatus.Rejected) => true,
+        (WithdrawalStatus.Processing, WithdrawalStatus.Paid) => true,
+        (WithdrawalStatus.Processing, WithdrawalStatus.Rejected) => true,
+        _ => false
+    };
+
+    public string GetMaskedPayoutAccount()
+    {
+        if (string.IsNullOrWhiteSpace(PayoutAccount))
+            return "-";
+
+        var trimmed = PayoutAccount.Trim();
+        var atIdx = trimmed.IndexOf('@');
+        if (atIdx > 0)
+        {
+            var prefix = trimmed[..atIdx];
+            var domain = trimmed[atIdx..];
+            var visible = prefix.Length >= 2 ? prefix[..2] : prefix[..1];
+            return $"{visible}••••{domain}";
+        }
+
+        if (trimmed.Length >= 7)
+        {
+            return $"{trimmed[..3]}••••{trimmed[^4..]}";
+        }
+
+        return trimmed.Length > 2 ? $"{trimmed[..1]}•••{trimmed[^1..]}" : "•••";
+    }
 }
 
 public class CommissionSetting

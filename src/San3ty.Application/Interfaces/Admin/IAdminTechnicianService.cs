@@ -14,5 +14,6 @@ public interface IAdminTechnicianService
         int pageSize = 10);
     Task<TechnicianVerificationDetailsViewModel?> GetTechnicianDetailsAsync(int technicianId);
     Task<bool> VerifyTechnicianAsync(VerifyTechnicianInputViewModel input, int adminId);
+    Task<bool> ReviewDocumentAsync(ReviewTechnicianDocumentInputViewModel input, int adminId);
 }
 

@@ -18,7 +18,8 @@
     <!-- Profile Edit Form -->
     <div class="lg:col-span-2 space-y-6">
         <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 shadow-sm">
-            <form asp-action="UpdateProfile" method="post" class="space-y-6">
+            <form asp-action="UpdateProfile" method="post" enctype="multipart/form-data" class="space-y-6">
+                @Html.AntiForgeryToken()
                 <input type="hidden" asp-for="Id" />
                 <input type="hidden" asp-for="ServiceName" />
                 <input type="hidden" asp-for="InspectionFee" />
@@ -75,17 +76,132 @@
                     <span asp-validation-for="Bio" class="text-red-500 text-xs mt-1 block"></span>
                 </div>
 
-                <!-- ProfilePhotoUrl -->
-                <div>
-                    <label asp-for="ProfilePhotoUrl" class="block text-xs font-bold text-slate-800 mb-1.5">@Loc["PhotoUrl"]</label>
-                    <input asp-for="ProfilePhotoUrl" type="url" dir="ltr" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20" />
-                    <span asp-validation-for="ProfilePhotoUrl" class="text-red-500 text-xs mt-1 block"></span>
+                <!-- ProfilePhoto Upload + Optional URL -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                    <div>
+                        <label for="personalPhotoFile" class="block text-xs font-bold text-slate-800 mb-1.5">رفع صورة شخصية جديدة (JPG / PNG / WEBP)</label>
+                        <input type="file" id="personalPhotoFile" name="personalPhotoFile" accept=".jpg,.jpeg,.png,.webp"
+                               class="w-full text-xs text-slate-700 rounded-xl border border-slate-300 p-2 bg-slate-50 file:ml-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-orange-600 file:text-white hover:file:bg-orange-700" />
+                    </div>
+                    <div>
+                        <label asp-for="ProfilePhotoUrl" class="block text-xs font-bold text-slate-800 mb-1.5">@Loc["PhotoUrl"]</label>
+                        <input asp-for="ProfilePhotoUrl" type="text" dir="ltr" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20" />
+                        <span asp-validation-for="ProfilePhotoUrl" class="text-red-500 text-xs mt-1 block"></span>
+                    </div>
                 </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ProfilePhotoUrl))
+                {
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <img src="@Model.ProfilePhotoUrl" alt="@Model.FullName" class="w-12 h-12 rounded-xl object-cover border border-slate-200" />
+                        <span class="text-xs font-bold text-slate-600">الصورة الشخصية الحالية المعروضة للعملاء</span>
+                    </div>
+                }
 
                 <div class="pt-4 border-t border-slate-100 flex justify-end">
                     <button type="submit" class="px-6 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5">
                         <span class="material-symbols-outlined text-sm">save</span>
                         <span>@Loc["BtnUpdateProfile"]</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Official Verification Documents (Personal Photo, National ID, Criminal Record) -->
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-orange-600">fact_check</span>
+                        <span>مستندات التوثيق الرسمية (البطاقة الشخصية والفيش الجنائي)</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">ارفع صور المستندات بوضوح ليتم مراجعتها واعتماد حسابك من إدارة المنصة (الحد الأقصى 5 ميجابايت لكل صورة).</p>
+                </div>
+            </div>
+
+            @if (Model.Documents.Any())
+            {
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    @foreach (var doc in Model.Documents)
+                    {
+                        var docLabel = doc.DocumentType switch
+                        {
+                            San3ty.Domain.Enums.DocumentType.PersonalPhoto => "الصورة الشخصية الرسمية",
+                            San3ty.Domain.Enums.DocumentType.NationalId => "بطاقة الرقم القومي",
+                            San3ty.Domain.Enums.DocumentType.CriminalRecord => "الفيش الجنائي",
+                            _ => "مستند توثيق"
+                        };
+                        var badgeClass = doc.ReviewStatus switch
+                        {
+                            San3ty.Domain.Enums.DocReviewStatus.Accepted => "bg-emerald-100 text-emerald-900 border-emerald-300",
+                            San3ty.Domain.Enums.DocReviewStatus.NeedsReupload => "bg-rose-100 text-rose-900 border-rose-300",
+                            _ => "bg-amber-100 text-amber-900 border-amber-300"
+                        };
+                        var statusLabel = doc.ReviewStatus switch
+                        {
+                            San3ty.Domain.Enums.DocReviewStatus.Accepted => "مقبول",
+                            San3ty.Domain.Enums.DocReviewStatus.NeedsReupload => "مطلوب إعادة الرفع",
+                            _ => "قيد المراجعة"
+                        };
+
+                        <div class="border border-slate-200 rounded-2xl p-3.5 bg-slate-50 flex flex-col justify-between space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-black text-slate-900">@docLabel</span>
+                                <span class="text-[10px] font-black px-2 py-0.5 rounded-full border @badgeClass">@statusLabel</span>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(doc.FileUrl))
+                            {
+                                <a href="@doc.FileUrl" target="_blank" class="block overflow-hidden rounded-xl border border-slate-200 bg-white">
+                                    <img src="@doc.FileUrl" alt="@docLabel" class="w-full h-32 object-cover hover:opacity-90 transition-opacity" />
+                                </a>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(doc.ReviewNote))
+                            {
+                                <div class="text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2">
+                                    ملاحظة الإدارة: @doc.ReviewNote
+                                </div>
+                            }
+
+                            <div class="text-[10px] font-bold text-slate-400">
+                                تاريخ الرفع: @doc.UploadedAt.ToLocalTime().ToString("yyyy/MM/dd")
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex items-center gap-2">
+                    <span class="material-symbols-outlined text-base">warning</span>
+                    <span>لم تقم برفع مستندات التوثيق بعد. يرجى رفع صورة البطاقة والفيش الجنائي لتفعيل التوثيق.</span>
+                </div>
+            }
+
+            <form asp-action="UploadDocuments" method="post" enctype="multipart/form-data" class="space-y-4 pt-2">
+                @Html.AntiForgeryToken()
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                        <label for="docPersonalPhoto" class="block text-xs font-black text-slate-800">الصورة الشخصية</label>
+                        <input type="file" id="docPersonalPhoto" name="personalPhotoFile" accept=".jpg,.jpeg,.png,.webp"
+                               class="w-full text-[11px] text-slate-700 file:ml-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-slate-800 file:text-white" />
+                    </div>
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                        <label for="docNationalId" class="block text-xs font-black text-slate-800">صورة بطاقة الرقم القومي</label>
+                        <input type="file" id="docNationalId" name="nationalIdFile" accept=".jpg,.jpeg,.png,.webp"
+                               class="w-full text-[11px] text-slate-700 file:ml-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-slate-800 file:text-white" />
+                    </div>
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                        <label for="docCriminalRecord" class="block text-xs font-black text-slate-800">صورة الفيش الجنائي</label>
+                        <input type="file" id="docCriminalRecord" name="criminalRecordFile" accept=".jpg,.jpeg,.png,.webp"
+                               class="w-full text-[11px] text-slate-700 file:ml-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-slate-800 file:text-white" />
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black transition-all shadow-xs flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-sm">upload_file</span>
+                        <span>رفع وحفظ المستندات للمراجعة</span>
                     </button>
                 </div>
             </form>

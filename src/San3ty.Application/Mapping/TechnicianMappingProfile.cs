@@ -30,8 +30,11 @@ public class TechnicianMappingProfile : Profile
         CreateMap<Technician, TechnicianProfileViewModel>()
             .ForMember(d => d.ServiceName, opt => opt.MapFrom(s => s.Service != null ? s.Service.NameAr : string.Empty))
             .ForMember(d => d.InspectionFee, opt => opt.MapFrom(s => s.Service != null ? s.Service.InspectionFee : 0m))
+            .ForMember(d => d.Documents, opt => opt.MapFrom(s => s.Documents.OrderBy(doc => doc.DocumentType)))
             .ForMember(d => d.NewAreaGovernorate, opt => opt.Ignore())
             .ForMember(d => d.NewAreaDistrict, opt => opt.Ignore());
+
+        CreateMap<TechnicianDocument, TechnicianDocumentViewModel>();
 
         CreateMap<Technician, TechnicianAccountStatusViewModel>()
             .ForMember(d => d.TechnicianId, opt => opt.MapFrom(s => s.Id))

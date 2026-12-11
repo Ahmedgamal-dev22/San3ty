@@ -38,4 +38,7 @@ public interface ICustomerBookingService
     
     // إلغاء الحجز وتطبيق سياسة استرداد العربون
     Task<bool> CancelBookingAsync(int bookingId, string reason, int customerId);
+
+    // موافقة العميل على الموعد البديل المقترح من الفني
+    Task<bool> AcceptRescheduleAsync(int bookingId, int customerId);
 }

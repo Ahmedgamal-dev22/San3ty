@@ -1,0 +1,74 @@
+@model San3ty.Application.ViewModels.Admin.AdminWarrantyListViewModel
+@using San3ty.Domain.Enums
+@{
+    ViewData["Title"] = "إدارة طلبات الضمان";
+    var selected = Model.SelectedStatus;
+}
+
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900">إدارة طلبات الضمان المجاني 7 أيام (Warranty Claims)</h1>
+            <p class="text-slate-500 text-xs sm:text-sm font-semibold mt-1">مراجعة طلبات إعادة الصيانة المجانية تحت الضمان واتخاذ القرار الإداري بشأنها.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-black">
+            <a asp-action="WarrantyClaims" class="px-3 py-1.5 rounded-xl border @(!selected.HasValue ? "bg-slate-900 text-white" : "bg-white text-slate-700 border-slate-300")">الكل</a>
+            <a asp-action="WarrantyClaims" asp-route-status="@WarrantyStatus.Pending" class="px-3 py-1.5 rounded-xl border @(selected == WarrantyStatus.Pending ? "bg-amber-600 text-white" : "bg-white text-slate-700 border-slate-300")">قيد المراجعة (@Model.PendingCount)</a>
+            <a asp-action="WarrantyClaims" asp-route-status="@WarrantyStatus.Approved" class="px-3 py-1.5 rounded-xl border @(selected == WarrantyStatus.Approved ? "bg-blue-600 text-white" : "bg-white text-slate-700 border-slate-300")">مقبول (@Model.ApprovedCount)</a>
+            <a asp-action="WarrantyClaims" asp-route-status="@WarrantyStatus.Completed" class="px-3 py-1.5 rounded-xl border @(selected == WarrantyStatus.Completed ? "bg-emerald-600 text-white" : "bg-white text-slate-700 border-slate-300")">منفذ (@Model.CompletedCount)</a>
+            <a asp-action="WarrantyClaims" asp-route-status="@WarrantyStatus.Rejected" class="px-3 py-1.5 rounded-xl border @(selected == WarrantyStatus.Rejected ? "bg-rose-600 text-white" : "bg-white text-slate-700 border-slate-300")">مرفوض (@Model.RejectedCount)</a>
+        </div>
+    </div>
+
+    <div class="space-y-4">
+        @if (Model.Claims.Any())
+        {
+            foreach (var c in Model.Claims)
+            {
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-black text-sm text-slate-900">طلب ضمان #@c.Id</span>
+                                <a asp-action="BookingDetails" asp-route-id="@c.BookingId" class="text-xs font-black text-orange-600 underline">طلب #@c.OrderNumber</a>
+                            </div>
+                            <span class="text-[11px] font-bold text-slate-400">تاريخ التقديم: @c.RequestedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</span>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-black bg-slate-100 text-slate-800 border border-slate-200">@c.Status</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-semibold">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-slate-400 font-bold block">العميل:</span>
+                            <span class="font-black text-slate-900">@c.CustomerName</span> (<span dir="ltr">@c.CustomerPhone</span>)
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-slate-400 font-bold block">الفني:</span>
+                            <span class="font-black text-slate-900">@c.TechnicianName</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-slate-400 font-bold block">البند المشمول بالضمان:</span>
+                            <span class="font-black text-slate-900">@c.InvoiceItemDescription</span>
+                        </div>
+                    </div>
+
+                    <p class="text-xs font-semibold text-slate-700 bg-amber-50/50 border border-amber-200 rounded-xl p-3.5">@c.Description</p>
+
+                    <form asp-action="UpdateWarrantyStatus" method="post" class="flex flex-wrap items-center gap-2 justify-end">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="WarrantyRequestId" value="@c.Id" />
+                        <button type="submit" name="NewStatus" value="@WarrantyStatus.Approved" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black">اعتماد الضمان</button>
+                        <button type="submit" name="NewStatus" value="@WarrantyStatus.Completed" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black">تم التنفيذ والإصلاح</button>
+                        <button type="submit" name="NewStatus" value="@WarrantyStatus.Rejected" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black">رفض الطلب</button>
+                    </form>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-400 text-sm font-bold">
+                لا توجد طلبات ضمان في هذا التصنيف حالياً.
+            </div>
+        }
+    </div>
+</div>

@@ -1,13 +1,16 @@
 using System.Globalization;
 using FluentValidation;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using San3ty.Application.Interfaces;
 using San3ty.Application.Interfaces.Admin;
 using San3ty.Application.Interfaces.Customer;
+using San3ty.Application.Interfaces.Notifications;
 using San3ty.Application.Interfaces.Payments;
 using San3ty.Application.Interfaces.Repositories;
+using San3ty.Application.Interfaces.Storage;
 using San3ty.Application.Interfaces.Technicians;
 using San3ty.Application.Mapping;
 using San3ty.Application.Validators.Technician;
@@ -31,11 +34,19 @@ builder.Services.AddControllersWithViews()
             factory.Create(typeof(SharedResource));
     });
 
-// Database Configuration: Smart Self-Healing & Fallback
+// Database Configuration: Production requires SQL Server; InMemory fallback only in Development
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 var useSqlServer = false;
 
-if (!args.Contains("--inmemory") && !string.IsNullOrEmpty(connectionString))
+if (!builder.Environment.IsDevelopment())
+{
+    if (string.IsNullOrWhiteSpace(connectionString))
+    {
+        throw new InvalidOperationException("Production database ConnectionStrings:DefaultConnection is missing.");
+    }
+    useSqlServer = true;
+}
+else if (!args.Contains("--inmemory") && !string.IsNullOrEmpty(connectionString))
 {
     try
     {
@@ -81,6 +92,11 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     // User settings
     options.User.RequireUniqueEmail = true;
 
+    // Lockout protection against brute-force attacks
+    options.Lockout.AllowedForNewUsers = true;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+
     // SignIn settings
     options.SignIn.RequireConfirmedAccount = false;
 })
@@ -95,6 +111,8 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
     options.Cookie.Name = "San3ty.AuthCookie";
     options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     options.ExpireTimeSpan = TimeSpan.FromDays(7);
     options.SlidingExpiration = true; // Auto refresh session on activity
 });
@@ -129,6 +147,7 @@ builder.Services.AddScoped<IAdminComplaintService, AdminService>();
 builder.Services.AddScoped<IAdminFinancialService, AdminService>();
 builder.Services.AddScoped<IAdminUserService, AdminService>();
 builder.Services.AddScoped<IAdminSettingsService, AdminService>();
+builder.Services.AddScoped<IAdminOperationsService, AdminService>();
 
 // Customer Services (Segregated Interfaces - ISP)
 builder.Services.AddScoped<ICustomerCatalogService, CustomerService>();
@@ -138,12 +157,21 @@ builder.Services.AddScoped<ICustomerSupportService, CustomerService>();
 builder.Services.AddScoped<ICustomerProfileService, CustomerService>();
 builder.Services.AddScoped<ICustomerMockService, CustomerService>();
 
-// External Services (Phase 3 Integrations)
+// External & Infrastructure Services (Phase 3 Integrations)
 builder.Services.AddHttpClient<IStripePaymentService, StripePaymentService>();
+builder.Services.AddHttpClient("GoogleOAuth", client => client.Timeout = TimeSpan.FromSeconds(15));
+builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+builder.Services.AddScoped<IFileUploadService, LocalFileUploadService>();
 
 builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
+
+// Support Reverse Proxies (IIS / Nginx / Azure / Docker) for HTTPS & OAuth Redirect URIs
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
 
 // Automatically Apply Migrations & Seed Database at Startup
 using (var scope = app.Services.CreateScope())
@@ -166,18 +194,24 @@ using (var scope = app.Services.CreateScope())
 
         await IdentitySeeder.EnsureIdentitySchemaAsync(context);
         DbSeeder.Seed(context, includeDemoData: app.Environment.IsDevelopment());
-        await IdentitySeeder.SeedAsync(services);
-        logger.LogInformation("Database seeded with mock data and Identity roles successfully.");
+        await IdentitySeeder.SeedAsync(services, includeDemoData: app.Environment.IsDevelopment(), app.Configuration);
+        logger.LogInformation("Database initialized and seeded successfully (IsDevelopment={IsDev}).", app.Environment.IsDevelopment());
     }
     catch (Exception ex)
     {
-        logger.LogWarning(ex, "Could not connect to SQL Server or apply migrations. Falling back to EnsureCreated.");
+        if (!app.Environment.IsDevelopment())
+        {
+            logger.LogCritical(ex, "Production database migration or initialization failed.");
+            throw;
+        }
+
+        logger.LogWarning(ex, "Could not connect to SQL Server or apply migrations in Development. Falling back to EnsureCreated.");
         try
         {
             context.Database.EnsureCreated();
             await IdentitySeeder.EnsureIdentitySchemaAsync(context);
-            DbSeeder.Seed(context, includeDemoData: app.Environment.IsDevelopment());
-            await IdentitySeeder.SeedAsync(services);
+            DbSeeder.Seed(context, includeDemoData: true);
+            await IdentitySeeder.SeedAsync(services, includeDemoData: true, app.Configuration);
         }
         catch (Exception innerEx)
         {

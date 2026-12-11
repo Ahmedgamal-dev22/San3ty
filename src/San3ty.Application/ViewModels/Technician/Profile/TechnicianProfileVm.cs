@@ -1,6 +1,17 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using San3ty.Domain.Enums;
 
 namespace San3ty.Application.ViewModels.Technician;
+
+public class TechnicianDocumentViewModel
+{
+    public int Id { get; set; }
+    public DocumentType DocumentType { get; set; }
+    public string FileUrl { get; set; } = string.Empty;
+    public DateTime UploadedAt { get; set; }
+    public DocReviewStatus ReviewStatus { get; set; }
+    public string? ReviewNote { get; set; }
+}
 
 public class TechnicianProfileViewModel
 {
@@ -38,6 +49,7 @@ public class TechnicianProfileViewModel
     public string ProfilePhotoUrl { get; set; } = string.Empty;
 
     public List<ServiceAreaViewModel> ServiceAreas { get; set; } = [];
+    public List<TechnicianDocumentViewModel> Documents { get; set; } = [];
 
     // New area input
     public string? NewAreaGovernorate { get; set; }

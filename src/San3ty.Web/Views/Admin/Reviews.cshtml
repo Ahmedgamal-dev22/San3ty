@@ -1,0 +1,80 @@
+@model San3ty.Application.ViewModels.Admin.AdminReviewListViewModel
+@{
+    ViewData["Title"] = "إدارة تقييمات العملاء";
+}
+
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900">إدارة التقييمات والمراجعات (Reviews Moderation)</h1>
+            <p class="text-slate-500 text-xs sm:text-sm font-semibold mt-1">مراقبة آراء العملاء، وإخفاء التقييمات المخالفة أو المسيئة مع إعادة احتساب متوسط تقييم الفني تلقائياً.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-black border border-slate-200">الكل: @Model.TotalCount</span>
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-black border border-emerald-200">ظاهر: @Model.VisibleCount</span>
+            <span class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-900 text-xs font-black border border-rose-200">مخفي: @Model.HiddenCount</span>
+        </div>
+    </div>
+
+    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs">
+        <form asp-action="Reviews" method="get" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-6 relative">
+                <span class="material-symbols-outlined absolute right-3 top-2.5 text-slate-400 text-lg">search</span>
+                <input type="text" name="search" value="@Model.SearchQuery" placeholder="ابحث في التعليقات أو اسم العميل أو الفني أو رقم الطلب..."
+                       class="w-full pr-10 pl-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold focus:border-orange-500 outline-none" />
+            </div>
+            <div class="sm:col-span-4">
+                <select name="isHidden" class="w-full py-2 px-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold">
+                    <option value="">كافة التقييمات</option>
+                    <option value="false" selected="@(Model.IsHiddenFilter == false)">الظاهرة فقط</option>
+                    <option value="true" selected="@(Model.IsHiddenFilter == true)">المخفية فقط</option>
+                </select>
+            </div>
+            <div class="sm:col-span-2 flex gap-2">
+                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-orange-600 text-white text-xs font-black">تصفية</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        @if (Model.Reviews.Any())
+        {
+            <div class="divide-y divide-slate-100">
+                @foreach (var r in Model.Reviews)
+                {
+                    <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 @(r.IsHidden ? "bg-rose-50/40" : "")">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-black text-sm text-slate-900">@r.CustomerName</span>
+                                <span class="text-xs text-slate-400">قيّم الفني</span>
+                                <a asp-action="TechnicianDetails" asp-route-id="@r.TechnicianId" class="font-black text-xs text-orange-600 underline">@r.TechnicianName</a>
+                                <span class="text-[11px] font-mono text-slate-500">(#@r.OrderNumber)</span>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-900">★ @r.Rating / 5</span>
+                                @if (r.IsHidden)
+                                {
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-900 border border-rose-200">مخفي عن العملاء</span>
+                                }
+                            </div>
+                            <p class="text-xs font-semibold text-slate-700">@(string.IsNullOrWhiteSpace(r.Comment) ? "بدون تعليق نصي" : r.Comment)</p>
+                            <span class="text-[10px] font-bold text-slate-400 block">@r.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</span>
+                        </div>
+
+                        <form asp-action="ToggleReviewVisibility" method="post" class="shrink-0">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="reviewId" value="@r.Id" />
+                            <input type="hidden" name="currentHiddenFilter" value="@Model.IsHiddenFilter" />
+                            <input type="hidden" name="currentSearch" value="@Model.SearchQuery" />
+                            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-black transition-colors border @(r.IsHidden ? "bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600" : "bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border-rose-300")">
+                                @(r.IsHidden ? "إعادة إظهار التقييم" : "إخفاء التقييم")
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="p-12 text-center text-slate-400 text-sm font-bold">لا توجد تقييمات مسجلة حالياً.</div>
+        }
+    </div>
+</div>

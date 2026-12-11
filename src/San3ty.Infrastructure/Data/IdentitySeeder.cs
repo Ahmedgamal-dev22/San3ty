@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using San3ty.Domain.Entities.Models;
 
@@ -161,7 +162,7 @@ END
         await context.Database.ExecuteSqlRawAsync(sql);
     }
 
-    public static async Task SeedAsync(IServiceProvider serviceProvider)
+    public static async Task SeedAsync(IServiceProvider serviceProvider, bool includeDemoData = false, IConfiguration? configuration = null)
     {
         var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
@@ -180,8 +181,42 @@ END
             }
         }
 
-        // 2. Seed Default Admin User
-        var adminEmail = "admin@san3ty.eg";
+        // 2. Seed Initial Admin (From explicit configuration in Production, or demo defaults in Development)
+        var configuredAdminEmail = configuration?["Seed:AdminEmail"];
+        var configuredAdminPassword = configuration?["Seed:AdminPassword"];
+
+        if (!includeDemoData)
+        {
+            if (!string.IsNullOrWhiteSpace(configuredAdminEmail) && !string.IsNullOrWhiteSpace(configuredAdminPassword))
+            {
+                var existingProdAdmin = await userManager.FindByEmailAsync(configuredAdminEmail);
+                if (existingProdAdmin == null)
+                {
+                    var prodAdmin = new ApplicationUser
+                    {
+                        UserName = configuredAdminEmail,
+                        Email = configuredAdminEmail,
+                        FullName = "مدير المنصة",
+                        UserType = RoleAdmin,
+                        EmailConfirmed = true,
+                        PhoneNumber = configuration?["Seed:AdminPhone"] ?? "01000000000",
+                        Address = "الإدارة العامة"
+                    };
+
+                    var result = await userManager.CreateAsync(prodAdmin, configuredAdminPassword);
+                    if (result.Succeeded)
+                    {
+                        await userManager.AddToRoleAsync(prodAdmin, RoleAdmin);
+                    }
+                }
+            }
+
+            // Never seed hardcoded demo accounts/passwords outside Development
+            return;
+        }
+
+        var adminEmail = !string.IsNullOrWhiteSpace(configuredAdminEmail) ? configuredAdminEmail : "admin@san3ty.eg";
+        var adminPassword = !string.IsNullOrWhiteSpace(configuredAdminPassword) ? configuredAdminPassword : "Admin@123456";
         var existingAdmin = await userManager.FindByEmailAsync(adminEmail);
         if (existingAdmin == null)
         {
@@ -196,7 +231,7 @@ END
                 Address = "القاهرة - المقر الرئيسي"
             };
 
-            var result = await userManager.CreateAsync(adminUser, "Admin@123456");
+            var result = await userManager.CreateAsync(adminUser, adminPassword);
             if (result.Succeeded)
             {
                 await userManager.AddToRoleAsync(adminUser, RoleAdmin);

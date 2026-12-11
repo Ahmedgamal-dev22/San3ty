@@ -32,7 +32,7 @@ public class CustomerMappingProfile : Profile
             .ForMember(d => d.ServiceName, opt => opt.MapFrom(s => s.Service != null ? s.Service.NameAr : string.Empty))
             .ForMember(d => d.InspectionFee, opt => opt.MapFrom(s => s.Service != null ? s.Service.InspectionFee : 0m))
             .ForMember(d => d.IsVerified, opt => opt.MapFrom(s => s.VerificationStatus == VerificationStatus.Verified))
-            .ForMember(d => d.ReviewsCount, opt => opt.MapFrom(s => s.Reviews.Count))
+            .ForMember(d => d.ReviewsCount, opt => opt.MapFrom(s => s.Reviews.Count(r => !r.IsHidden)))
             .ForMember(d => d.CoverageAreas, opt => opt.MapFrom(s => s.ServiceAreas.Select(a => $"{a.Governorate} - {a.District}").ToList()))
             .ForMember(d => d.IsAvailableToday, opt => opt.MapFrom(s => s.AvailabilitySlots.Any(slot => slot.StartTime.Date == DateTime.UtcNow.Date && slot.SlotType == SlotType.Available && !slot.IsLocked)));
 
@@ -59,7 +59,7 @@ public class CustomerMappingProfile : Profile
             .ForMember(d => d.TotalPaid, opt => opt.MapFrom(s => s.Invoice != null ? s.Invoice.TotalAmount : s.DepositAmount))
             .ForMember(d => d.HasInvoice, opt => opt.MapFrom(s => s.Invoice != null))
             .ForMember(d => d.InvoiceId, opt => opt.MapFrom(s => s.Invoice != null ? s.Invoice.Id : (int?)null))
-            .ForMember(d => d.CanRequestWarranty, opt => opt.MapFrom(s => s.Status == BookingStatus.Completed && (DateTime.UtcNow - s.CreatedAt).TotalDays <= 7))
+            .ForMember(d => d.CanRequestWarranty, opt => opt.MapFrom(s => s.IsWarrantyActive(DateTime.UtcNow)))
             .ForMember(d => d.CanReview, opt => opt.MapFrom(s => s.Status == BookingStatus.Completed && s.Review == null));
 
         CreateMap<Booking, BookingTrackingViewModel>()
@@ -73,7 +73,7 @@ public class CustomerMappingProfile : Profile
             .ForMember(d => d.PendingExtraCostAmount, opt => opt.MapFrom(s => s.ExtraCostRequests.Where(e => e.Status == ExtraCostStatus.Pending).Select(e => (decimal?)e.Amount).FirstOrDefault()))
             .ForMember(d => d.HasInvoiceIssued, opt => opt.MapFrom(s => s.Invoice != null))
             .ForMember(d => d.InvoiceTotalAmount, opt => opt.MapFrom(s => s.Invoice != null ? s.Invoice.TotalAmount : (decimal?)null))
-            .ForMember(d => d.CanCancel, opt => opt.MapFrom(s => s.Status == BookingStatus.Pending || s.Status == BookingStatus.Accepted || s.Status == BookingStatus.Confirmed));
+            .ForMember(d => d.CanCancel, opt => opt.MapFrom(s => s.Status == BookingStatus.Pending || s.Status == BookingStatus.Accepted || s.Status == BookingStatus.Rescheduled || s.Status == BookingStatus.Confirmed));
 
         // =========================================================================
         // 3. Invoice & Extra Cost Mappings
@@ -87,7 +87,7 @@ public class CustomerMappingProfile : Profile
             .ForMember(d => d.DepositPaid, opt => opt.MapFrom(s => s.Booking != null ? s.Booking.DepositAmount : 0m))
             .ForMember(d => d.ExtraCostPaid, opt => opt.MapFrom(s => s.Booking != null ? s.Booking.ExtraCostRequests.Where(e => e.Status == ExtraCostStatus.Paid).Sum(e => e.Amount) : 0m))
             .ForMember(d => d.RemainingBalance, opt => opt.MapFrom(s => s.TotalAmount - (s.Booking != null ? s.Booking.DepositAmount : 0m) - (s.Booking != null ? s.Booking.ExtraCostRequests.Where(e => e.Status == ExtraCostStatus.Paid).Sum(e => e.Amount) : 0m)))
-            .ForMember(d => d.IsWarrantyEligible, opt => opt.MapFrom(s => s.PaymentStatus == InvoicePaymentStatus.Paid && (DateTime.UtcNow - s.IssuedAt).TotalDays <= 7))
+            .ForMember(d => d.IsWarrantyEligible, opt => opt.MapFrom(s => s.PaymentStatus == InvoicePaymentStatus.Paid && (DateTime.UtcNow - (s.Booking != null && s.Booking.CompletedAt.HasValue ? s.Booking.CompletedAt.Value : s.IssuedAt)).TotalDays <= 7))
             .ForMember(d => d.Items, opt => opt.MapFrom(s => s.Items))
             .ForMember(d => d.Latitude, opt => opt.MapFrom(s => s.Booking != null ? s.Booking.Latitude : null))
             .ForMember(d => d.Longitude, opt => opt.MapFrom(s => s.Booking != null ? s.Booking.Longitude : null));

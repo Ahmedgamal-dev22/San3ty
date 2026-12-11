@@ -89,6 +89,58 @@
         }
     </a>
 
+    <a asp-controller="Admin" asp-action="Bookings"
+       title="@(isArabic ? "إدارة الحجوزات" : "Bookings")"
+       class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "Bookings" || currentAction == "BookingDetails" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+        <span class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-xl shrink-0">event_note</span>
+            <span class="sidebar-label truncate">@(isArabic ? "إدارة الحجوزات" : "Bookings")</span>
+        </span>
+        @if (currentAction == "Bookings" || currentAction == "BookingDetails")
+        {
+            <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+        }
+    </a>
+
+    <a asp-controller="Admin" asp-action="WarrantyClaims"
+       title="@(isArabic ? "طلبات الضمان" : "Warranty Claims")"
+       class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "WarrantyClaims" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+        <span class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-xl shrink-0">workspace_premium</span>
+            <span class="sidebar-label truncate">@(isArabic ? "طلبات الضمان" : "Warranty Claims")</span>
+        </span>
+        @if (currentAction == "WarrantyClaims")
+        {
+            <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+        }
+    </a>
+
+    <a asp-controller="Admin" asp-action="Reviews"
+       title="@(isArabic ? "إدارة التقييمات" : "Reviews")"
+       class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "Reviews" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+        <span class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-xl shrink-0">reviews</span>
+            <span class="sidebar-label truncate">@(isArabic ? "إدارة التقييمات" : "Reviews")</span>
+        </span>
+        @if (currentAction == "Reviews")
+        {
+            <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+        }
+    </a>
+
+    <a asp-controller="Admin" asp-action="Transactions"
+       title="@(isArabic ? "السجل المالي المركزي" : "Financial Ledger")"
+       class="sidebar-link flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all @(currentAction == "Transactions" ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/20" : "text-slate-700 hover:text-orange-600 hover:bg-orange-50/80")">
+        <span class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-xl shrink-0">receipt_long</span>
+            <span class="sidebar-label truncate">@(isArabic ? "السجل المالي" : "Transactions")</span>
+        </span>
+        @if (currentAction == "Transactions")
+        {
+            <span class="sidebar-label w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+        }
+    </a>
+
     <div class="pt-3 mt-3 border-t border-slate-100">
         <a asp-controller="Admin" asp-action="Settings"
            title="@Loc["PlatformSettings"]"

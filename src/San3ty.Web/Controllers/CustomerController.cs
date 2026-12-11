@@ -1,11 +1,13 @@
 ﻿using FluentValidation;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Localization;
 using San3ty.Application.Common;
 using San3ty.Application.Interfaces.Customer;
-using San3ty.Application.Interfaces.Payments;
+using San3ty.Application.Interfaces.Repositories;
 using San3ty.Application.ViewModels.Customer;
 using San3ty.Domain.Entities.Models;
 using San3ty.Domain.Enums;
@@ -35,9 +37,45 @@ public class CustomerController(
     IValidator<SubmitComplaintViewModel>? submitComplaintValidator = null,
     IValidator<CustomerProfileViewModel>? customerProfileValidator = null,
     IValidator<CustomerAddressViewModel>? customerAddressValidator = null,
-    IStripePaymentService? stripePaymentService = null) : Controller
+    IUserRepository? userRepository = null,
+    IHostEnvironment? environment = null) : Controller
 {
     private const string CustomerCookieName = "San3ty_CurrentCustomerId";
+
+    public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+    {
+        if (User.Identity?.IsAuthenticated == true && User.IsInRole(IdentitySeeder.RoleClient) && userManager != null)
+        {
+            var identityUser = await userManager.GetUserAsync(User);
+            var isSuspended = identityUser != null && await userManager.IsLockedOutAsync(identityUser);
+
+            if (!isSuspended && identityUser?.CustomerId.HasValue == true && userRepository != null)
+            {
+                var domainUser = await userRepository.GetByIdAsync(identityUser.CustomerId.Value);
+                if (domainUser != null && domainUser.AccountStatus != AccountStatus.Active)
+                {
+                    isSuspended = true;
+                }
+            }
+
+            if (isSuspended)
+            {
+                await HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+
+                if (Request.Headers["Accept"].ToString().Contains("application/json"))
+                {
+                    context.Result = Json(new { success = false, message = "تم تجميد حسابك من قِبل الإدارة ولا يمكنك إتمام أي طلبات." });
+                    return;
+                }
+
+                TempData["ErrorMessage"] = "تم تجميد حسابك من قِبل الإدارة ولا يمكنك المتابعة. يرجى التواصل مع الدعم الفني.";
+                context.Result = RedirectToAction("Login", "Account");
+                return;
+            }
+        }
+
+        await base.OnActionExecutionAsync(context, next);
+    }
 
     private async Task<int> GetCurrentCustomerIdAsync()
     {
@@ -50,23 +88,35 @@ public class CustomerController(
             }
         }
 
-        if (Request.Cookies.TryGetValue(CustomerCookieName, out var cookieVal) && int.TryParse(cookieVal, out var id))
+        if (environment?.IsDevelopment() == true)
         {
-            return id;
+            if (Request.Cookies.TryGetValue(CustomerCookieName, out var cookieVal) && int.TryParse(cookieVal, out var id))
+            {
+                return id;
+            }
+            var all = await mockService.GetAllMockCustomersAsync();
+            return all.FirstOrDefault()?.Id ?? 1;
         }
-        var all = await mockService.GetAllMockCustomersAsync();
-        return all.FirstOrDefault()?.Id ?? 1;
+
+        return 0;
     }
 
     private async Task PopulateViewBagsAsync(int currentCustomerId)
     {
-        ViewBag.AllCustomers = await mockService.GetAllMockCustomersAsync();
+        ViewBag.AllCustomers = environment?.IsDevelopment() == true
+            ? await mockService.GetAllMockCustomersAsync()
+            : new List<Customer>();
         ViewBag.CurrentCustomerId = currentCustomerId;
     }
 
-    // قائمة التبديل السريع بين حسابات العملاء التجريبية (للتجربة والعرض التوضيحي)
+    // قائمة التبديل السريع بين حسابات العملاء التجريبية (متاحة في بيئة التطوير فقط)
     public async Task<IActionResult> SwitchCustomer(int id)
     {
+        if (environment == null || !environment.IsDevelopment())
+        {
+            return NotFound();
+        }
+
         Response.Cookies.Append(CustomerCookieName, id.ToString(), new CookieOptions
         {
             Expires = DateTimeOffset.UtcNow.AddDays(7),
@@ -343,13 +393,7 @@ public class CustomerController(
             return RedirectToAction(nameof(Checkout), new { bookingId });
         }
 
-        // في بيئة الاختبار والمحاكاة التجريبية، يتم إكمال الجلسة عند عودة العميل بنجاح
-        if (stripePaymentService != null)
-        {
-            stripePaymentService.MarkSessionPaid(sessionId);
-        }
-
-        // فحص وتأكيد الدفع رسمياً عبر سيرفرات Stripe (Do NOT trust the success redirect page)
+        // فحص وتأكيد الدفع رسمياً عبر سيرفرات Stripe فقط (Do NOT trust the success redirect page)
         var (success, errorMessage) = await bookingService.ProcessStripeCheckoutCompletedAsync(sessionId);
 
         if (!success)
@@ -417,6 +461,27 @@ public class CustomerController(
         }
 
         return View(vm);
+    }
+
+    // زرار موافقة العميل على الموعد البديل المقترح من الفني
+    [HttpPost]
+    [Authorize(Roles = IdentitySeeder.RoleClient)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AcceptReschedule(int bookingId)
+    {
+        var customerId = await GetCurrentCustomerIdAsync();
+        var success = await bookingService.AcceptRescheduleAsync(bookingId, customerId);
+
+        if (!success)
+        {
+            TempData["ErrorMessage"] = "تعذر تأكيد الموعد الجديد. تأكد من أن الحجز ما زال في انتظار الرد.";
+        }
+        else
+        {
+            TempData["SuccessMessage"] = "تمت الموافقة على الموعد البديل بنجاح! يمكنك الآن المتابعة لإتمام الخطوة التالية.";
+        }
+
+        return RedirectToAction(nameof(BookingDetails), new { id = bookingId });
     }
 
     // زرار إلغاء الحجز من قِبل العميل واسترداد العربون

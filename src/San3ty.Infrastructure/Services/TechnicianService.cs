@@ -28,9 +28,10 @@ public class TechnicianService :
     private readonly ITechnicianRepository technicianRepository;
     private readonly IBookingRepository bookingRepository;
     private readonly IInvoiceRepository invoiceRepository;
+    private readonly IUserRepository userRepository;
 
     public TechnicianService(AppDbContext context, IMapper mapper)
-        : this(context, mapper, null, null, null)
+        : this(context, mapper, null, null, null, null)
     {
     }
 
@@ -39,13 +40,15 @@ public class TechnicianService :
         IMapper mapper,
         ITechnicianRepository? technicianRepository = null,
         IBookingRepository? bookingRepository = null,
-        IInvoiceRepository? invoiceRepository = null)
+        IInvoiceRepository? invoiceRepository = null,
+        IUserRepository? userRepository = null)
     {
         this.context = context;
         this.mapper = mapper;
         this.technicianRepository = technicianRepository ?? new TechnicianRepository(context);
         this.bookingRepository = bookingRepository ?? new BookingRepository(context);
         this.invoiceRepository = invoiceRepository ?? new InvoiceRepository(context);
+        this.userRepository = userRepository ?? new UserRepository(context);
     }
     public async Task<TechnicianDashboardViewModel> GetDashboardAsync(int technicianId)
     {
@@ -158,12 +161,12 @@ public class TechnicianService :
         booking.CancellationReason = reason;
         booking.CancelledBy = CancelledBy.Technician;
 
-        // استرداد كامل لمبلغ العربون 100% لحساب العميل لأن الاعتذار من قِبل الفني
+        // استرداد كامل لمبلغ العربون 100% فقط إذا كان العميل قد سدده فعلاً
         var depositPayment = booking.Payments.FirstOrDefault(p => p.PaymentType == PaymentType.Deposit && p.Status == PaymentStatus.Succeeded);
-        var refundAmount = depositPayment?.Amount ?? booking.DepositAmount;
 
         if (depositPayment != null)
         {
+            var refundAmount = depositPayment.Amount;
             var refund = new Refund
             {
                 PaymentId = depositPayment.Id,
@@ -174,16 +177,17 @@ public class TechnicianService :
                 GatewayReference = $"REF-TECH-REJ-{Random.Shared.Next(100000, 999999)}"
             };
             context.Refunds.Add(refund);
-        }
 
-        context.FinancialTransactions.Add(new FinancialTransaction
-        {
-            TransactionType = TransactionType.Refund,
-            Amount = refundAmount,
-            BookingId = booking.Id,
-            Description = $"استرداد كامل لعربون الكشف ({refundAmount} ج.م) للعميل بسبب اعتذار الفني عن الطلب #{booking.OrderNumber}",
-            CreatedAt = DateTime.UtcNow
-        });
+            context.FinancialTransactions.Add(new FinancialTransaction
+            {
+                TransactionType = TransactionType.Refund,
+                Amount = refundAmount,
+                BookingId = booking.Id,
+                PaymentId = depositPayment.Id,
+                Description = $"استرداد كامل لعربون الكشف ({refundAmount} ج.م) للعميل بسبب اعتذار الفني عن الطلب #{booking.OrderNumber}",
+                CreatedAt = DateTime.UtcNow
+            });
+        }
 
         await context.SaveChangesAsync();
         return true;
@@ -257,16 +261,13 @@ public class TechnicianService :
             .Include(b => b.Invoice)
             .FirstOrDefaultAsync(b => b.Id == model.BookingId && b.TechnicianId == technicianId);
 
-        // Fallback if technicianId is unassigned or demo switch
-        if (booking == null)
-        {
-            booking = await context.Bookings
-                .Include(b => b.ExtraCostRequests)
-                .Include(b => b.Invoice)
-                .FirstOrDefaultAsync(b => b.Id == model.BookingId);
-        }
+        if (booking == null || booking.Invoice != null || booking.Status != BookingStatus.InProgress) return false;
 
-        if (booking == null || booking.Invoice != null) return false;
+        var latestCommission = await context.CommissionSettings
+            .AsNoTracking()
+            .OrderByDescending(c => c.EffectiveFrom)
+            .FirstOrDefaultAsync();
+        var commissionRate = latestCommission?.Rate ?? 0.15m;
 
         var invoice = new Invoice
         {
@@ -275,7 +276,7 @@ public class TechnicianService :
             RepairCost = model.RepairCost,
             DepositPaid = model.DepositPaid,
             ExtraCostPaid = model.ExtraCostPaid,
-            CommissionRate = 0.15m,
+            CommissionRate = commissionRate,
             TechnicalNotes = model.TechnicalNotes,
             PaymentStatus = InvoicePaymentStatus.Unpaid,
             IssuedAt = DateTime.UtcNow
@@ -333,7 +334,11 @@ public class TechnicianService :
 
     public async Task<bool> CancelBookingAsync(CancelBookingViewModel model, int technicianId)
     {
-        var booking = await context.Bookings.FirstOrDefaultAsync(b => b.Id == model.BookingId && b.TechnicianId == technicianId);
+        var booking = await context.Bookings
+            .Include(b => b.Payments)
+            .Include(b => b.Technician)
+                .ThenInclude(t => t!.AvailabilitySlots)
+            .FirstOrDefaultAsync(b => b.Id == model.BookingId && b.TechnicianId == technicianId);
         if (booking == null || !booking.CanTransitionTo(BookingStatus.Cancelled)) return false;
 
         var appointmentTime = booking.ConfirmedDateTime ?? booking.PreferredDate ?? DateTime.UtcNow;
@@ -343,6 +348,44 @@ public class TechnicianService :
         booking.CancelledBy = CancelledBy.Technician;
         booking.CancellationReason = model.Reason;
 
+        // Release any locked availability slot for this booking's customer
+        if (booking.Technician != null)
+        {
+            var slot = booking.Technician.AvailabilitySlots.FirstOrDefault(s => s.LockedByCustomerId == booking.CustomerId);
+            if (slot != null)
+            {
+                slot.IsLocked = false;
+                slot.LockedByCustomerId = null;
+                slot.LockExpiresAt = null;
+            }
+        }
+
+        // Full refund to customer if deposit was paid
+        var depositPayment = booking.Payments.FirstOrDefault(p => p.PaymentType == PaymentType.Deposit && p.Status == PaymentStatus.Succeeded);
+        if (depositPayment != null)
+        {
+            context.Refunds.Add(new Refund
+            {
+                PaymentId = depositPayment.Id,
+                Amount = depositPayment.Amount,
+                Reason = RefundReason.TechnicianCancel,
+                Status = RefundStatus.Completed,
+                ProcessedAt = DateTime.UtcNow,
+                GatewayReference = $"REF-TECH-CXL-{Random.Shared.Next(100000, 999999)}"
+            });
+
+            context.FinancialTransactions.Add(new FinancialTransaction
+            {
+                TransactionType = TransactionType.Refund,
+                Amount = depositPayment.Amount,
+                BookingId = booking.Id,
+                PaymentId = depositPayment.Id,
+                Description = $"استرداد كامل لعربون الكشف ({depositPayment.Amount:N0} ج.م) لإلغاء الفني للطلب #{booking.OrderNumber}",
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+
+        var shouldSuspendForStrikes = false;
         // If late cancellation, record violation per REQ-5.11
         if (calc.IsLateCancellation)
         {
@@ -361,15 +404,17 @@ public class TechnicianService :
 
             if (violationsCount + 1 >= 3)
             {
-                var tech = await context.Technicians.FindAsync(technicianId);
-                if (tech != null)
-                {
-                    tech.AccountStatus = AccountStatus.Suspended;
-                }
+                shouldSuspendForStrikes = true;
             }
         }
 
         await context.SaveChangesAsync();
+
+        if (shouldSuspendForStrikes)
+        {
+            await userRepository.UpdateUserStatusAsync(technicianId, AccountStatus.Suspended);
+        }
+
         return true;
     }
 
@@ -422,7 +467,14 @@ public class TechnicianService :
     public async Task<bool> RequestWithdrawalAsync(int technicianId, decimal amount)
     {
         var wallet = await context.Wallets.FirstOrDefaultAsync(w => w.TechnicianId == technicianId);
-        if (wallet == null || wallet.Balance < amount || amount < 100) return false;
+        if (wallet == null || amount < 100) return false;
+
+        var pendingAmount = await context.WithdrawalRequests
+            .Where(w => w.WalletId == wallet.Id && w.Status == WithdrawalStatus.Pending)
+            .SumAsync(w => (decimal?)w.Amount) ?? 0m;
+
+        var availableBalance = wallet.Balance - pendingAmount;
+        if (availableBalance < amount) return false;
 
         var request = new WithdrawalRequest
         {
@@ -461,6 +513,7 @@ public class TechnicianService :
             .AsNoTracking()
             .Include(t => t.Service)
             .Include(t => t.ServiceAreas)
+            .Include(t => t.Documents)
             .FirstOrDefaultAsync(t => t.Id == technicianId);
 
         return tech == null ? new TechnicianProfileViewModel() : mapper.Map<TechnicianProfileViewModel>(tech);
@@ -472,6 +525,50 @@ public class TechnicianService :
         if (tech == null) return false;
 
         mapper.Map(model, tech);
+        await context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> UploadDocumentAsync(int technicianId, DocumentType documentType, string fileUrl)
+    {
+        if (string.IsNullOrWhiteSpace(fileUrl)) return false;
+
+        var tech = await context.Technicians
+            .Include(t => t.Documents)
+            .FirstOrDefaultAsync(t => t.Id == technicianId);
+        if (tech == null) return false;
+
+        var existingDoc = tech.Documents.FirstOrDefault(d => d.DocumentType == documentType);
+        if (existingDoc != null)
+        {
+            existingDoc.FileUrl = fileUrl;
+            existingDoc.UploadedAt = DateTime.UtcNow;
+            existingDoc.ReviewStatus = DocReviewStatus.Pending;
+            existingDoc.ReviewNote = null;
+        }
+        else
+        {
+            context.TechnicianDocuments.Add(new TechnicianDocument
+            {
+                TechnicianId = technicianId,
+                DocumentType = documentType,
+                FileUrl = fileUrl,
+                UploadedAt = DateTime.UtcNow,
+                ReviewStatus = DocReviewStatus.Pending
+            });
+        }
+
+        if (documentType == DocumentType.PersonalPhoto)
+        {
+            tech.ProfilePhotoUrl = fileUrl;
+        }
+
+        // Re-submit for verification if technician was previously rejected
+        if (tech.VerificationStatus == VerificationStatus.Rejected)
+        {
+            tech.VerificationStatus = VerificationStatus.Pending;
+        }
+
         await context.SaveChangesAsync();
         return true;
     }

@@ -17,12 +17,231 @@ namespace San3ty.Infrastructure.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.11")
+                .HasAnnotation("ProductVersion", "8.0.34")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("San3ty.Domain.Entities.AvailabilitySlot", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("RoleNameIndex")
+                        .HasFilter("[NormalizedName] IS NOT NULL");
+
+                    b.ToTable("AspNetRoles", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RoleId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetRoleClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+                {
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ProviderKey")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ProviderDisplayName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("LoginProvider", "ProviderKey");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserLogins", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("RoleId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("UserId", "RoleId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetUserRoles", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("UserId", "LoginProvider", "Name");
+
+                    b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.ApplicationUser", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Address")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TechnicianId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("UserType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("EmailIndex");
+
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("UserNameIndex")
+                        .HasFilter("[NormalizedUserName] IS NOT NULL");
+
+                    b.HasIndex("TechnicianId");
+
+                    b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.AvailabilitySlot", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -62,7 +281,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("AvailabilitySlots");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Booking", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Booking", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -107,6 +326,12 @@ namespace San3ty.Infrastructure.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("float");
+
                     b.Property<string>("OrderNumber")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -150,7 +375,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("Bookings");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.BookingMedia", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.BookingMedia", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -178,7 +403,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("BookingMedia");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.CommissionSetting", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.CommissionSetting", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -200,7 +425,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("CommissionSettings");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Complaint", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Complaint", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -266,7 +491,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("Complaints");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.ExtraCostRequest", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.ExtraCostRequest", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -308,7 +533,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("ExtraCostRequests");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.FinancialTransaction", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.FinancialTransaction", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -341,12 +566,18 @@ namespace San3ty.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BookingId");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("TransactionType");
+
                     b.HasIndex("WalletId");
 
                     b.ToTable("FinancialTransactions");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Invoice", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Invoice", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -402,7 +633,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("Invoices");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.InvoiceItem", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.InvoiceItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -431,7 +662,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("InvoiceItems");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Notification", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Notification", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -470,7 +701,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("Notifications");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.OtpVerification", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.OtpVerification", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -511,7 +742,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("OtpVerifications");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Payment", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Payment", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -525,8 +756,17 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Property<int>("BookingId")
                         .HasColumnType("int");
 
+                    b.Property<double?>("ClientLatitude")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("ClientLongitude")
+                        .HasColumnType("float");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<double?>("DistanceFromServiceKm")
+                        .HasColumnType("float");
 
                     b.Property<int?>("ExtraCostRequestId")
                         .HasColumnType("int");
@@ -541,6 +781,15 @@ namespace San3ty.Infrastructure.Data.Migrations
 
                     b.Property<int?>("InvoiceId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsLocationVerified")
+                        .HasColumnType("bit");
+
+                    b.Property<double?>("LocationAccuracy")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime?>("LocationTimestamp")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("PaidAt")
                         .HasColumnType("datetime2");
@@ -562,7 +811,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("Payments");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Refund", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Refund", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -596,7 +845,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("Refunds");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Review", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Review", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -638,7 +887,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("Reviews");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Service", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Service", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -672,7 +921,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("Services");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.ServiceArea", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.ServiceArea", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -700,7 +949,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("ServiceAreas");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.TechnicianDocument", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.TechnicianDocument", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -734,7 +983,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("TechnicianDocuments");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.User", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.User", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -800,7 +1049,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.UseTphMappingStrategy();
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Violation", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Violation", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -829,7 +1078,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("Violations");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Wallet", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Wallet", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -839,6 +1088,12 @@ namespace San3ty.Infrastructure.Data.Migrations
 
                     b.Property<decimal>("Balance")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.Property<int>("TechnicianId")
                         .HasColumnType("int");
@@ -854,7 +1109,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("Wallets");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.WarrantyRequest", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.WarrantyRequest", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -900,7 +1155,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.ToTable("WarrantyRequests");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.WithdrawalRequest", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.WithdrawalRequest", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -908,12 +1163,56 @@ namespace San3ty.Infrastructure.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AdminNotes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("PaidByAdminId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PayoutAccount")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasDefaultValue("");
+
+                    b.Property<string>("PayoutMethod")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasDefaultValue("InstaPay");
+
+                    b.Property<string>("PayoutReference")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime?>("ProcessedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ProcessedByAdminId")
+                        .HasColumnType("int");
 
                     b.Property<string>("RejectionReason")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("RequestReference")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasDefaultValue("");
 
                     b.Property<DateTime>("RequestedAt")
                         .HasColumnType("datetime2");
@@ -924,6 +1223,12 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Property<int?>("ReviewedByAdminId")
                         .HasColumnType("int");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -932,14 +1237,18 @@ namespace San3ty.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("RequestedAt");
+
+                    b.HasIndex("Status");
+
                     b.HasIndex("WalletId");
 
                     b.ToTable("WithdrawalRequests");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Admin", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Admin", b =>
                 {
-                    b.HasBaseType("San3ty.Domain.Entities.User");
+                    b.HasBaseType("San3ty.Domain.Entities.Models.User");
 
                     b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("datetime2");
@@ -947,9 +1256,9 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.HasDiscriminator().HasValue("Admin");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Customer", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Customer", b =>
                 {
-                    b.HasBaseType("San3ty.Domain.Entities.User");
+                    b.HasBaseType("San3ty.Domain.Entities.Models.User");
 
                     b.Property<string>("AddressDetails")
                         .IsRequired()
@@ -972,9 +1281,9 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.HasDiscriminator().HasValue("Customer");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Technician", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Technician", b =>
                 {
-                    b.HasBaseType("San3ty.Domain.Entities.User");
+                    b.HasBaseType("San3ty.Domain.Entities.Models.User");
 
                     b.Property<decimal>("AverageRating")
                         .ValueGeneratedOnAdd()
@@ -1005,9 +1314,75 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.HasDiscriminator().HasValue("Technician");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.AvailabilitySlot", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Technician", "Technician")
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+                {
+                    b.HasOne("San3ty.Domain.Entities.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+                {
+                    b.HasOne("San3ty.Domain.Entities.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("San3ty.Domain.Entities.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+                {
+                    b.HasOne("San3ty.Domain.Entities.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.ApplicationUser", b =>
+                {
+                    b.HasOne("San3ty.Domain.Entities.Models.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId");
+
+                    b.HasOne("San3ty.Domain.Entities.Models.Technician", "Technician")
+                        .WithMany()
+                        .HasForeignKey("TechnicianId");
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Technician");
+                });
+
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.AvailabilitySlot", b =>
+                {
+                    b.HasOne("San3ty.Domain.Entities.Models.Technician", "Technician")
                         .WithMany("AvailabilitySlots")
                         .HasForeignKey("TechnicianId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1016,21 +1391,21 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("Technician");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Booking", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Booking", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Customer", "Customer")
+                    b.HasOne("San3ty.Domain.Entities.Models.Customer", "Customer")
                         .WithMany("Bookings")
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("San3ty.Domain.Entities.Service", "Service")
+                    b.HasOne("San3ty.Domain.Entities.Models.Service", "Service")
                         .WithMany("Bookings")
                         .HasForeignKey("ServiceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("San3ty.Domain.Entities.Technician", "Technician")
+                    b.HasOne("San3ty.Domain.Entities.Models.Technician", "Technician")
                         .WithMany("Bookings")
                         .HasForeignKey("TechnicianId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1043,9 +1418,9 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("Technician");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.BookingMedia", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.BookingMedia", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Booking", "Booking")
+                    b.HasOne("San3ty.Domain.Entities.Models.Booking", "Booking")
                         .WithMany("Media")
                         .HasForeignKey("BookingId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1054,21 +1429,21 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("Booking");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Complaint", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Complaint", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Booking", "Booking")
+                    b.HasOne("San3ty.Domain.Entities.Models.Booking", "Booking")
                         .WithMany("Complaints")
                         .HasForeignKey("BookingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("San3ty.Domain.Entities.Customer", "Customer")
+                    b.HasOne("San3ty.Domain.Entities.Models.Customer", "Customer")
                         .WithMany("Complaints")
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("San3ty.Domain.Entities.Technician", "Technician")
+                    b.HasOne("San3ty.Domain.Entities.Models.Technician", "Technician")
                         .WithMany()
                         .HasForeignKey("TechnicianId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1081,9 +1456,9 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("Technician");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.ExtraCostRequest", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.ExtraCostRequest", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Booking", "Booking")
+                    b.HasOne("San3ty.Domain.Entities.Models.Booking", "Booking")
                         .WithMany("ExtraCostRequests")
                         .HasForeignKey("BookingId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1092,30 +1467,30 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("Booking");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.FinancialTransaction", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.FinancialTransaction", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Wallet", "Wallet")
+                    b.HasOne("San3ty.Domain.Entities.Models.Wallet", "Wallet")
                         .WithMany("Transactions")
                         .HasForeignKey("WalletId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Wallet");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Invoice", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Invoice", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Booking", "Booking")
+                    b.HasOne("San3ty.Domain.Entities.Models.Booking", "Booking")
                         .WithOne("Invoice")
-                        .HasForeignKey("San3ty.Domain.Entities.Invoice", "BookingId")
+                        .HasForeignKey("San3ty.Domain.Entities.Models.Invoice", "BookingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Booking");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.InvoiceItem", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.InvoiceItem", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Invoice", "Invoice")
+                    b.HasOne("San3ty.Domain.Entities.Models.Invoice", "Invoice")
                         .WithMany("Items")
                         .HasForeignKey("InvoiceId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1124,9 +1499,9 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("Invoice");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Notification", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Notification", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.User", "User")
+                    b.HasOne("San3ty.Domain.Entities.Models.User", "User")
                         .WithMany("Notifications")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1135,9 +1510,9 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.OtpVerification", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.OtpVerification", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.User", "User")
+                    b.HasOne("San3ty.Domain.Entities.Models.User", "User")
                         .WithMany("OtpVerifications")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1146,19 +1521,19 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Payment", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Payment", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Booking", "Booking")
+                    b.HasOne("San3ty.Domain.Entities.Models.Booking", "Booking")
                         .WithMany("Payments")
                         .HasForeignKey("BookingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("San3ty.Domain.Entities.ExtraCostRequest", "ExtraCostRequest")
+                    b.HasOne("San3ty.Domain.Entities.Models.ExtraCostRequest", "ExtraCostRequest")
                         .WithMany()
                         .HasForeignKey("ExtraCostRequestId");
 
-                    b.HasOne("San3ty.Domain.Entities.Invoice", "Invoice")
+                    b.HasOne("San3ty.Domain.Entities.Models.Invoice", "Invoice")
                         .WithMany("Payments")
                         .HasForeignKey("InvoiceId");
 
@@ -1169,9 +1544,9 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("Invoice");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Refund", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Refund", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Payment", "Payment")
+                    b.HasOne("San3ty.Domain.Entities.Models.Payment", "Payment")
                         .WithMany("Refunds")
                         .HasForeignKey("PaymentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1180,21 +1555,21 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("Payment");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Review", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Review", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Booking", "Booking")
+                    b.HasOne("San3ty.Domain.Entities.Models.Booking", "Booking")
                         .WithOne("Review")
-                        .HasForeignKey("San3ty.Domain.Entities.Review", "BookingId")
+                        .HasForeignKey("San3ty.Domain.Entities.Models.Review", "BookingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("San3ty.Domain.Entities.Customer", "Customer")
+                    b.HasOne("San3ty.Domain.Entities.Models.Customer", "Customer")
                         .WithMany("Reviews")
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("San3ty.Domain.Entities.Technician", "Technician")
+                    b.HasOne("San3ty.Domain.Entities.Models.Technician", "Technician")
                         .WithMany("Reviews")
                         .HasForeignKey("TechnicianId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1207,9 +1582,9 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("Technician");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.ServiceArea", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.ServiceArea", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Technician", "Technician")
+                    b.HasOne("San3ty.Domain.Entities.Models.Technician", "Technician")
                         .WithMany("ServiceAreas")
                         .HasForeignKey("TechnicianId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1218,9 +1593,9 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("Technician");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.TechnicianDocument", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.TechnicianDocument", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Technician", "Technician")
+                    b.HasOne("San3ty.Domain.Entities.Models.Technician", "Technician")
                         .WithMany("Documents")
                         .HasForeignKey("TechnicianId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1229,15 +1604,15 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("Technician");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Violation", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Violation", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Booking", "Booking")
+                    b.HasOne("San3ty.Domain.Entities.Models.Booking", "Booking")
                         .WithMany()
                         .HasForeignKey("BookingId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("San3ty.Domain.Entities.Technician", "Technician")
+                    b.HasOne("San3ty.Domain.Entities.Models.Technician", "Technician")
                         .WithMany("Violations")
                         .HasForeignKey("TechnicianId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1248,30 +1623,30 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("Technician");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Wallet", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Wallet", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Technician", "Technician")
+                    b.HasOne("San3ty.Domain.Entities.Models.Technician", "Technician")
                         .WithOne("Wallet")
-                        .HasForeignKey("San3ty.Domain.Entities.Wallet", "TechnicianId")
+                        .HasForeignKey("San3ty.Domain.Entities.Models.Wallet", "TechnicianId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Technician");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.WarrantyRequest", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.WarrantyRequest", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Booking", null)
+                    b.HasOne("San3ty.Domain.Entities.Models.Booking", null)
                         .WithMany("WarrantyRequests")
                         .HasForeignKey("BookingId");
 
-                    b.HasOne("San3ty.Domain.Entities.Customer", "Customer")
+                    b.HasOne("San3ty.Domain.Entities.Models.Customer", "Customer")
                         .WithMany("WarrantyRequests")
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("San3ty.Domain.Entities.InvoiceItem", "InvoiceItem")
+                    b.HasOne("San3ty.Domain.Entities.Models.InvoiceItem", "InvoiceItem")
                         .WithMany("WarrantyRequests")
                         .HasForeignKey("InvoiceItemId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1282,20 +1657,20 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("InvoiceItem");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.WithdrawalRequest", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.WithdrawalRequest", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Wallet", "Wallet")
+                    b.HasOne("San3ty.Domain.Entities.Models.Wallet", "Wallet")
                         .WithMany("WithdrawalRequests")
                         .HasForeignKey("WalletId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Wallet");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Technician", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Technician", b =>
                 {
-                    b.HasOne("San3ty.Domain.Entities.Service", "Service")
+                    b.HasOne("San3ty.Domain.Entities.Models.Service", "Service")
                         .WithMany("Technicians")
                         .HasForeignKey("ServiceId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1304,7 +1679,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("Service");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Booking", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Booking", b =>
                 {
                     b.Navigation("Complaints");
 
@@ -1321,45 +1696,45 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("WarrantyRequests");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Invoice", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Invoice", b =>
                 {
                     b.Navigation("Items");
 
                     b.Navigation("Payments");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.InvoiceItem", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.InvoiceItem", b =>
                 {
                     b.Navigation("WarrantyRequests");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Payment", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Payment", b =>
                 {
                     b.Navigation("Refunds");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Service", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Service", b =>
                 {
                     b.Navigation("Bookings");
 
                     b.Navigation("Technicians");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.User", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.User", b =>
                 {
                     b.Navigation("Notifications");
 
                     b.Navigation("OtpVerifications");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Wallet", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Wallet", b =>
                 {
                     b.Navigation("Transactions");
 
                     b.Navigation("WithdrawalRequests");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Customer", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Customer", b =>
                 {
                     b.Navigation("Bookings");
 
@@ -1370,7 +1745,7 @@ namespace San3ty.Infrastructure.Data.Migrations
                     b.Navigation("WarrantyRequests");
                 });
 
-            modelBuilder.Entity("San3ty.Domain.Entities.Technician", b =>
+            modelBuilder.Entity("San3ty.Domain.Entities.Models.Technician", b =>
                 {
                     b.Navigation("AvailabilitySlots");
 

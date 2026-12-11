@@ -1,6 +1,8 @@
 @model San3ty.Application.ViewModels.Account.VerifyTwoFactorViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnv
 @{
     ViewData["Title"] = "التحقق بخطوتين (OTP)";
+    var devCode = HostEnv.IsDevelopment() ? Model.SimulatedCode : null;
 }
 
 <div class="max-w-md mx-auto py-8 sm:py-14">
@@ -13,19 +15,19 @@
             </div>
             <h1 class="text-2xl font-black text-slate-900">المصادقة الثنائية (OTP)</h1>
             <p class="text-xs text-slate-500 font-semibold">
-                حسابك محمي بخاصية التحقق الإضافي. أدخل رمز الأمان المكون من 6 أرقام
+                حسابك محمي بخاصية التحقق الإضافي. أدخل رمز الأمان المكون من 6 أرقام المرسل لبريدك الإلكتروني
             </p>
         </div>
 
-        @if (!string.IsNullOrEmpty(Model.SimulatedCode))
+        @if (!string.IsNullOrEmpty(devCode))
         {
-            <!-- OTP Helper Pill for quick testing -->
+            <!-- Dev-only hint when SMTP is unconfigured -->
             <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 flex items-center justify-between">
                 <div>
-                    <span class="text-[10px] font-bold text-indigo-600 uppercase tracking-wider block">رمز الأمان المُرسل (وضع التجربة):</span>
-                    <span class="text-base font-black tracking-widest font-mono text-indigo-950" id="otpDisplay">@Model.SimulatedCode</span>
+                    <span class="text-[10px] font-bold text-indigo-600 uppercase tracking-wider block">رمز الأمان (وضع التطوير - بدون SMTP):</span>
+                    <span class="text-base font-black tracking-widest font-mono text-indigo-950" id="otpDisplay">@devCode</span>
                 </div>
-                <button type="button" onclick="fillOtp('@Model.SimulatedCode')" 
+                <button type="button" onclick="fillOtp('@devCode')" 
                         class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-bold hover:bg-indigo-700 shadow-sm transition-all flex items-center gap-1">
                     <span class="material-symbols-outlined text-xs">content_copy</span>
                     <span>تعبئة تلقائية</span>
@@ -39,7 +41,6 @@
 
             <input type="hidden" asp-for="RememberMe" />
             <input type="hidden" asp-for="ReturnUrl" />
-            <input type="hidden" asp-for="SimulatedCode" />
 
             <div asp-validation-summary="All" class="empty:hidden text-rose-600 text-xs font-bold bg-rose-50 border border-rose-200 p-3.5 rounded-xl"></div>
 

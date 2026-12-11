@@ -82,28 +82,28 @@
         </a>
 
         <!-- 5. Total Completed Bookings -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_8px_25px_-16px_rgba(15,23,42,0.18)]">
+        <a asp-action="Bookings" asp-route-status="@San3ty.Domain.Enums.BookingStatus.Completed" class="block bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_8px_25px_-16px_rgba(15,23,42,0.18)] hover:shadow-md hover:-translate-y-0.5 transition-all group">
             <div class="flex items-center justify-between mb-3">
                 <span class="p-2.5 rounded-xl bg-indigo-100 text-indigo-700">
                     <span class="material-symbols-outlined text-xl">task_alt</span>
                 </span>
                 <span class="text-xs font-black text-indigo-800 bg-indigo-100 px-2 py-0.5 rounded-md">إنجاز</span>
             </div>
-            <div class="text-2xl font-black text-slate-900">@Model.TotalCompletedBookingsCount</div>
+            <div class="text-2xl font-black text-slate-900 group-hover:text-indigo-600 transition-colors">@Model.TotalCompletedBookingsCount</div>
             <div class="text-xs font-bold text-slate-500 mt-1">إجمالي الحجوزات المكتملة</div>
-        </div>
+        </a>
 
         <!-- 6. Total Platform Commission -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_8px_25px_-16px_rgba(15,23,42,0.18)]">
+        <a asp-action="Transactions" class="block bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_8px_25px_-16px_rgba(15,23,42,0.18)] hover:shadow-md hover:-translate-y-0.5 transition-all group">
             <div class="flex items-center justify-between mb-3">
                 <span class="p-2.5 rounded-xl bg-purple-100 text-purple-700">
                     <span class="material-symbols-outlined text-xl">payments</span>
                 </span>
-                <span class="text-xs font-black text-purple-800 bg-purple-100 px-2 py-0.5 rounded-md">15%</span>
+                <span class="text-xs font-black text-purple-800 bg-purple-100 px-2 py-0.5 rounded-md">السجل المالي</span>
             </div>
-            <div class="text-2xl font-black text-slate-900">@Model.TotalPlatformCommissions.ToString("N0") <span class="text-xs font-bold text-slate-500">ج.م</span></div>
+            <div class="text-2xl font-black text-slate-900 group-hover:text-purple-600 transition-colors">@Model.TotalPlatformCommissions.ToString("N0") <span class="text-xs font-bold text-slate-500">ج.م</span></div>
             <div class="text-xs font-bold text-slate-500 mt-1">أرباح عمولات المنصة</div>
-        </div>
+        </a>
     </div>
 
     <!-- Main Content: Critical Actions & Audit Feed -->
@@ -205,7 +205,7 @@
                 }
 
                 <div class="pt-3 border-t border-slate-100">
-                    <a asp-action="Withdrawals" class="text-xs font-black text-orange-600 hover:text-orange-700 flex items-center justify-center gap-1">
+                    <a asp-action="Transactions" class="text-xs font-black text-orange-600 hover:text-orange-700 flex items-center justify-center gap-1">
                         <span>عرض كافة المعاملات والتقارير المالية</span>
                         <span class="material-symbols-outlined text-sm">arrow_back</span>
                     </a>
@@ -271,7 +271,9 @@
                             };
 
                             <tr class="hover:bg-slate-50 transition-colors">
-                                <td class="py-3.5 px-3 text-slate-900 font-black">#@b.OrderNumber</td>
+                                <td class="py-3.5 px-3 text-slate-900 font-black">
+                                    <a asp-action="BookingDetails" asp-route-id="@b.Id" class="hover:text-orange-600 underline decoration-slate-300">#@b.OrderNumber</a>
+                                </td>
                                 <td class="py-3.5 px-3 text-slate-800 font-black">@b.CustomerName</td>
                                 <td class="py-3.5 px-3 text-orange-600 font-black">@b.TechnicianName</td>
                                 <td class="py-3.5 px-3 text-slate-600">@b.ServiceName</td>

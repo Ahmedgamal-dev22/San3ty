@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using San3ty.Application.Interfaces;
+using San3ty.Application.Interfaces.Storage;
 using San3ty.Application.Interfaces.Technicians;
 using San3ty.Application.ViewModels.Technician;
 using San3ty.Domain.Entities.Models;
@@ -32,7 +33,10 @@ public class TechnicianController(
     IValidator<RequestExtraCostViewModel>? requestExtraCostValidator = null,
     IValidator<CancelBookingViewModel>? cancelBookingValidator = null,
     IValidator<AddSlotInputViewModel>? addSlotValidator = null,
-    IValidator<TechnicianProfileViewModel>? profileValidator = null) : Controller
+    IValidator<TechnicianProfileViewModel>? profileValidator = null,
+    IHostEnvironment? environment = null,
+    IFileUploadService? fileUploadService = null,
+    IWebHostEnvironment? webHostEnvironment = null) : Controller
 {
     private const string TechCookieName = "San3ty_CurrentTechId";
 
@@ -58,23 +62,35 @@ public class TechnicianController(
             }
         }
 
-        if (Request.Cookies.TryGetValue(TechCookieName, out var cookieVal) && int.TryParse(cookieVal, out var id))
+        if (environment?.IsDevelopment() == true)
         {
-            return id;
+            if (Request.Cookies.TryGetValue(TechCookieName, out var cookieVal) && int.TryParse(cookieVal, out var id))
+            {
+                return id;
+            }
+            var all = await mockService.GetAllMockTechniciansAsync();
+            return all.FirstOrDefault()?.Id ?? 1;
         }
-        var all = await mockService.GetAllMockTechniciansAsync();
-        return all.FirstOrDefault()?.Id ?? 1;
+
+        return 0;
     }
 
     private async Task PopulateViewBagsAsync(int currentTechId)
     {
-        ViewBag.AllTechnicians = await mockService.GetAllMockTechniciansAsync();
+        ViewBag.AllTechnicians = environment?.IsDevelopment() == true
+            ? await mockService.GetAllMockTechniciansAsync()
+            : new List<Technician>();
         ViewBag.CurrentTechId = currentTechId;
     }
 
-    // قائمة التبديل السريع بين حسابات الفنيين (للتجربة والعرض التجريبي)
-    public async Task<IActionResult> SwitchTechnician(int id)
+    // قائمة التبديل السريع بين حسابات الفنيين (متاحة في بيئة التطوير فقط)
+    public IActionResult SwitchTechnician(int id)
     {
+        if (environment == null || !environment.IsDevelopment())
+        {
+            return NotFound();
+        }
+
         Response.Cookies.Append(TechCookieName, id.ToString(), new CookieOptions
         {
             Expires = DateTimeOffset.UtcNow.AddDays(7),
@@ -84,9 +100,8 @@ public class TechnicianController(
         return RedirectToAction(nameof(Dashboard));
     }
 
-    // صفحة تسجيل فني وصنايعي جديد ورفع المستندات
+    // صفحة تسجيل فني وصنايعي جديد (توجيه للتسجيل الآمن عبر Identity أو إضافة ملف فني للحساب)
     [HttpGet]
-    [AllowAnonymous]
     public async Task<IActionResult> RegisterTechnician()
     {
         var techId = await GetCurrentTechnicianIdAsync();
@@ -95,11 +110,14 @@ public class TechnicianController(
         return View(new CreateTechnicianViewModel());
     }
 
-    // زرار إرسال طلب تسجيل وانضمام الفني الجديد
+    // زرار إرسال طلب تسجيل وانضمام الفني الجديد للمستخدمين المصرح لهم
     [HttpPost]
-    [AllowAnonymous]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RegisterTechnician(CreateTechnicianViewModel model)
+    public async Task<IActionResult> RegisterTechnician(
+        CreateTechnicianViewModel model,
+        IFormFile? personalPhotoFile = null,
+        IFormFile? nationalIdFile = null,
+        IFormFile? criminalRecordFile = null)
     {
         if (createTechnicianValidator != null)
         {
@@ -108,6 +126,24 @@ public class TechnicianController(
             {
                 foreach (var error in result.Errors)
                     ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+        }
+
+        if (fileUploadService != null)
+        {
+            foreach (var (file, field) in new (IFormFile?, string)[]
+            {
+                (personalPhotoFile, "personalPhotoFile"),
+                (nationalIdFile, "nationalIdFile"),
+                (criminalRecordFile, "criminalRecordFile")
+            })
+            {
+                if (file is { Length: > 0 })
+                {
+                    await using var stream = file.OpenReadStream();
+                    var (isValid, err) = fileUploadService.ValidateImage(file.FileName, file.ContentType, file.Length, stream);
+                    if (!isValid) ModelState.AddModelError(field, err ?? "صورة غير صالحة.");
+                }
             }
         }
 
@@ -122,11 +158,38 @@ public class TechnicianController(
         var newTechId = await registrationService.CreateTechnicianAsync(model);
         if (newTechId > 0)
         {
-            Response.Cookies.Append(TechCookieName, newTechId.ToString(), new CookieOptions
+            if (fileUploadService != null && webHostEnvironment != null)
             {
-                Expires = DateTimeOffset.UtcNow.AddDays(7),
-                IsEssential = true
-            });
+                foreach (var (file, docType) in new (IFormFile?, DocumentType)[]
+                {
+                    (personalPhotoFile, DocumentType.PersonalPhoto),
+                    (nationalIdFile, DocumentType.NationalId),
+                    (criminalRecordFile, DocumentType.CriminalRecord)
+                })
+                {
+                    if (file is { Length: > 0 })
+                    {
+                        await using var stream = file.OpenReadStream();
+                        var (ok, url, _) = await fileUploadService.SaveImageAsync(
+                            stream, file.FileName, file.ContentType, file.Length,
+                            webHostEnvironment.WebRootPath, $"technicians/{newTechId}");
+                        if (ok && !string.IsNullOrWhiteSpace(url))
+                        {
+                            await profileService.UploadDocumentAsync(newTechId, docType, url);
+                        }
+                    }
+                }
+            }
+
+            if (User.Identity?.IsAuthenticated == true && userManager != null)
+            {
+                var user = await userManager.GetUserAsync(User);
+                if (user != null)
+                {
+                    user.TechnicianId = newTechId;
+                    await userManager.UpdateAsync(user);
+                }
+            }
             TempData["SuccessMessage"] = string.Format(localizer["Msg_TechRegistered"].Value, model.FullName);
             return RedirectToAction(nameof(Dashboard));
         }
@@ -475,7 +538,7 @@ public class TechnicianController(
     // زرار حفظ وتحديث بيانات البروفايل المهني
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> UpdateProfile(TechnicianProfileViewModel model)
+    public async Task<IActionResult> UpdateProfile(TechnicianProfileViewModel model, IFormFile? personalPhotoFile = null)
     {
         if (profileValidator != null)
         {
@@ -488,11 +551,30 @@ public class TechnicianController(
         }
 
         var techId = await GetCurrentTechnicianIdAsync();
+
+        if (personalPhotoFile is { Length: > 0 } && fileUploadService != null && webHostEnvironment != null)
+        {
+            await using var stream = personalPhotoFile.OpenReadStream();
+            var (ok, relativeUrl, uploadErr) = await fileUploadService.SaveImageAsync(
+                stream, personalPhotoFile.FileName, personalPhotoFile.ContentType, personalPhotoFile.Length,
+                webHostEnvironment.WebRootPath, $"technicians/{techId}");
+            if (!ok || string.IsNullOrWhiteSpace(relativeUrl))
+            {
+                ModelState.AddModelError("ProfilePhotoUrl", uploadErr ?? "تعذر رفع الصورة الشخصية.");
+            }
+            else
+            {
+                model.ProfilePhotoUrl = relativeUrl;
+                await profileService.UploadDocumentAsync(techId, DocumentType.PersonalPhoto, relativeUrl);
+            }
+        }
+
         if (!ModelState.IsValid)
         {
             await PopulateViewBagsAsync(techId);
             var current = await profileService.GetProfileAsync(techId);
             model.ServiceAreas = current.ServiceAreas;
+            model.Documents = current.Documents;
             model.ServiceName = current.ServiceName;
             model.InspectionFee = current.InspectionFee;
             return View(nameof(Profile), model);
@@ -503,6 +585,76 @@ public class TechnicianController(
             TempData["SuccessMessage"] = localizer["Msg_ProfileUpdated"].Value;
         else
             TempData["ErrorMessage"] = localizer["Msg_ProfileUpdateFailed"].Value;
+
+        return RedirectToAction(nameof(Profile));
+    }
+
+    // زرار رفع وتحديث مستندات التوثيق (الصورة الشخصية، البطاقة الشخصية، الفيش الجنائي)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UploadDocuments(
+        IFormFile? personalPhotoFile = null,
+        IFormFile? nationalIdFile = null,
+        IFormFile? criminalRecordFile = null)
+    {
+        var techId = await GetCurrentTechnicianIdAsync();
+        if (techId <= 0)
+        {
+            TempData["ErrorMessage"] = "تعذر تحديد ملف الفني المسجل.";
+            return RedirectToAction(nameof(Profile));
+        }
+
+        if (fileUploadService == null || webHostEnvironment == null)
+        {
+            TempData["ErrorMessage"] = "خدمة رفع الملفات غير مهيأة على الخادم.";
+            return RedirectToAction(nameof(Profile));
+        }
+
+        var files = new (IFormFile? File, DocumentType DocType, string Label)[]
+        {
+            (personalPhotoFile, DocumentType.PersonalPhoto, "الصورة الشخصية"),
+            (nationalIdFile, DocumentType.NationalId, "بطاقة الرقم القومي"),
+            (criminalRecordFile, DocumentType.CriminalRecord, "الفيش الجنائي")
+        };
+
+        if (!files.Any(f => f.File is { Length: > 0 }))
+        {
+            TempData["ErrorMessage"] = "يرجى اختيار صورة واحدة على الأقل قبل الضغط على حفظ المستندات.";
+            return RedirectToAction(nameof(Profile));
+        }
+
+        var uploadedCount = 0;
+        var errors = new List<string>();
+
+        foreach (var (file, docType, label) in files)
+        {
+            if (file is not { Length: > 0 }) continue;
+
+            await using var stream = file.OpenReadStream();
+            var (ok, relativeUrl, errMsg) = await fileUploadService.SaveImageAsync(
+                stream, file.FileName, file.ContentType, file.Length,
+                webHostEnvironment.WebRootPath, $"technicians/{techId}");
+
+            if (!ok || string.IsNullOrWhiteSpace(relativeUrl))
+            {
+                errors.Add($"{label}: {errMsg}");
+                continue;
+            }
+
+            if (await profileService.UploadDocumentAsync(techId, docType, relativeUrl))
+            {
+                uploadedCount++;
+            }
+        }
+
+        if (errors.Count > 0)
+        {
+            TempData["ErrorMessage"] = string.Join(" | ", errors);
+        }
+        if (uploadedCount > 0)
+        {
+            TempData["SuccessMessage"] = $"تم رفع وتحديث ({uploadedCount}) مستند بنجاح وإرساله لمراجعة الإدارة.";
+        }
 
         return RedirectToAction(nameof(Profile));
     }

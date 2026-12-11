@@ -47,10 +47,12 @@ public class Booking
         (BookingStatus.Pending, BookingStatus.Rejected) => true,
         (BookingStatus.Pending, BookingStatus.Rescheduled) => true,
         (BookingStatus.Accepted, BookingStatus.Confirmed) => true,
+        (BookingStatus.Accepted, BookingStatus.Rescheduled) => true,
+        (BookingStatus.Rescheduled, BookingStatus.Accepted) => true,
         (BookingStatus.Rescheduled, BookingStatus.Confirmed) => true,
         (BookingStatus.Confirmed, BookingStatus.InProgress) => true,
         (BookingStatus.InProgress, BookingStatus.Completed) => true,
-        (_, BookingStatus.Cancelled) => Status != BookingStatus.Completed && Status != BookingStatus.Cancelled,
+        (_, BookingStatus.Cancelled) => Status != BookingStatus.Completed && Status != BookingStatus.Cancelled && Status != BookingStatus.InProgress && Status != BookingStatus.Rejected,
         _ => false
     };
 

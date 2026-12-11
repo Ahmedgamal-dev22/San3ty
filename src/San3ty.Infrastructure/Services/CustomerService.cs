@@ -216,7 +216,7 @@ public class CustomerService :
                 .ThenInclude(r => r.Customer)
             .FirstOrDefaultAsync(t => t.Id == technicianId);
 
-        if (tech == null) return null;
+        if (tech == null || !tech.IsEligibleForBooking()) return null;
 
         return mapper.Map<CustomerPublicTechProfileViewModel>(tech);
     }
@@ -232,11 +232,16 @@ public class CustomerService :
             .Include(t => t.AvailabilitySlots)
             .FirstOrDefaultAsync(t => t.Id == technicianId);
 
-        if (tech == null) return null;
+        if (tech == null || !tech.IsEligibleForBooking()) return null;
 
         var customer = await context.Customers
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.Id == customerId);
+
+        if (customer != null && customer.AccountStatus != AccountStatus.Active)
+        {
+            return null;
+        }
 
         var availableSlots = tech.AvailabilitySlots
             .Where(s => s.SlotType == SlotType.Available && !s.IsLocked && s.StartTime >= DateTime.UtcNow)
@@ -266,14 +271,31 @@ public class CustomerService :
         };
     }
 
+    private async Task<bool> IsCustomerSuspendedAsync(int customerId)
+    {
+        var customer = await context.Customers
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == customerId);
+        return customer != null && customer.AccountStatus != AccountStatus.Active;
+    }
+
     public async Task<int> CreateBookingRequestAsync(CreateBookingViewModel input, int customerId)
     {
+        if (await IsCustomerSuspendedAsync(customerId))
+        {
+            throw new InvalidOperationException("تم تجميد حسابك من قِبل الإدارة ولا يمكنك إنشاء طلبات جديدة.");
+        }
+
         var tech = await context.Technicians
             .Include(t => t.Service)
             .Include(t => t.AvailabilitySlots)
             .FirstOrDefaultAsync(t => t.Id == input.TechnicianId);
 
         if (tech == null) return 0;
+        if (!tech.IsEligibleForBooking())
+        {
+            throw new InvalidOperationException("هذا الفني غير متاح أو غير موثق لاستقبال الحجوزات حالياً.");
+        }
 
         var deposit = tech.Service?.InspectionFee ?? 150m;
         var orderNumber = $"BK-{Random.Shared.Next(100000, 999999)}";
@@ -358,6 +380,11 @@ public class CustomerService :
         int customerId, 
         PaymentLocationDto? location = null)
     {
+        if (await IsCustomerSuspendedAsync(customerId))
+        {
+            return (false, "تم تجميد حسابك من قِبل الإدارة ولا يمكنك إتمام عمليات الدفع.");
+        }
+
         var booking = await context.Bookings
             .Include(b => b.Technician)
             .FirstOrDefaultAsync(b => b.Id == bookingId && b.CustomerId == customerId);
@@ -386,9 +413,6 @@ public class CustomerService :
             return (false, locResult.ErrorMessage);
         }
 
-        booking.Status = BookingStatus.Confirmed;
-        booking.ConfirmedDateTime = booking.PreferredDate;
-
         string gatewayRef;
         if (paymentMethod.Equals("CreditCard", StringComparison.OrdinalIgnoreCase) || paymentMethod.Contains("Stripe", StringComparison.OrdinalIgnoreCase))
         {
@@ -403,6 +427,10 @@ public class CustomerService :
                         { "OrderNumber", booking.OrderNumber },
                         { "PaymentType", "Deposit" }
                     });
+                if (!stripeResult.Success)
+                {
+                    return (false, stripeResult.ErrorMessage ?? "تعذر إتمام سداد العربون عبر بوابة Stripe.");
+                }
                 gatewayRef = $"STRIPE-DEP-{stripeResult.PaymentIntentId}";
             }
             else
@@ -414,6 +442,13 @@ public class CustomerService :
         {
             gatewayRef = $"{paymentMethod}-DEP-{Random.Shared.Next(100000, 999999)}";
         }
+
+        booking.Status = BookingStatus.Confirmed;
+        booking.ConfirmedDateTime = booking.PreferredDate;
+
+        await using var tx = context.Database.IsRelational()
+            ? await context.Database.BeginTransactionAsync()
+            : null;
 
         var payment = new Payment
         {
@@ -432,6 +467,7 @@ public class CustomerService :
         };
 
         context.Payments.Add(payment);
+        await context.SaveChangesAsync();
 
         context.FinancialTransactions.Add(new FinancialTransaction
         {
@@ -444,6 +480,7 @@ public class CustomerService :
         });
 
         await context.SaveChangesAsync();
+        if (tx != null) await tx.CommitAsync();
         return (true, null);
     }
 
@@ -454,6 +491,11 @@ public class CustomerService :
         string successUrl,
         string cancelUrl)
     {
+        if (await IsCustomerSuspendedAsync(customerId))
+        {
+            return (false, "تم تجميد حسابك من قِبل الإدارة ولا يمكنك إتمام عمليات الدفع.", null, null);
+        }
+
         var booking = await context.Bookings
             .Include(b => b.Technician)
             .Include(b => b.Payments)
@@ -627,20 +669,27 @@ public class CustomerService :
             return (false, "تعذر ربط جلسة الدفع بأي حجز مسجل بالنظام.");
         }
 
-        // Idempotency check: if already confirmed and paid, do not re-process
-        if (payment.Status == PaymentStatus.Succeeded && payment.Booking?.Status == BookingStatus.Confirmed)
+        // Idempotency check: if payment already succeeded, do not re-process or overwrite booking status
+        if (payment.Status == PaymentStatus.Succeeded)
         {
             return (true, "تم تسجيل وتأكيد سداد الحجز مسبقاً.");
         }
 
+        await using var tx = context.Database.IsRelational()
+            ? await context.Database.BeginTransactionAsync()
+            : null;
+
         payment.Status = PaymentStatus.Succeeded;
         payment.PaidAt = DateTime.UtcNow;
 
-        if (payment.Booking != null)
+        if (payment.Booking != null &&
+            (payment.Booking.Status == BookingStatus.Pending || payment.Booking.Status == BookingStatus.Accepted))
         {
             payment.Booking.Status = BookingStatus.Confirmed;
             payment.Booking.ConfirmedDateTime = payment.Booking.PreferredDate;
         }
+
+        await context.SaveChangesAsync();
 
         context.FinancialTransactions.Add(new FinancialTransaction
         {
@@ -653,6 +702,7 @@ public class CustomerService :
         });
 
         await context.SaveChangesAsync();
+        if (tx != null) await tx.CommitAsync();
         return (true, null);
     }
 
@@ -735,14 +785,39 @@ public class CustomerService :
         };
     }
 
+    public async Task<bool> AcceptRescheduleAsync(int bookingId, int customerId)
+    {
+        var booking = await context.Bookings
+            .Include(b => b.Payments)
+            .FirstOrDefaultAsync(b => b.Id == bookingId && b.CustomerId == customerId);
+
+        if (booking == null || booking.Status != BookingStatus.Rescheduled)
+            return false;
+
+        var hasPaidDeposit = booking.Payments.Any(p => p.PaymentType == PaymentType.Deposit && p.Status == PaymentStatus.Succeeded);
+        if (hasPaidDeposit)
+        {
+            booking.Status = BookingStatus.Confirmed;
+            booking.ConfirmedDateTime = booking.PreferredDate;
+        }
+        else
+        {
+            booking.Status = BookingStatus.Accepted;
+        }
+
+        await context.SaveChangesAsync();
+        return true;
+    }
+
     public async Task<bool> CancelBookingAsync(int bookingId, string reason, int customerId)
     {
         var booking = await context.Bookings
+            .Include(b => b.Payments)
             .Include(b => b.Technician)
                 .ThenInclude(t => t!.AvailabilitySlots)
             .FirstOrDefaultAsync(b => b.Id == bookingId && b.CustomerId == customerId);
 
-        if (booking == null || booking.Status == BookingStatus.Completed || booking.Status == BookingStatus.Cancelled)
+        if (booking == null || !booking.CanTransitionTo(BookingStatus.Cancelled))
             return false;
 
         booking.Status = BookingStatus.Cancelled;
@@ -761,32 +836,33 @@ public class CustomerService :
             }
         }
 
-        // 24 hours refund rule (REQ-5.8, REQ-5.9)
-        var targetDate = booking.ConfirmedDateTime ?? booking.PreferredDate ?? DateTime.UtcNow;
-        var hoursDiff = (targetDate - DateTime.UtcNow).TotalHours;
+        // Only process refund if a deposit payment was actually completed (REQ-5.8, REQ-5.9)
+        var depositPayment = booking.Payments.FirstOrDefault(p => p.PaymentType == PaymentType.Deposit && p.Status == PaymentStatus.Succeeded);
+        if (depositPayment != null)
+        {
+            var targetDate = booking.ConfirmedDateTime ?? booking.PreferredDate ?? DateTime.UtcNow;
+            var hoursDiff = (targetDate - DateTime.UtcNow).TotalHours;
+            var refundAmount = hoursDiff >= 24 ? depositPayment.Amount : Math.Round(depositPayment.Amount * 0.50m, 2);
 
-        if (hoursDiff >= 24)
-        {
-            // Full refund
-            context.FinancialTransactions.Add(new FinancialTransaction
+            context.Refunds.Add(new Refund
             {
-                TransactionType = TransactionType.Refund,
-                Amount = booking.DepositAmount,
-                BookingId = booking.Id,
-                Description = $"استرداد كامل لرسم المعاينة للحجز {booking.OrderNumber} لإلغائه قبل 24 ساعة",
-                CreatedAt = DateTime.UtcNow
+                PaymentId = depositPayment.Id,
+                Amount = refundAmount,
+                Reason = hoursDiff >= 24 ? RefundReason.CustomerCancelEarly : RefundReason.CustomerCancelLate,
+                Status = RefundStatus.Completed,
+                ProcessedAt = DateTime.UtcNow,
+                GatewayReference = $"REF-CUST-{Random.Shared.Next(100000, 999999)}"
             });
-        }
-        else
-        {
-            // 50% refund, 50% fee split between tech and platform
-            var refundAmount = booking.DepositAmount * 0.50m;
+
             context.FinancialTransactions.Add(new FinancialTransaction
             {
                 TransactionType = TransactionType.Refund,
                 Amount = refundAmount,
                 BookingId = booking.Id,
-                Description = $"استرداد 50% لرسم المعاينة للحجز {booking.OrderNumber} لإلغائه المتأخر (أقل من 24 ساعة)",
+                PaymentId = depositPayment.Id,
+                Description = hoursDiff >= 24
+                    ? $"استرداد كامل لرسم المعاينة للحجز {booking.OrderNumber} لإلغائه قبل 24 ساعة"
+                    : $"استرداد 50% لرسم المعاينة للحجز {booking.OrderNumber} لإلغائه المتأخر (أقل من 24 ساعة)",
                 CreatedAt = DateTime.UtcNow
             });
         }
@@ -849,43 +925,6 @@ public class CustomerService :
         var extraPaid = invoice.Booking?.ExtraCostRequests.Where(e => e.Status == ExtraCostStatus.Paid).Sum(e => e.Amount) ?? 0m;
         var remaining = Math.Max(0, invoice.TotalAmount - deposit - extraPaid);
 
-        invoice.PaymentStatus = InvoicePaymentStatus.Paid;
-
-        if (invoice.Booking != null)
-        {
-            invoice.Booking.Status = BookingStatus.Completed;
-            invoice.Booking.CompletedAt = DateTime.UtcNow;
-        }
-
-        // Platform Commission 15% (REQ-5.5, REQ-5.6)
-        var commissionRate = 0.15m;
-        var commissionAmount = invoice.TotalAmount * commissionRate;
-        var technicianEarning = invoice.TotalAmount - commissionAmount;
-
-        if (invoice.Booking?.Technician?.Wallet != null)
-        {
-            invoice.Booking.Technician.Wallet.Credit(technicianEarning);
-
-            context.FinancialTransactions.Add(new FinancialTransaction
-            {
-                TransactionType = TransactionType.PlatformCommission,
-                Amount = commissionAmount,
-                BookingId = bookingId,
-                Description = $"عمولة المنصة 15% من فاتورة الحجز {invoice.Booking.OrderNumber}",
-                CreatedAt = DateTime.UtcNow
-            });
-
-            context.FinancialTransactions.Add(new FinancialTransaction
-            {
-                TransactionType = TransactionType.TechnicianEarning,
-                Amount = technicianEarning,
-                BookingId = bookingId,
-                WalletId = invoice.Booking.Technician.Wallet.Id,
-                Description = $"صافي مستحقات الفني من فاتورة الحجز {invoice.Booking.OrderNumber}",
-                CreatedAt = DateTime.UtcNow
-            });
-        }
-
         string gatewayRef;
         if (paymentMethod.Equals("CreditCard", StringComparison.OrdinalIgnoreCase) || paymentMethod.Contains("Stripe", StringComparison.OrdinalIgnoreCase))
         {
@@ -900,6 +939,10 @@ public class CustomerService :
                         { "InvoiceId", invoice.Id.ToString() },
                         { "PaymentType", "Balance" }
                     });
+                if (!stripeResult.Success)
+                {
+                    return (false, stripeResult.ErrorMessage ?? "تعذر إتمام سداد الفاتورة عبر بوابة Stripe.");
+                }
                 gatewayRef = $"STRIPE-BAL-{stripeResult.PaymentIntentId}";
             }
             else
@@ -910,6 +953,51 @@ public class CustomerService :
         else
         {
             gatewayRef = $"{paymentMethod}-BAL-{Random.Shared.Next(100000, 999999)}";
+        }
+
+        await using var tx = context.Database.IsRelational()
+            ? await context.Database.BeginTransactionAsync()
+            : null;
+
+        invoice.PaymentStatus = InvoicePaymentStatus.Paid;
+
+        if (invoice.Booking != null)
+        {
+            invoice.Booking.Status = BookingStatus.Completed;
+            invoice.Booking.CompletedAt = DateTime.UtcNow;
+        }
+
+        // Dynamic Platform Commission from Admin settings (default 15%)
+        var latestCommission = await context.CommissionSettings
+            .AsNoTracking()
+            .OrderByDescending(c => c.EffectiveFrom)
+            .FirstOrDefaultAsync();
+        var commissionRate = latestCommission?.Rate ?? 0.15m;
+        var commissionAmount = invoice.TotalAmount * commissionRate;
+        var technicianEarning = invoice.TotalAmount - commissionAmount;
+
+        if (invoice.Booking?.Technician?.Wallet != null)
+        {
+            invoice.Booking.Technician.Wallet.Credit(technicianEarning);
+
+            context.FinancialTransactions.Add(new FinancialTransaction
+            {
+                TransactionType = TransactionType.PlatformCommission,
+                Amount = commissionAmount,
+                BookingId = bookingId,
+                Description = $"عمولة المنصة {(commissionRate * 100):N0}% من فاتورة الحجز {invoice.Booking.OrderNumber}",
+                CreatedAt = DateTime.UtcNow
+            });
+
+            context.FinancialTransactions.Add(new FinancialTransaction
+            {
+                TransactionType = TransactionType.TechnicianEarning,
+                Amount = technicianEarning,
+                BookingId = bookingId,
+                WalletId = invoice.Booking.Technician.Wallet.Id,
+                Description = $"صافي مستحقات الفني من فاتورة الحجز {invoice.Booking.OrderNumber}",
+                CreatedAt = DateTime.UtcNow
+            });
         }
 
         var payment = new Payment
@@ -930,6 +1018,7 @@ public class CustomerService :
         };
 
         context.Payments.Add(payment);
+        await context.SaveChangesAsync();
 
         context.FinancialTransactions.Add(new FinancialTransaction
         {
@@ -942,6 +1031,7 @@ public class CustomerService :
         });
 
         await context.SaveChangesAsync();
+        if (tx != null) await tx.CommitAsync();
         return (true, null);
     }
 
@@ -1040,10 +1130,10 @@ public class CustomerService :
 
         context.Reviews.Add(review);
 
-        // Recalculate average rating
+        // Recalculate average rating based strictly on visible reviews
         if (booking.Technician != null)
         {
-            var allRatings = booking.Technician.Reviews.Select(r => r.Rating).ToList();
+            var allRatings = booking.Technician.Reviews.Where(r => !r.IsHidden).Select(r => r.Rating).ToList();
             allRatings.Add(input.Rating);
             booking.Technician.AverageRating = Math.Round((decimal)allRatings.Average(), 1);
         }
@@ -1061,9 +1151,11 @@ public class CustomerService :
                     .ThenInclude(b => b!.Technician)
             .FirstOrDefaultAsync(i => i.Id == invoiceItemId && i.Invoice!.Booking!.CustomerId == customerId);
 
-        if (item == null || item.Invoice?.Booking == null) return null;
+        if (item == null || item.Invoice?.Booking == null || !item.Invoice.Booking.IsWarrantyActive(DateTime.UtcNow))
+            return null;
 
-        var daysElapsed = (int)(DateTime.UtcNow - item.Invoice.Booking.CreatedAt).TotalDays;
+        var startDate = item.Invoice.Booking.CompletedAt ?? item.Invoice.Booking.CreatedAt;
+        var daysElapsed = (int)(DateTime.UtcNow - startDate).TotalDays;
         var remainingDays = Math.Max(0, 7 - daysElapsed);
 
         return new SubmitWarrantyClaimViewModel
@@ -1083,7 +1175,8 @@ public class CustomerService :
                 .ThenInclude(inv => inv!.Booking)
             .FirstOrDefaultAsync(i => i.Id == input.InvoiceItemId && i.Invoice!.Booking!.CustomerId == customerId);
 
-        if (item == null) return false;
+        if (item?.Invoice?.Booking == null || !item.Invoice.Booking.IsWarrantyActive(DateTime.UtcNow))
+            return false;
 
         var claim = new WarrantyRequest
         {

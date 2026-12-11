@@ -1,0 +1,119 @@
+@model San3ty.Application.ViewModels.Admin.AdminBookingDetailsViewModel
+@using San3ty.Domain.Enums
+@{
+    ViewData["Title"] = $"تفاصيل الطلب #{Model.OrderNumber}";
+}
+
+<div class="space-y-6 max-w-5xl mx-auto">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <a asp-action="Bookings" class="inline-flex items-center gap-1 text-xs font-black text-slate-500 hover:text-orange-600 mb-2">
+                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                <span>العودة لقائمة الحجوزات</span>
+            </a>
+            <h1 class="text-2xl font-black text-slate-900">تفاصيل طلب الصيانة #@Model.OrderNumber</h1>
+        </div>
+        <span class="px-4 py-1.5 rounded-full text-xs font-black bg-slate-900 text-white">@Model.Status</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-3 shadow-xs">
+            <h2 class="text-sm font-black text-slate-900 border-b border-slate-100 pb-2">بيانات العميل والموقع</h2>
+            <div class="text-xs space-y-1.5 font-semibold">
+                <div><span class="text-slate-400">العميل:</span> <span class="text-slate-900 font-black">@Model.CustomerName</span></div>
+                <div><span class="text-slate-400">الهاتف:</span> <span class="font-mono" dir="ltr">@Model.CustomerPhone</span></div>
+                <div><span class="text-slate-400">البريد:</span> <span class="font-mono" dir="ltr">@Model.CustomerEmail</span></div>
+                <div><span class="text-slate-400">العنوان:</span> @Model.Governorate - @Model.District - @Model.AddressDetails</div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-3 shadow-xs">
+            <h2 class="text-sm font-black text-slate-900 border-b border-slate-100 pb-2">بيانات الفني والموعد</h2>
+            <div class="text-xs space-y-1.5 font-semibold">
+                <div>
+                    <span class="text-slate-400">الفني:</span>
+                    <a asp-action="TechnicianDetails" asp-route-id="@Model.TechnicianId" class="text-orange-600 font-black underline">@Model.TechnicianName</a>
+                </div>
+                <div><span class="text-slate-400">الهاتف:</span> <span class="font-mono" dir="ltr">@Model.TechnicianPhone</span></div>
+                <div><span class="text-slate-400">التخصص:</span> @Model.ServiceName</div>
+                <div><span class="text-slate-400">الموعد المحدد:</span> @((Model.ConfirmedDateTime ?? Model.PreferredDate)?.ToString("yyyy/MM/dd HH:mm") ?? "-")</div>
+                <div><span class="text-slate-400">الشكاوى:</span> @Model.ComplaintsCount • <span class="text-slate-400">طلبات الضمان:</span> @Model.WarrantyRequestsCount</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
+        <h2 class="text-sm font-black text-slate-900 border-b border-slate-100 pb-2">وصف العطل والحسابات والمدفوعات</h2>
+        <p class="text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-4">@Model.ProblemDescription</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.CancellationReason))
+        {
+            <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-900">
+                سبب الإلغاء (@Model.CancelledBy): @Model.CancellationReason
+            </div>
+        }
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-slate-400 font-bold block">عربون الكشف</span>
+                <span class="text-lg font-black text-emerald-700">@Model.DepositAmount.ToString("N0") ج.م</span>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-slate-400 font-bold block">إجمالي الفاتورة</span>
+                <span class="text-lg font-black text-slate-900">@(Model.InvoiceTotalAmount.HasValue ? $"{Model.InvoiceTotalAmount.Value:N0} ج.م" : "لم تصدر بعد")</span>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-slate-400 font-bold block">حالة الفاتورة</span>
+                <span class="text-lg font-black text-indigo-700">@(Model.InvoicePaymentStatus?.ToString() ?? "-")</span>
+            </div>
+        </div>
+
+        @if (Model.Payments.Any())
+        {
+            <div class="overflow-x-auto pt-2">
+                <table class="w-full text-right text-xs">
+                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-black">
+                        <tr>
+                            <th class="py-2.5 px-3">النوع</th>
+                            <th class="py-2.5 px-3">المبلغ</th>
+                            <th class="py-2.5 px-3">الحالة</th>
+                            <th class="py-2.5 px-3">المرجع (Gateway)</th>
+                            <th class="py-2.5 px-3">التاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-semibold">
+                        @foreach (var p in Model.Payments)
+                        {
+                            <tr>
+                                <td class="py-2.5 px-3">@p.PaymentType</td>
+                                <td class="py-2.5 px-3 font-black text-emerald-700">@p.Amount.ToString("N0") ج.م</td>
+                                <td class="py-2.5 px-3">@p.Status</td>
+                                <td class="py-2.5 px-3 font-mono text-[11px]" dir="ltr">@p.GatewayReference</td>
+                                <td class="py-2.5 px-3 text-slate-500">@p.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    @if (Model.CanAdminCancel)
+    {
+        <div class="bg-rose-50/70 rounded-2xl border-2 border-rose-200 p-6 space-y-4">
+            <h2 class="text-sm font-black text-rose-900 flex items-center gap-2">
+                <span class="material-symbols-outlined">cancel</span>
+                <span>إلغاء الحجز إدارياً واسترداد العربون (إن كان مدفوعاً)</span>
+            </h2>
+            <form asp-action="CancelBooking" method="post" onsubmit="return confirm('هل أنت متأكد من إلغاء هذا الحجز إدارياً؟');" class="flex flex-col sm:flex-row gap-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="BookingId" value="@Model.Id" />
+                <input type="text" name="Reason" required minlength="5" placeholder="اكتب سبب الإلغاء الإداري بوضوح..."
+                       class="flex-1 px-4 py-2.5 rounded-xl border border-rose-300 bg-white text-xs font-bold focus:border-rose-600 outline-none" />
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black transition-colors shrink-0">
+                    تأكيد الإلغاء الإداري
+                </button>
+            </form>
+        </div>
+    }
+</div>

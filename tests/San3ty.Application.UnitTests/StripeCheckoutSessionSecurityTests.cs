@@ -70,10 +70,10 @@ public class StripeCheckoutSessionSecurityTests
         return context;
     }
 
-    private StripePaymentService CreateStripeService()
+    private StripePaymentService CreateStripeService(bool allowMockSimulation = true)
     {
         var httpClient = new System.Net.Http.HttpClient();
-        return new StripePaymentService(httpClient, configuration, NullLogger<StripePaymentService>.Instance);
+        return new StripePaymentService(httpClient, configuration, NullLogger<StripePaymentService>.Instance, allowMockSimulation);
     }
 
     // 1. Normal Success Case: All checks pass, session created, webhook marks booking paid
@@ -426,5 +426,39 @@ public class StripeCheckoutSessionSecurityTests
         var isTamperedValid = stripeService.VerifyWebhookSignature(tamperedPayload, validSignatureHeader, secret, out var tamperedErr);
         Assert.False(isTamperedValid);
         Assert.NotNull(tamperedErr);
+
+        // Test with expired timestamp (> 5 minutes replay attack)
+        var oldTimestamp = DateTimeOffset.UtcNow.AddMinutes(-10).ToUnixTimeSeconds();
+        var oldSignedPayload = $"{oldTimestamp}.{payload}";
+        var oldHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(oldSignedPayload));
+        var expiredSignatureHeader = $"t={oldTimestamp},v1={Convert.ToHexString(oldHash).ToLowerInvariant()}";
+        var isExpiredValid = stripeService.VerifyWebhookSignature(payload, expiredSignatureHeader, secret, out var expiredErr);
+        Assert.False(isExpiredValid);
+        Assert.NotNull(expiredErr);
+    }
+
+    // 7. Production Runtime Safety: StripePaymentService (default allowMockSimulation=false) refuses mock keys
+    [Fact]
+    public async Task Test7_ProductionStripeService_RefusesMockKeysAndDoesNotFakeSuccess()
+    {
+        var prodStripeService = CreateStripeService(allowMockSimulation: false);
+
+        var sessionRes = await prodStripeService.CreateCheckoutSessionAsync(new San3ty.Application.Interfaces.Payments.StripeCheckoutSessionRequest
+        {
+            BookingId = 1,
+            CustomerId = 1,
+            OrderNumber = "ORD-PROD-TEST",
+            AmountInEgp = 150m,
+            Description = "Test",
+            SuccessUrl = "https://san3ty.eg/success",
+            CancelUrl = "https://san3ty.eg/cancel"
+        });
+        Assert.False(sessionRes.Success);
+
+        var intentRes = await prodStripeService.CreatePaymentIntentAsync(150m, "Test");
+        Assert.False(intentRes.Success);
+
+        var confirmRes = await prodStripeService.ConfirmPaymentAsync("pi_fake_123");
+        Assert.False(confirmRes.Success);
     }
 }

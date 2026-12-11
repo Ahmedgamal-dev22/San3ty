@@ -376,4 +376,244 @@ public class EndToEndWorkflowIntegrationTests
         var startedBooking = await context.Bookings.FindAsync(bookingId);
         Assert.Equal(BookingStatus.InProgress, startedBooking?.Status);
     }
+
+    [Fact]
+    public async Task ScenarioF_SuspendedCustomer_CannotCreateBookingOrPayDeposit_AndIdentityIsLocked()
+    {
+        // Arrange
+        using var context = CreateTestDbContext();
+        var customerService = new CustomerService(context, _mapper);
+        var adminService = new AdminService(context, _mapper);
+
+        var customer = await context.Customers.FirstAsync();
+        var tech = await context.Technicians.FirstAsync();
+        var admin = await context.Admins.FirstAsync();
+
+        var linkedIdentityUser = new ApplicationUser
+        {
+            UserName = customer.Email,
+            Email = customer.Email,
+            FullName = customer.FullName,
+            UserType = "Client",
+            CustomerId = customer.Id
+        };
+        context.Set<ApplicationUser>().Add(linkedIdentityUser);
+        await context.SaveChangesAsync();
+
+        // Act 1: Admin freezes customer account
+        var suspendedOk = await adminService.ChangeUserStatusAsync(new UserStatusChangeInputViewModel
+        {
+            UserId = customer.Id,
+            NewStatus = AccountStatus.Suspended,
+            Reason = "مخالفة شروط الاستخدام"
+        }, admin.Id);
+        Assert.True(suspendedOk);
+
+        var updatedIdentity = await context.Set<ApplicationUser>().FirstAsync(u => u.CustomerId == customer.Id);
+        Assert.True(updatedIdentity.LockoutEnabled);
+        Assert.Equal(DateTimeOffset.MaxValue, updatedIdentity.LockoutEnd);
+
+        // Act 2: Suspended customer attempts to open booking form or submit a booking
+        var formVm = await customerService.GetBookingFormAsync(tech.Id, customer.Id);
+        Assert.Null(formVm);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => customerService.CreateBookingRequestAsync(new CreateBookingViewModel
+        {
+            TechnicianId = tech.Id,
+            PreferredDate = DateTime.UtcNow.AddDays(1),
+            ProblemDescription = "محاولة حجز من حساب مجمد",
+            Governorate = "القاهرة",
+            District = "مدينة نصر",
+            AddressDetails = "شارع التجربة"
+        }, customer.Id));
+
+        // Act 3: Admin reactivates customer account
+        var reactivatedOk = await adminService.ChangeUserStatusAsync(new UserStatusChangeInputViewModel
+        {
+            UserId = customer.Id,
+            NewStatus = AccountStatus.Active,
+            Reason = "تمت تسوية المشكلة"
+        }, admin.Id);
+        Assert.True(reactivatedOk);
+
+        var reactivatedIdentity = await context.Set<ApplicationUser>().FirstAsync(u => u.CustomerId == customer.Id);
+        Assert.Null(reactivatedIdentity.LockoutEnd);
+
+        var activeFormVm = await customerService.GetBookingFormAsync(tech.Id, customer.Id);
+        Assert.NotNull(activeFormVm);
+    }
+
+    [Fact]
+    public async Task ScenarioG_WithdrawalSafety_PreventsConcurrentOverdrawAndDoubleApproval()
+    {
+        using var context = CreateTestDbContext();
+        var technicianService = new TechnicianService(context, _mapper);
+        var adminService = new AdminService(context, _mapper);
+
+        var tech = await context.Technicians.Include(t => t.Wallet).FirstAsync();
+        var admin = await context.Admins.FirstAsync();
+        Assert.NotNull(tech.Wallet);
+        tech.Wallet!.Credit(500m);
+        await context.SaveChangesAsync();
+
+        var startBalance = tech.Wallet.Balance;
+
+        // Request full balance once -> succeeds
+        var firstReq = await technicianService.RequestWithdrawalAsync(tech.Id, startBalance);
+        Assert.True(firstReq);
+
+        // Concurrent second request while first is still Pending -> MUST fail (available = 0)
+        var secondReq = await technicianService.RequestWithdrawalAsync(tech.Id, 100m);
+        Assert.False(secondReq);
+
+        var pendingRequest = await context.WithdrawalRequests
+            .Where(w => w.WalletId == tech.Wallet.Id && w.Status == WithdrawalStatus.Pending)
+            .OrderByDescending(w => w.RequestedAt)
+            .FirstAsync();
+
+        // First Admin approval -> succeeds and debits once
+        var approve1 = await adminService.ReviewWithdrawalAsync(new ReviewWithdrawalInputViewModel
+        {
+            WithdrawalRequestId = pendingRequest.Id,
+            Decision = "Approve"
+        }, admin.Id);
+        Assert.True(approve1);
+        Assert.Equal(0m, tech.Wallet.Balance);
+
+        // Double approval attempt on the same request -> MUST fail
+        var approve2 = await adminService.ReviewWithdrawalAsync(new ReviewWithdrawalInputViewModel
+        {
+            WithdrawalRequestId = pendingRequest.Id,
+            Decision = "Approve"
+        }, admin.Id);
+        Assert.False(approve2);
+        Assert.Equal(0m, tech.Wallet.Balance);
+    }
+
+    [Fact]
+    public async Task ScenarioH_BusinessWorkflowGuards_And_CompleteAdminOperations()
+    {
+        using var context = CreateTestDbContext();
+        var customerService = new CustomerService(context, _mapper);
+        var technicianService = new TechnicianService(context, _mapper);
+        var adminService = new AdminService(context, _mapper);
+
+        var customer = await context.Customers.FirstAsync();
+        var verifiedTech = await context.Technicians.FirstAsync(t => t.VerificationStatus == VerificationStatus.Verified && t.AccountStatus == AccountStatus.Active);
+        var otherTech = await context.Technicians.FirstAsync(t => t.Id != verifiedTech.Id);
+        var admin = await context.Admins.FirstAsync();
+
+        // 1. Unverified technician cannot be booked
+        otherTech.VerificationStatus = VerificationStatus.Pending;
+        await context.SaveChangesAsync();
+        Assert.Null(await customerService.GetBookingFormAsync(otherTech.Id, customer.Id));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => customerService.CreateBookingRequestAsync(new CreateBookingViewModel
+        {
+            TechnicianId = otherTech.Id,
+            PreferredDate = DateTime.UtcNow.AddDays(1),
+            ProblemDescription = "محاولة حجز فني غير معتمد",
+            Governorate = "القاهرة",
+            District = "مدينة نصر",
+            AddressDetails = "شارع النصر"
+        }, customer.Id));
+
+        // 2. Reschedule workflow: Pending -> Rescheduled -> AcceptReschedule -> Accepted
+        var bookingId = await customerService.CreateBookingRequestAsync(new CreateBookingViewModel
+        {
+            TechnicianId = verifiedTech.Id,
+            PreferredDate = DateTime.UtcNow.AddDays(2),
+            ProblemDescription = "فحص تسريب سخان",
+            Governorate = "القاهرة",
+            District = "مدينة نصر",
+            AddressDetails = "شارع عباس العقاد"
+        }, customer.Id);
+
+        var proposedDate = DateTime.UtcNow.AddDays(3);
+        Assert.True(await technicianService.ProposeRescheduleAsync(bookingId, verifiedTech.Id, proposedDate, TimeSlot.Evening));
+        Assert.Equal(BookingStatus.Rescheduled, (await context.Bookings.FindAsync(bookingId))!.Status);
+
+        Assert.True(await customerService.AcceptRescheduleAsync(bookingId, customer.Id));
+        Assert.Equal(BookingStatus.Accepted, (await context.Bookings.FindAsync(bookingId))!.Status);
+
+        // 3. IDOR Prevention: another technician CANNOT issue invoice for this booking
+        var idorInvoice = await technicianService.IssueInvoiceAsync(new IssueInvoiceViewModel
+        {
+            BookingId = bookingId,
+            InspectionFee = 150m,
+            RepairCost = 200m
+        }, otherTech.Id);
+        Assert.False(idorInvoice);
+
+        // Cannot issue invoice before InProgress
+        var earlyInvoice = await technicianService.IssueInvoiceAsync(new IssueInvoiceViewModel
+        {
+            BookingId = bookingId,
+            InspectionFee = 150m,
+            RepairCost = 200m
+        }, verifiedTech.Id);
+        Assert.False(earlyInvoice);
+
+        // 4. Customer pays deposit -> Confirmed -> StartService (InProgress) -> Customer CANNOT cancel InProgress
+        var validLoc = new San3ty.Application.Common.PaymentLocationDto
+        {
+            Latitude = 30.0444,
+            Longitude = 31.2357,
+            Accuracy = 10,
+            Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+        };
+        var (depOk, _) = await customerService.ConfirmBookingDepositPaymentAsync(bookingId, "CreditCard", customer.Id, validLoc);
+        Assert.True(depOk);
+        Assert.True(await technicianService.StartServiceAsync(bookingId, verifiedTech.Id));
+        Assert.False(await customerService.CancelBookingAsync(bookingId, "محاولة إلغاء بعد بدء العمل", customer.Id));
+
+        // 5. Complete invoice, review moderation + AverageRating recalculation
+        Assert.True(await technicianService.IssueInvoiceAsync(new IssueInvoiceViewModel
+        {
+            BookingId = bookingId,
+            InspectionFee = 150m,
+            RepairCost = 250m,
+            DepositPaid = 150m,
+            TechnicalNotes = "تم الإصلاح"
+        }, verifiedTech.Id));
+        var (balOk, _) = await customerService.PayInvoiceRemainingBalanceAsync(bookingId, "CreditCard", customer.Id, validLoc);
+        Assert.True(balOk);
+        Assert.True(await customerService.SubmitReviewAsync(new SubmitReviewViewModel
+        {
+            BookingId = bookingId,
+            Rating = 2,
+            Comment = "تقييم مسيء"
+        }, customer.Id));
+
+        var review = await context.Reviews.FirstAsync(r => r.BookingId == bookingId);
+        Assert.True(await adminService.ToggleReviewVisibilityAsync(review.Id, admin.Id));
+        Assert.True((await context.Reviews.FindAsync(review.Id))!.IsHidden);
+
+        // 6. Admin cannot suspend an Admin account
+        Assert.False(await adminService.ChangeUserStatusAsync(new San3ty.Application.ViewModels.Admin.UserStatusChangeInputViewModel
+        {
+            UserId = admin.Id,
+            NewStatus = AccountStatus.Suspended,
+            Reason = "Test"
+        }, admin.Id));
+
+        // 7. Admin Operations queries (Bookings, Reviews, Warranties, Transactions) & Cancel unpaid booking without fake refund
+        var bookingIdUnpaid = await customerService.CreateBookingRequestAsync(new CreateBookingViewModel
+        {
+            TechnicianId = verifiedTech.Id,
+            PreferredDate = DateTime.UtcNow.AddDays(4),
+            ProblemDescription = "طلب بدون دفع",
+            Governorate = "القاهرة",
+            District = "المعادي",
+            AddressDetails = "شارع 9"
+        }, customer.Id);
+        var refundBefore = await context.FinancialTransactions.CountAsync(t => t.TransactionType == TransactionType.Refund);
+        Assert.True(await customerService.CancelBookingAsync(bookingIdUnpaid, "إلغاء قبل الدفع", customer.Id));
+        var refundAfter = await context.FinancialTransactions.CountAsync(t => t.TransactionType == TransactionType.Refund);
+        Assert.Equal(refundBefore, refundAfter); // No fake refund for unpaid booking
+
+        var bookingsList = await adminService.GetBookingsListAsync(null, null);
+        Assert.NotEmpty(bookingsList.Bookings);
+        var txList = await adminService.GetTransactionsListAsync(null, null);
+        Assert.NotEmpty(txList.Transactions);
+    }
 }

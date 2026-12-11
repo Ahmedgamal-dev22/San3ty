@@ -44,7 +44,13 @@ public class PaymentsWebhookController : ControllerBase
         }
 
         var signatureHeader = Request.Headers["Stripe-Signature"].FirstOrDefault();
-        var webhookSecret = configuration["Stripe:WebhookSecret"] ?? "whsec_test_mock_san3ty_secret";
+        var webhookSecret = configuration["Stripe:WebhookSecret"];
+
+        if (string.IsNullOrWhiteSpace(webhookSecret) || webhookSecret.Contains("mock", StringComparison.OrdinalIgnoreCase))
+        {
+            logger.LogError("Rejected Stripe webhook: Stripe:WebhookSecret is not configured.");
+            return StatusCode(503, new { error = "Stripe webhook secret is not configured on the server." });
+        }
 
         if (string.IsNullOrWhiteSpace(signatureHeader))
         {

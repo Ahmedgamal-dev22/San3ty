@@ -126,6 +126,28 @@ public class UserRepository(AppDbContext context) : IUserRepository
         if (user == null) return false;
 
         user.AccountStatus = newStatus;
+
+        // Sync suspension state with ASP.NET Identity account lockout & security stamp
+        var identityUsers = await context.Set<ApplicationUser>()
+            .Where(au => au.CustomerId == userId ||
+                         au.TechnicianId == userId ||
+                         (!string.IsNullOrEmpty(user.Email) && au.Email == user.Email))
+            .ToListAsync();
+
+        foreach (var identityUser in identityUsers)
+        {
+            if (newStatus == AccountStatus.Suspended)
+            {
+                identityUser.LockoutEnabled = true;
+                identityUser.LockoutEnd = DateTimeOffset.MaxValue;
+            }
+            else
+            {
+                identityUser.LockoutEnd = null;
+            }
+            identityUser.SecurityStamp = Guid.NewGuid().ToString("N");
+        }
+
         await context.SaveChangesAsync();
         return true;
     }

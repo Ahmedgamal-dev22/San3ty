@@ -48,6 +48,9 @@
                         case BookingStatus.Accepted:
                             <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">موافقة الفني (مطلوب سداد العربون)</span>
                             break;
+                        case BookingStatus.Rescheduled:
+                            <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">تم اقتراح موعد بديل</span>
+                            break;
                         case BookingStatus.Confirmed:
                             <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300">مؤكد (تم سداد العربون)</span>
                             break;
@@ -163,6 +166,30 @@
                         <span class="material-symbols-outlined text-base">lock</span>
                         <span>سداد العربون وتأكيد الموعد</span>
                     </a>
+                </div>
+            }
+            else if (Model.Status == BookingStatus.Rescheduled)
+            {
+                <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 my-3 shadow-sm">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                            <span class="material-symbols-outlined text-xl">event_repeat</span>
+                        </div>
+                        <div class="space-y-1">
+                            <h4 class="text-xs sm:text-sm font-black text-amber-950">اقترح الأسطى @Model.TechnicianName موعداً بديلاً للزيارة</h4>
+                            <p class="text-[11px] font-bold text-amber-900">
+                                الموعد المقترح الجديد: @(Model.ScheduledDateTime?.ToString("dddd، dd MMMM yyyy - hh:mm tt") ?? "-")
+                            </p>
+                        </div>
+                    </div>
+                    <form asp-controller="Customer" asp-action="AcceptReschedule" method="post" class="w-full sm:w-auto shrink-0">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="bookingId" value="@Model.BookingId" />
+                        <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition-all shadow-md flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined text-base">check_circle</span>
+                            <span>موافقة على الموعد الجديد</span>
+                        </button>
+                    </form>
                 </div>
             }
             else if (Model.Status == BookingStatus.Confirmed)

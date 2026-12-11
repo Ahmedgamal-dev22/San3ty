@@ -1,0 +1,102 @@
+@model San3ty.Application.ViewModels.Admin.AdminTransactionListViewModel
+@using San3ty.Domain.Enums
+@{
+    ViewData["Title"] = "السجل المالي المركزي والمعاملات";
+    var selected = Model.SelectedType;
+}
+
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900">السجل المالي المركزي (Financial Ledger)</h1>
+            <p class="text-slate-500 text-xs sm:text-sm font-semibold mt-1">تدقيق كافة التدفقات المالية بالمنصة: العربون، الفواتير، العمولات، الاستردادات، والسحوبات.</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold text-slate-500 block">إجمالي المدفوعات المحصلة</span>
+            <span class="text-2xl font-black text-emerald-700 mt-1 block">@Model.TotalDeposits.ToString("N0") ج.م</span>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold text-slate-500 block">أرباح عمولات المنصة</span>
+            <span class="text-2xl font-black text-purple-700 mt-1 block">@Model.TotalCommissions.ToString("N0") ج.م</span>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold text-slate-500 block">إجمالي الاستردادات (Refunds)</span>
+            <span class="text-2xl font-black text-rose-700 mt-1 block">@Model.TotalRefunds.ToString("N0") ج.م</span>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold text-slate-500 block">إجمالي السحوبات المصروفة</span>
+            <span class="text-2xl font-black text-slate-900 mt-1 block">@Model.TotalWithdrawals.ToString("N0") ج.م</span>
+        </div>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <form asp-action="Transactions" method="get" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-6 relative">
+                <span class="material-symbols-outlined absolute right-3 top-2.5 text-slate-400 text-lg">search</span>
+                <input type="text" name="search" value="@Model.SearchQuery" placeholder="ابحث في وصف المعاملة أو رقم الحجز..."
+                       class="w-full pr-10 pl-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold focus:border-orange-500 outline-none" />
+            </div>
+            <div class="sm:col-span-4">
+                <select name="type" class="w-full py-2 px-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold">
+                    <option value="">كافة أنواع المعاملات</option>
+                    @foreach (TransactionType t in Enum.GetValues(typeof(TransactionType)))
+                    {
+                        <option value="@t" selected="@(selected == t)">@t</option>
+                    }
+                </select>
+            </div>
+            <div class="sm:col-span-2">
+                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-orange-600 text-white text-xs font-black">تصفية</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        @if (Model.Transactions.Any())
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full text-right text-xs sm:text-sm">
+                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-black text-xs">
+                        <tr>
+                            <th class="py-3.5 px-4">#</th>
+                            <th class="py-3.5 px-4">نوع المعاملة</th>
+                            <th class="py-3.5 px-4">القيمة</th>
+                            <th class="py-3.5 px-4">الوصف والتفاصيل</th>
+                            <th class="py-3.5 px-4">مرجع الحجز</th>
+                            <th class="py-3.5 px-4">التاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-semibold">
+                        @foreach (var tx in Model.Transactions)
+                        {
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-3 px-4 text-slate-500 font-mono">#@tx.Id</td>
+                                <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-100 text-slate-800 border border-slate-200">@tx.TransactionType</span></td>
+                                <td class="py-3 px-4 font-black text-slate-900">@tx.Amount.ToString("N2") ج.م</td>
+                                <td class="py-3 px-4 text-xs text-slate-700">@tx.Description</td>
+                                <td class="py-3 px-4 text-xs">
+                                    @if (tx.BookingId.HasValue)
+                                    {
+                                        <a asp-action="BookingDetails" asp-route-id="@tx.BookingId.Value" class="text-orange-600 font-black underline">طلب #@tx.BookingId.Value</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-slate-400">-</span>
+                                    }
+                                </td>
+                                <td class="py-3 px-4 text-[11px] text-slate-500">@tx.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="p-12 text-center text-slate-400 text-sm font-bold">لا توجد معاملات مالية مطابقة.</div>
+        }
+    </div>
+</div>

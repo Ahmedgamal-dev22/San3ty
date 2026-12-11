@@ -62,6 +62,7 @@ public class CustomerMappingProfileTests
             Status = BookingStatus.Completed,
             DepositAmount = 150m,
             CreatedAt = DateTime.UtcNow.AddDays(-2),
+            CompletedAt = DateTime.UtcNow,
             Technician = new Technician
             {
                 FullName = "الأسطى أحمد",

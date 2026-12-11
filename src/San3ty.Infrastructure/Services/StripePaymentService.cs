@@ -17,22 +17,29 @@ public class StripePaymentService : IStripePaymentService
     private readonly string secretKey;
     private readonly string publishableKey;
     private readonly string webhookSecret;
+    private readonly bool allowUnitTestMockSimulation;
 
-    // In-memory store for session states (used for test/mock modes and local testing)
+    // In-memory store strictly for isolated unit tests when explicitly opted in
     private static readonly ConcurrentDictionary<string, StripeCheckoutSessionResult> mockSessions = new();
 
     public StripePaymentService(
         HttpClient httpClient,
         IConfiguration configuration,
-        ILogger<StripePaymentService> logger)
+        ILogger<StripePaymentService> logger,
+        bool allowUnitTestMockSimulation = false)
     {
         this.httpClient = httpClient;
         this.configuration = configuration;
         this.logger = logger;
-        this.secretKey = configuration["Stripe:SecretKey"] ?? "sk_test_mock";
-        this.publishableKey = configuration["Stripe:PublishableKey"] ?? "pk_test_mock";
-        this.webhookSecret = configuration["Stripe:WebhookSecret"] ?? "whsec_test_mock_san3ty_secret";
+        this.secretKey = configuration["Stripe:SecretKey"] ?? string.Empty;
+        this.publishableKey = configuration["Stripe:PublishableKey"] ?? string.Empty;
+        this.webhookSecret = configuration["Stripe:WebhookSecret"] ?? string.Empty;
+        this.allowUnitTestMockSimulation = allowUnitTestMockSimulation;
     }
+
+    private bool HasRealSecretKey() =>
+        !string.IsNullOrWhiteSpace(secretKey) &&
+        !secretKey.Contains("mock", StringComparison.OrdinalIgnoreCase);
 
     public string GetPublishableKey() => publishableKey;
 
@@ -40,7 +47,7 @@ public class StripePaymentService : IStripePaymentService
     {
         var amountInSmallestUnit = (long)Math.Round(request.AmountInEgp * 100);
 
-        if (!string.IsNullOrWhiteSpace(secretKey) && !secretKey.Contains("mock", StringComparison.OrdinalIgnoreCase))
+        if (HasRealSecretKey())
         {
             try
             {
@@ -95,19 +102,47 @@ public class StripePaymentService : IStripePaymentService
                         Metadata = new Dictionary<string, string>(request.Metadata)
                     };
 
-                    mockSessions[id] = result;
+                    if (allowUnitTestMockSimulation)
+                    {
+                        mockSessions[id] = result;
+                    }
                     return result;
                 }
 
                 logger.LogWarning("Stripe Checkout Session API non-success: {StatusCode}", response.StatusCode);
+                if (!allowUnitTestMockSimulation)
+                {
+                    return new StripeCheckoutSessionResult
+                    {
+                        Success = false,
+                        ErrorMessage = "تعذر إنشاء جلسة الدفع الآمنة عبر Stripe. يرجى التحقق من إعدادات حساب Stripe."
+                    };
+                }
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, "Stripe Checkout Session API call failed, falling back to simulated session mode.");
+                logger.LogError(ex, "Stripe Checkout Session API call failed.");
+                if (!allowUnitTestMockSimulation)
+                {
+                    return new StripeCheckoutSessionResult
+                    {
+                        Success = false,
+                        ErrorMessage = "تعذر الاتصال بخوادم Stripe في الوقت الحالي. يرجى المحاولة لاحقاً."
+                    };
+                }
             }
         }
+        else if (!allowUnitTestMockSimulation)
+        {
+            logger.LogWarning("Stripe SecretKey is not configured or is using a placeholder.");
+            return new StripeCheckoutSessionResult
+            {
+                Success = false,
+                ErrorMessage = "بوابة الدفع Stripe غير مهيأة حالياً (مفتاح Stripe SecretKey الحقيقي غير مضبوط)."
+            };
+        }
 
-        // Test mode / Offline simulation with real Stripe session ID format
+        // Unit-test isolated fallback (only when hostEnvironment == null)
         var mockSessionId = $"cs_test_3M{Random.Shared.Next(10000000, 99999999)}_{Guid.NewGuid().ToString("N")[..12]}";
         var mockUrl = request.SuccessUrl.Replace("{CHECKOUT_SESSION_ID}", mockSessionId);
         if (!mockUrl.Contains("session_id"))
@@ -147,11 +182,11 @@ public class StripePaymentService : IStripePaymentService
             return new StripeCheckoutSessionResult { Success = false, ErrorMessage = "Session ID is required." };
         }
 
-        if (!string.IsNullOrWhiteSpace(secretKey) && !secretKey.Contains("mock", StringComparison.OrdinalIgnoreCase))
+        if (HasRealSecretKey())
         {
             try
             {
-                using var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"https://api.stripe.com/v1/checkout/sessions/{sessionId}");
+                using var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"https://api.stripe.com/v1/checkout/sessions/{Uri.EscapeDataString(sessionId)}");
                 httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secretKey);
 
                 var response = await httpClient.SendAsync(httpRequest);
@@ -187,14 +222,35 @@ public class StripePaymentService : IStripePaymentService
                         Metadata = meta
                     };
                 }
+
+                logger.LogWarning("Stripe GetCheckoutSession returned non-success {StatusCode} for {SessionId}", response.StatusCode, sessionId);
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, "Failed to retrieve Stripe session {SessionId} from API, checking local store.", sessionId);
+                logger.LogError(ex, "Failed to retrieve Stripe session {SessionId} from API.", sessionId);
+            }
+
+            if (!allowUnitTestMockSimulation)
+            {
+                return new StripeCheckoutSessionResult
+                {
+                    Success = false,
+                    SessionId = sessionId,
+                    ErrorMessage = "تعذر التحقق من حالة جلسة الدفع عبر خوادم Stripe."
+                };
             }
         }
+        else if (!allowUnitTestMockSimulation)
+        {
+            return new StripeCheckoutSessionResult
+            {
+                Success = false,
+                SessionId = sessionId,
+                ErrorMessage = "بوابة الدفع Stripe غير مهيأة حالياً للتحقق من الجلسة."
+            };
+        }
 
-        if (mockSessions.TryGetValue(sessionId, out var localSession))
+        if (allowUnitTestMockSimulation && mockSessions.TryGetValue(sessionId, out var localSession))
         {
             return await Task.FromResult(localSession);
         }
@@ -209,6 +265,11 @@ public class StripePaymentService : IStripePaymentService
 
     public void MarkSessionPaid(string sessionId)
     {
+        if (!allowUnitTestMockSimulation)
+        {
+            return;
+        }
+
         if (!string.IsNullOrWhiteSpace(sessionId) && mockSessions.TryGetValue(sessionId, out var session))
         {
             session.PaymentStatus = "paid";
@@ -227,6 +288,12 @@ public class StripePaymentService : IStripePaymentService
         }
 
         var effectiveSecret = !string.IsNullOrWhiteSpace(webhookSecret) ? webhookSecret : this.webhookSecret;
+        if (string.IsNullOrWhiteSpace(effectiveSecret) ||
+            (!allowUnitTestMockSimulation && effectiveSecret.Contains("mock", StringComparison.OrdinalIgnoreCase)))
+        {
+            errorMessage = "Stripe WebhookSecret is not configured.";
+            return false;
+        }
 
         // Extract t (timestamp) and v1 (signature)
         long timestamp = 0;
@@ -255,6 +322,14 @@ public class StripePaymentService : IStripePaymentService
             return false;
         }
 
+        // Replay-attack tolerance window: reject events older/newer than 5 minutes
+        var nowUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        if (Math.Abs(nowUnix - timestamp) > 300)
+        {
+            errorMessage = "Stripe-Signature timestamp is outside tolerance window.";
+            return false;
+        }
+
         // Construct signed payload: {timestamp}.{jsonPayload}
         var signedPayload = $"{timestamp}.{jsonPayload}";
         using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(effectiveSecret));
@@ -279,7 +354,7 @@ public class StripePaymentService : IStripePaymentService
     {
         var amountInSmallestUnit = (long)Math.Round(amountInEgp * 100);
 
-        if (!string.IsNullOrWhiteSpace(secretKey) && !secretKey.Contains("mock", StringComparison.OrdinalIgnoreCase))
+        if (HasRealSecretKey())
         {
             try
             {
@@ -311,7 +386,7 @@ public class StripePaymentService : IStripePaymentService
                     using var doc = JsonDocument.Parse(json);
                     var id = doc.RootElement.GetProperty("id").GetString() ?? string.Empty;
                     var clientSecret = doc.RootElement.TryGetProperty("client_secret", out var csProp) ? csProp.GetString() ?? string.Empty : string.Empty;
-                    var status = doc.RootElement.TryGetProperty("status", out var stProp) ? stProp.GetString() ?? "succeeded" : "succeeded";
+                    var status = doc.RootElement.TryGetProperty("status", out var stProp) ? stProp.GetString() ?? "requires_payment_method" : "requires_payment_method";
 
                     return new StripePaymentResult
                     {
@@ -324,15 +399,38 @@ public class StripePaymentService : IStripePaymentService
                     };
                 }
 
-                logger.LogWarning("Stripe API returned non-success: {StatusCode}", response.StatusCode);
+                logger.LogWarning("Stripe PaymentIntent API returned non-success: {StatusCode}", response.StatusCode);
+                if (!allowUnitTestMockSimulation)
+                {
+                    return new StripePaymentResult
+                    {
+                        Success = false,
+                        ErrorMessage = "تعذر إنشاء معاملة الدفع عبر Stripe."
+                    };
+                }
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, "Stripe API call failed, falling back to simulated test mode.");
+                logger.LogError(ex, "Stripe PaymentIntent API call failed.");
+                if (!allowUnitTestMockSimulation)
+                {
+                    return new StripePaymentResult
+                    {
+                        Success = false,
+                        ErrorMessage = "فشل الاتصال بخدمة مدفوعات Stripe."
+                    };
+                }
             }
         }
+        else if (!allowUnitTestMockSimulation)
+        {
+            return new StripePaymentResult
+            {
+                Success = false,
+                ErrorMessage = "مفتاح Stripe SecretKey غير مضبوط على الخادم لإتمام الدفع بالبطاقة."
+            };
+        }
 
-        // Test mode / Offline simulation with real Stripe token format
         var mockId = $"pi_3M{Random.Shared.Next(10000000, 99999999)}{Guid.NewGuid().ToString("N")[..6]}";
         return await Task.FromResult(new StripePaymentResult
         {
@@ -347,6 +445,60 @@ public class StripePaymentService : IStripePaymentService
 
     public async Task<StripePaymentResult> ConfirmPaymentAsync(string paymentIntentId, string paymentMethodId = "pm_card_visa")
     {
+        if (HasRealSecretKey() && !string.IsNullOrWhiteSpace(paymentIntentId))
+        {
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"https://api.stripe.com/v1/payment_intents/{Uri.EscapeDataString(paymentIntentId)}/confirm");
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secretKey);
+                request.Content = new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["payment_method"] = paymentMethodId
+                });
+
+                var response = await httpClient.SendAsync(request);
+                if (response.IsSuccessStatusCode)
+                {
+                    var json = await response.Content.ReadAsStringAsync();
+                    using var doc = JsonDocument.Parse(json);
+                    var status = doc.RootElement.TryGetProperty("status", out var stProp) ? stProp.GetString() ?? "unknown" : "unknown";
+                    return new StripePaymentResult
+                    {
+                        Success = string.Equals(status, "succeeded", StringComparison.OrdinalIgnoreCase),
+                        PaymentIntentId = paymentIntentId,
+                        Status = status
+                    };
+                }
+
+                return new StripePaymentResult
+                {
+                    Success = false,
+                    PaymentIntentId = paymentIntentId,
+                    ErrorMessage = "تعذر تأكيد عملية الدفع عبر Stripe."
+                };
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Stripe ConfirmPayment failed for {PaymentIntentId}", paymentIntentId);
+                return new StripePaymentResult
+                {
+                    Success = false,
+                    PaymentIntentId = paymentIntentId,
+                    ErrorMessage = "حدث خطأ أثناء تأكيد الدفع مع Stripe."
+                };
+            }
+        }
+
+        if (!allowUnitTestMockSimulation)
+        {
+            return new StripePaymentResult
+            {
+                Success = false,
+                PaymentIntentId = paymentIntentId,
+                ErrorMessage = "مفتاح Stripe غير مهيأ لتأكيد المعاملة."
+            };
+        }
+
         return await Task.FromResult(new StripePaymentResult
         {
             Success = true,

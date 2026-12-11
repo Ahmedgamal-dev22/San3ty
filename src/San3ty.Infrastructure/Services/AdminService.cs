@@ -20,7 +20,8 @@ public class AdminService :
     IAdminComplaintService,
     IAdminFinancialService,
     IAdminUserService,
-    IAdminSettingsService
+    IAdminSettingsService,
+    IAdminOperationsService
 {
     private readonly AppDbContext context;
     private readonly IMapper mapper;
@@ -244,6 +245,25 @@ public class AdminService :
         return true;
     }
 
+    public async Task<bool> ReviewDocumentAsync(ReviewTechnicianDocumentInputViewModel input, int adminId)
+    {
+        var doc = await context.TechnicianDocuments
+            .Include(d => d.Technician)
+            .FirstOrDefaultAsync(d => d.Id == input.DocumentId && d.TechnicianId == input.TechnicianId);
+        if (doc == null) return false;
+
+        doc.ReviewStatus = input.ReviewStatus;
+        doc.ReviewNote = string.IsNullOrWhiteSpace(input.ReviewNote) ? null : input.ReviewNote.Trim();
+
+        if (doc.Technician != null && input.ReviewStatus == DocReviewStatus.NeedsReupload)
+        {
+            doc.Technician.VerificationStatus = VerificationStatus.Pending;
+        }
+
+        await context.SaveChangesAsync();
+        return true;
+    }
+
     // =========================================================================
     // 3. Complaint & Dispute Management Service
     // =========================================================================
@@ -278,23 +298,20 @@ public class AdminService :
     public async Task<bool> ResolveComplaintAsync(ResolveComplaintInputViewModel input, int adminId)
     {
         var complaint = await context.Complaints.FirstOrDefaultAsync(c => c.Id == input.ComplaintId);
-        if (complaint == null) return false;
+        if (complaint == null || complaint.Status == ComplaintStatus.Resolved) return false;
 
         complaint.Status = ComplaintStatus.Resolved;
         complaint.AdminResolution = input.ResolutionType;
         complaint.AdminNotes = input.AdminNotes;
         complaint.ResolvedAt = DateTime.UtcNow;
 
+        await context.SaveChangesAsync();
+
         if (input.SuspendTechnician && complaint.TechnicianId > 0)
         {
-            var tech = await context.Technicians.FirstOrDefaultAsync(t => t.Id == complaint.TechnicianId);
-            if (tech != null)
-            {
-                tech.AccountStatus = AccountStatus.Suspended;
-            }
+            await userRepository.UpdateUserStatusAsync(complaint.TechnicianId, AccountStatus.Suspended);
         }
 
-        await context.SaveChangesAsync();
         return true;
     }
 
@@ -335,7 +352,7 @@ public class AdminService :
             .Include(w => w.Wallet)
             .FirstOrDefaultAsync(w => w.Id == input.WithdrawalRequestId);
 
-        if (withdrawal == null) return false;
+        if (withdrawal == null || withdrawal.Status != WithdrawalStatus.Pending) return false;
 
         if (string.Equals(input.Decision, "Approve", StringComparison.OrdinalIgnoreCase))
         {
@@ -435,6 +452,17 @@ public class AdminService :
 
     public async Task<bool> ChangeUserStatusAsync(UserStatusChangeInputViewModel input, int adminId)
     {
+        if (input.UserId == adminId && input.NewStatus == AccountStatus.Suspended)
+        {
+            return false;
+        }
+
+        var targetUser = await context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == input.UserId);
+        if (targetUser == null || (targetUser is Admin && input.NewStatus == AccountStatus.Suspended))
+        {
+            return false;
+        }
+
         return await userRepository.UpdateUserStatusAsync(input.UserId, input.NewStatus);
     }
 
@@ -505,6 +533,393 @@ public class AdminService :
 
         await context.SaveChangesAsync();
         return true;
+    }
+
+    // =========================================================================
+    // 7. Complete Operations Control (Bookings, Reviews, Warranties, Transactions)
+    // =========================================================================
+    public async Task<AdminBookingListViewModel> GetBookingsListAsync(BookingStatus? status, string? search, int pageNumber = 1, int pageSize = 15)
+    {
+        var totalCountAll = await context.Bookings.CountAsync();
+        var activeCount = await context.Bookings.CountAsync(b =>
+            b.Status == BookingStatus.Pending ||
+            b.Status == BookingStatus.Accepted ||
+            b.Status == BookingStatus.Rescheduled ||
+            b.Status == BookingStatus.Confirmed ||
+            b.Status == BookingStatus.InProgress);
+        var completedCount = await context.Bookings.CountAsync(b => b.Status == BookingStatus.Completed);
+        var cancelledCount = await context.Bookings.CountAsync(b => b.Status == BookingStatus.Cancelled || b.Status == BookingStatus.Rejected);
+
+        var query = context.Bookings
+            .AsNoTracking()
+            .Include(b => b.Customer)
+            .Include(b => b.Technician)
+            .Include(b => b.Service)
+            .Include(b => b.Invoice)
+            .AsQueryable();
+
+        if (status.HasValue)
+        {
+            query = query.Where(b => b.Status == status.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(b =>
+                b.OrderNumber.ToLower().Contains(term) ||
+                (b.Customer != null && (b.Customer.FullName.ToLower().Contains(term) || b.Customer.PhoneNumber.Contains(term))) ||
+                (b.Technician != null && b.Technician.FullName.ToLower().Contains(term)));
+        }
+
+        var filteredTotal = await query.CountAsync();
+        if (pageNumber < 1) pageNumber = 1;
+        if (pageSize < 1) pageSize = 15;
+
+        var items = await query
+            .OrderByDescending(b => b.CreatedAt)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(b => new AdminBookingListItemViewModel
+            {
+                Id = b.Id,
+                OrderNumber = b.OrderNumber,
+                CustomerName = b.Customer != null ? b.Customer.FullName : "-",
+                CustomerPhone = b.Customer != null ? b.Customer.PhoneNumber : "-",
+                TechnicianName = b.Technician != null ? b.Technician.FullName : "-",
+                ServiceName = b.Service != null ? b.Service.NameAr : "-",
+                Governorate = b.Governorate,
+                District = b.District,
+                Status = b.Status,
+                DepositAmount = b.DepositAmount,
+                InvoiceTotal = b.Invoice != null ? b.Invoice.TotalAmount : null,
+                ScheduledDateTime = b.ConfirmedDateTime ?? b.PreferredDate,
+                CreatedAt = b.CreatedAt
+            })
+            .ToListAsync();
+
+        return new AdminBookingListViewModel
+        {
+            SelectedStatus = status,
+            SearchQuery = search,
+            TotalCount = filteredTotal,
+            ActiveCount = activeCount,
+            CompletedCount = completedCount,
+            CancelledCount = cancelledCount,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            Bookings = items
+        };
+    }
+
+    public async Task<AdminBookingDetailsViewModel?> GetBookingDetailsAsync(int bookingId)
+    {
+        var b = await context.Bookings
+            .AsNoTracking()
+            .Include(x => x.Customer)
+            .Include(x => x.Technician)
+            .Include(x => x.Service)
+            .Include(x => x.Invoice)
+            .Include(x => x.Payments)
+            .Include(x => x.Complaints)
+            .Include(x => x.WarrantyRequests)
+            .FirstOrDefaultAsync(x => x.Id == bookingId);
+
+        if (b == null) return null;
+
+        return new AdminBookingDetailsViewModel
+        {
+            Id = b.Id,
+            OrderNumber = b.OrderNumber,
+            Status = b.Status,
+            CustomerName = b.Customer?.FullName ?? "-",
+            CustomerPhone = b.Customer?.PhoneNumber ?? "-",
+            CustomerEmail = b.Customer?.Email ?? "-",
+            TechnicianId = b.TechnicianId,
+            TechnicianName = b.Technician?.FullName ?? "-",
+            TechnicianPhone = b.Technician?.PhoneNumber ?? "-",
+            ServiceName = b.Service?.NameAr ?? "-",
+            ProblemDescription = b.ProblemDescription,
+            Governorate = b.Governorate,
+            District = b.District,
+            AddressDetails = b.AddressDetails,
+            DepositAmount = b.DepositAmount,
+            PreferredDate = b.PreferredDate,
+            ConfirmedDateTime = b.ConfirmedDateTime,
+            CreatedAt = b.CreatedAt,
+            CompletedAt = b.CompletedAt,
+            CancelledBy = b.CancelledBy,
+            CancellationReason = b.CancellationReason,
+            InvoiceTotalAmount = b.Invoice?.TotalAmount,
+            InvoicePaymentStatus = b.Invoice?.PaymentStatus,
+            Payments = b.Payments.OrderByDescending(p => p.CreatedAt).Select(p => new AdminBookingPaymentItemViewModel
+            {
+                Id = p.Id,
+                PaymentType = p.PaymentType,
+                Amount = p.Amount,
+                Status = p.Status,
+                GatewayReference = p.GatewayReference,
+                CreatedAt = p.CreatedAt,
+                PaidAt = p.PaidAt
+            }).ToList(),
+            ComplaintsCount = b.Complaints.Count,
+            WarrantyRequestsCount = b.WarrantyRequests.Count
+        };
+    }
+
+    public async Task<bool> AdminCancelBookingAsync(AdminCancelBookingInputViewModel input, int adminId)
+    {
+        var booking = await context.Bookings
+            .Include(b => b.Payments)
+            .Include(b => b.Technician)
+                .ThenInclude(t => t!.AvailabilitySlots)
+            .FirstOrDefaultAsync(b => b.Id == input.BookingId);
+
+        if (booking == null || booking.Status == BookingStatus.Completed || booking.Status == BookingStatus.Cancelled)
+        {
+            return false;
+        }
+
+        booking.Status = BookingStatus.Cancelled;
+        booking.CancelledBy = CancelledBy.Admin;
+        booking.CancellationReason = $"إلغاء إداري: {input.Reason.Trim()}";
+
+        if (booking.Technician != null)
+        {
+            var slot = booking.Technician.AvailabilitySlots.FirstOrDefault(s => s.LockedByCustomerId == booking.CustomerId);
+            if (slot != null)
+            {
+                slot.IsLocked = false;
+                slot.LockedByCustomerId = null;
+                slot.LockExpiresAt = null;
+            }
+        }
+
+        var depositPayment = booking.Payments.FirstOrDefault(p => p.PaymentType == PaymentType.Deposit && p.Status == PaymentStatus.Succeeded);
+        if (depositPayment != null)
+        {
+            context.Refunds.Add(new Refund
+            {
+                PaymentId = depositPayment.Id,
+                Amount = depositPayment.Amount,
+                Reason = RefundReason.TechnicianCancel,
+                Status = RefundStatus.Completed,
+                ProcessedAt = DateTime.UtcNow,
+                GatewayReference = $"REF-ADM-{Random.Shared.Next(100000, 999999)}"
+            });
+
+            context.FinancialTransactions.Add(new FinancialTransaction
+            {
+                TransactionType = TransactionType.Refund,
+                Amount = depositPayment.Amount,
+                BookingId = booking.Id,
+                PaymentId = depositPayment.Id,
+                Description = $"استرداد إداري لعربون الحجز #{booking.OrderNumber} بواسطة الإدارة: {input.Reason.Trim()}",
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+
+        await context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<AdminReviewListViewModel> GetReviewsListAsync(bool? isHidden, string? search)
+    {
+        var total = await context.Reviews.CountAsync();
+        var hidden = await context.Reviews.CountAsync(r => r.IsHidden);
+        var visible = total - hidden;
+
+        var query = context.Reviews
+            .AsNoTracking()
+            .Include(r => r.Booking)
+            .Include(r => r.Customer)
+            .Include(r => r.Technician)
+            .AsQueryable();
+
+        if (isHidden.HasValue)
+        {
+            query = query.Where(r => r.IsHidden == isHidden.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(r =>
+                (r.Comment != null && r.Comment.ToLower().Contains(term)) ||
+                (r.Customer != null && r.Customer.FullName.ToLower().Contains(term)) ||
+                (r.Technician != null && r.Technician.FullName.ToLower().Contains(term)) ||
+                (r.Booking != null && r.Booking.OrderNumber.ToLower().Contains(term)));
+        }
+
+        var list = await query
+            .OrderByDescending(r => r.CreatedAt)
+            .Select(r => new AdminReviewItemViewModel
+            {
+                Id = r.Id,
+                BookingId = r.BookingId,
+                OrderNumber = r.Booking != null ? r.Booking.OrderNumber : "-",
+                CustomerName = r.Customer != null ? r.Customer.FullName : "-",
+                TechnicianId = r.TechnicianId,
+                TechnicianName = r.Technician != null ? r.Technician.FullName : "-",
+                Rating = r.Rating,
+                Comment = r.Comment,
+                IsHidden = r.IsHidden,
+                CreatedAt = r.CreatedAt
+            })
+            .ToListAsync();
+
+        return new AdminReviewListViewModel
+        {
+            IsHiddenFilter = isHidden,
+            SearchQuery = search,
+            TotalCount = total,
+            VisibleCount = visible,
+            HiddenCount = hidden,
+            Reviews = list
+        };
+    }
+
+    public async Task<bool> ToggleReviewVisibilityAsync(int reviewId, int adminId)
+    {
+        var review = await context.Reviews
+            .Include(r => r.Technician)
+                .ThenInclude(t => t!.Reviews)
+            .FirstOrDefaultAsync(r => r.Id == reviewId);
+
+        if (review == null) return false;
+
+        review.IsHidden = !review.IsHidden;
+
+        if (review.Technician != null)
+        {
+            var visibleRatings = review.Technician.Reviews
+                .Where(r => !r.IsHidden)
+                .Select(r => r.Rating)
+                .ToList();
+            review.Technician.AverageRating = visibleRatings.Count > 0
+                ? Math.Round((decimal)visibleRatings.Average(), 1)
+                : 0m;
+        }
+
+        await context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<AdminWarrantyListViewModel> GetWarrantyClaimsListAsync(WarrantyStatus? status)
+    {
+        var pendingCount = await context.WarrantyRequests.CountAsync(w => w.Status == WarrantyStatus.Pending);
+        var approvedCount = await context.WarrantyRequests.CountAsync(w => w.Status == WarrantyStatus.Approved);
+        var completedCount = await context.WarrantyRequests.CountAsync(w => w.Status == WarrantyStatus.Completed);
+        var rejectedCount = await context.WarrantyRequests.CountAsync(w => w.Status == WarrantyStatus.Rejected);
+
+        var query = context.WarrantyRequests
+            .AsNoTracking()
+            .Include(w => w.Customer)
+            .Include(w => w.InvoiceItem)
+                .ThenInclude(ii => ii!.Invoice)
+                    .ThenInclude(inv => inv!.Booking)
+                        .ThenInclude(b => b!.Technician)
+            .AsQueryable();
+
+        if (status.HasValue)
+        {
+            query = query.Where(w => w.Status == status.Value);
+        }
+
+        var claims = await query
+            .OrderByDescending(w => w.RequestedAt)
+            .Select(w => new AdminWarrantyItemViewModel
+            {
+                Id = w.Id,
+                BookingId = w.InvoiceItem != null && w.InvoiceItem.Invoice != null ? w.InvoiceItem.Invoice.BookingId : 0,
+                OrderNumber = w.InvoiceItem != null && w.InvoiceItem.Invoice != null && w.InvoiceItem.Invoice.Booking != null ? w.InvoiceItem.Invoice.Booking.OrderNumber : "-",
+                CustomerName = w.Customer != null ? w.Customer.FullName : "-",
+                CustomerPhone = w.Customer != null ? w.Customer.PhoneNumber : "-",
+                TechnicianName = w.InvoiceItem != null && w.InvoiceItem.Invoice != null && w.InvoiceItem.Invoice.Booking != null && w.InvoiceItem.Invoice.Booking.Technician != null
+                    ? w.InvoiceItem.Invoice.Booking.Technician.FullName
+                    : "-",
+                InvoiceItemDescription = w.InvoiceItem != null ? w.InvoiceItem.Description : "-",
+                Description = w.Description,
+                Status = w.Status,
+                RequestedAt = w.RequestedAt
+            })
+            .ToListAsync();
+
+        return new AdminWarrantyListViewModel
+        {
+            SelectedStatus = status,
+            PendingCount = pendingCount,
+            ApprovedCount = approvedCount,
+            CompletedCount = completedCount,
+            RejectedCount = rejectedCount,
+            Claims = claims
+        };
+    }
+
+    public async Task<bool> UpdateWarrantyStatusAsync(UpdateWarrantyStatusInputViewModel input, int adminId)
+    {
+        var claim = await context.WarrantyRequests.FirstOrDefaultAsync(w => w.Id == input.WarrantyRequestId);
+        if (claim == null) return false;
+
+        claim.Status = input.NewStatus;
+        await context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<AdminTransactionListViewModel> GetTransactionsListAsync(TransactionType? type, string? search)
+    {
+        var totalDeposits = await context.FinancialTransactions
+            .Where(t => t.TransactionType == TransactionType.DepositPayment || t.TransactionType == TransactionType.ExtraCostPayment || t.TransactionType == TransactionType.BalancePayment)
+            .SumAsync(t => (decimal?)t.Amount) ?? 0m;
+        var totalCommissions = await context.FinancialTransactions
+            .Where(t => t.TransactionType == TransactionType.PlatformCommission)
+            .SumAsync(t => (decimal?)t.Amount) ?? 0m;
+        var totalRefunds = await context.FinancialTransactions
+            .Where(t => t.TransactionType == TransactionType.Refund)
+            .SumAsync(t => (decimal?)t.Amount) ?? 0m;
+        var totalWithdrawals = await context.FinancialTransactions
+            .Where(t => t.TransactionType == TransactionType.Withdrawal)
+            .SumAsync(t => (decimal?)t.Amount) ?? 0m;
+
+        var query = context.FinancialTransactions.AsNoTracking().AsQueryable();
+
+        if (type.HasValue)
+        {
+            query = query.Where(t => t.TransactionType == type.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(t => t.Description.ToLower().Contains(term));
+        }
+
+        var list = await query
+            .OrderByDescending(t => t.CreatedAt)
+            .Take(100)
+            .Select(t => new AdminTransactionItemViewModel
+            {
+                Id = t.Id,
+                TransactionType = t.TransactionType,
+                Amount = t.Amount,
+                BookingId = t.BookingId,
+                PaymentId = t.PaymentId,
+                WalletId = t.WalletId,
+                Description = t.Description,
+                CreatedAt = t.CreatedAt
+            })
+            .ToListAsync();
+
+        return new AdminTransactionListViewModel
+        {
+            SelectedType = type,
+            SearchQuery = search,
+            TotalDeposits = totalDeposits,
+            TotalCommissions = totalCommissions,
+            TotalRefunds = totalRefunds,
+            TotalWithdrawals = totalWithdrawals,
+            Transactions = list
+        };
     }
 }
 
